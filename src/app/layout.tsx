@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { Analytics } from '@vercel/analytics/next';
 import { Providers } from './providers';
 import { extraFontVariables } from './fonts';
 import { site } from '@/config/site';
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="en" className={`${inter.variable} ${cormorant.variable} ${vibes.variable} ${tiro.variable} ${extraFontVariables}`}>
       <body className="min-h-dvh">
         <Providers>{children}</Providers>
+        <Analytics />
       </body>
     </html>
   );
