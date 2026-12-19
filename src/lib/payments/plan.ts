@@ -2,7 +2,7 @@
 
 /** Free (unpaid) invites can try this many family cards, as a watermarked sample. */
 export const FREE_FAMILY_CARDS = 1;
-/** Invites per account (paid or not) while payments are on. */
+/** Invites per account (always: edit the one you have, or delete it to start again). */
 export const MAX_INVITES = 1;
 
 /** The perks, in the order the pricing page and upgrade box list them. */

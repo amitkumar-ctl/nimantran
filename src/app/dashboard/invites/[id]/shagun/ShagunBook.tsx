@@ -3,9 +3,8 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, BookHeart, Check, ChevronDown, Download, Loader2, Pencil, Plus, Printer, Search, Trash2, X } from 'lucide-react';
+import { BookHeart, Check, ChevronDown, Download, Loader2, Pencil, Plus, Printer, Search, Trash2, X } from 'lucide-react';
 import { api, queryKeys, type ShagunInput } from '@/lib/api-client';
-import { PageLink } from '@/components/ui/PageLink';
 import { GiftFields } from '@/components/gifts/GiftFields';
 import { HelperLinkPanel } from '@/components/gifts/HelperLinkPanel';
 import { giftText, inr, isItemMethod, METHOD_LABEL, type GiftMethod } from '@/lib/gifts';
@@ -62,7 +61,6 @@ export function ShagunBook({ id }: { id: string }) {
   return (
     <div className="container-page py-8 sm:py-10">
       <div className="print:hidden">
-        <PageLink href={`/dashboard/invites/${id}/guests`} className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" /> Guest list</PageLink>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="flex items-center gap-2 font-display text-4xl font-semibold text-maroon-900"><BookHeart className="h-7 w-7 text-gold" /> Shagun register</h1>
@@ -70,8 +68,6 @@ export function ShagunBook({ id }: { id: string }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-outline btn-sm" onClick={() => window.print()} disabled={!entries.length}><Printer className="h-4 w-4" /> Print</button>
-            {/* A file download, not a page. */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href={`/api/invites/${id}/shagun?format=csv`} download className="btn btn-outline btn-sm"><Download className="h-4 w-4" /> Excel (CSV)</a>
             <button type="button" data-tour="sr-add" className="btn btn-primary btn-sm" onClick={() => setForm({})}><Plus className="h-4 w-4" /> Add shagun</button>
           </div>

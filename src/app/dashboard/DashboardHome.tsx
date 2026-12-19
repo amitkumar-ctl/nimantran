@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { sharePath } from '@/lib/links';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarHeart, Compass, Crown, ExternalLink, Loader2, Pencil, Plus, Users } from 'lucide-react';
+import { CalendarHeart, Compass, Crown, ExternalLink, Loader2, Pencil, Users } from 'lucide-react';
 import { PriceLine, UpgradeButton, usePlan } from '@/components/premium/Upgrade';
 import { canShareWith, rupees } from '@/lib/payments/plan';
 import { api, ApiError, queryKeys } from '@/lib/api-client';
@@ -20,51 +20,47 @@ import { goToPage, PageLink } from '@/components/ui/PageLink';
 
 export function DashboardHome() {
   const { data: invites, isPending, isError, error } = useQuery({ queryKey: queryKeys.invites, queryFn: api.listInvites });
-  // Arriving from "Use this design" (/dashboard?template=…) opens the create
-  // form with that design picked, even when the user already has invites.
+  // Arriving from "Use this design" (/dashboard?template=…).
   const raw = useSearchParams().get('template');
   const template = raw && isTheme(raw) ? raw : null;
-  const [mode, setMode] = useState<'auto' | 'open' | 'closed'>('auto');
-  const showCreate = mode === 'open' || (mode === 'auto' && !!template);
-  const setShowCreate = (open: boolean) => setMode(open ? 'open' : 'closed');
-  const hasInvites = (invites?.length ?? 0) > 0;
+  const count = invites?.length ?? 0;
   const plan = usePlan();
-  // One invite per account while payments are on.
-  const atLimit = !!plan?.enabled && (invites?.length ?? 0) >= plan.maxInvites;
   const unpaid = plan?.enabled ? invites?.find((inv) => !canShareWith(inv, plan)) : undefined;
 
+  // One invite per account: the dashboard *is* that invite, so go straight to it.
+  const only = count === 1 && !template ? invites![0].id : null;
+  useEffect(() => { if (only) goToPage(`/dashboard/invites/${only}`); }, [only]);
+
+  if (isPending || only) return <div className="container-page py-8 sm:py-12"><div className="card h-96 animate-pulse" /></div>;
+  if (isError) return <div className="container-page py-8 sm:py-12"><p className="card p-6 text-red-800" role="alert">{error.message}</p></div>;
+
+  // No invite yet: start one.
+  if (count === 0) {
+    return (
+      <div className="container-page py-8 sm:py-12">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-4xl font-semibold text-maroon-900">Start your invite</h1>
+            <p className="text-muted">Just the basics. You can change everything later.</p>
+          </div>
+          <TourButton id="dashboard"><Compass className="h-4 w-4" /> Tour</TourButton>
+        </div>
+        <GuidedTour id="dashboard" steps={DASHBOARD_TOUR} />
+        <CreateInviteCard key={template ?? 'default'} initialTheme={template ?? DEFAULT_THEME} />
+      </div>
+    );
+  }
+
+  // Already has an invite and picked a design on the Designs page: offer it for that invite.
+  if (template) return <UseDesignOnMyInvite invites={invites!} theme={template} />;
+
+  // Accounts from before "one invite per account" may have several: let them pick.
   return (
     <div className="container-page py-8 sm:py-12">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-4xl font-semibold text-maroon-900">My invitations</h1>
-          <p className="text-muted">Create, edit and share your wedding invite.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <TourButton id="dashboard"><Compass className="h-4 w-4" /> Tour</TourButton>
-          {hasInvites && !showCreate && !atLimit && (
-            <button type="button" data-tour="new-invite" className="btn btn-primary" onClick={() => setShowCreate(true)}>
-              <Plus className="h-4 w-4" /> New invite
-            </button>
-          )}
-        </div>
+      <div className="mb-8">
+        <h1 className="font-display text-4xl font-semibold text-maroon-900">Your invites</h1>
+        <p className="max-w-2xl text-muted">Your account has more than one invite from before. Open the one you’re working on. New invites can’t be added; edit an existing one instead.</p>
       </div>
-
-      {/* First visit: a short guided tour (once the page has loaded). */}
-      {!isPending && <GuidedTour id="dashboard" steps={DASHBOARD_TOUR} />}
-
-      {isPending && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="card h-44 animate-pulse" />)}</div>}
-      {isError && <p className="card p-6 text-red-800" role="alert">{error.message}</p>}
-
-      {!isPending && !isError && (!hasInvites || showCreate) && !atLimit && (
-        <CreateInviteCard key={template ?? 'default'} initialTheme={template ?? DEFAULT_THEME} onCancel={hasInvites ? () => setShowCreate(false) : undefined} />
-      )}
-      {!isPending && atLimit && template && invites?.[0] && (
-        <p className="card mb-6 p-4 text-sm text-ink" role="status">
-          Your account has one invite. To use this design, open it and pick the design under <b>Design</b>.{' '}
-          <PageLink href={`/dashboard/invites/${invites[0].id}`} className="font-semibold text-maroon underline underline-offset-2">Open my invite</PageLink>
-        </p>
-      )}
 
       {/* Unpaid invite: say plainly that guests can't see it yet, and what Premium adds. */}
       {unpaid && (
@@ -81,7 +77,7 @@ export function DashboardHome() {
         </section>
       )}
 
-      {hasInvites && (
+      {(
         <ul className="mt-6 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {invites!.map((inv, i) => (
             <li key={inv.id} data-tour={i === 0 ? 'invite-card' : undefined} className="card overflow-hidden">
@@ -116,6 +112,36 @@ export function DashboardHome() {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** "Use this design" when an invite already exists: one invite per account, so apply it there. */
+function UseDesignOnMyInvite({ invites, theme }: { invites: { id: string; partner1: string; partner2: string }[]; theme: Theme }) {
+  const qc = useQueryClient();
+  const apply = useMutation({
+    mutationFn: (id: string) => api.updateInvite(id, { theme }),
+    onSuccess: (inv) => { qc.setQueryData(queryKeys.invite(inv.id), inv); qc.invalidateQueries({ queryKey: queryKeys.invites }); goToPage(`/dashboard/invites/${inv.id}`); },
+  });
+  return (
+    <div className="container-page py-8 sm:py-12">
+      <div className="card mx-auto max-w-2xl overflow-hidden">
+        <ThemeSwatch theme={theme} names={[invites[0].partner1, invites[0].partner2]} />
+        <div className="p-5 sm:p-6">
+          <h1 className="font-display text-3xl font-semibold text-maroon-900">You already have an invite</h1>
+          <p className="mt-1 text-ink/80">Each account has one invite, and you can change its design, names and dates anytime. Use this design on your invite? Your names, functions and guest replies stay as they are.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {invites.map((inv) => (
+              <button key={inv.id} type="button" className="btn btn-primary" disabled={apply.isPending} onClick={() => apply.mutate(inv.id)}>
+                {apply.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Use it on {invites.length > 1 ? `${inv.partner1} & ${inv.partner2}` : 'my invite'}
+              </button>
+            ))}
+            <PageLink href="/templates" className="btn btn-ghost">Keep looking</PageLink>
+          </div>
+          {apply.isError && <p className="mt-3 text-sm text-red-700" role="alert">{apply.error.message}</p>}
+          <p className="mt-4 text-sm text-muted">Want to start completely fresh? Delete your invite at the bottom of <b>My invite</b> first; then you can create a new one.</p>
+        </div>
+      </div>
     </div>
   );
 }

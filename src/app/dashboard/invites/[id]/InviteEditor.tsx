@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, IdCard, ChevronDown, ChevronUp, Compass, Copy, Eye, Loader2, Pencil, Plus, Rocket, Share2, Trash2, Users, HeartHandshake } from 'lucide-react';
+import { ChevronDown, ChevronUp, Compass, Eye, Loader2, Pencil, Plus, Rocket, Trash2 } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { useEditorStore } from '@/stores/editor-store';
 import { fieldErrors, inviteContentSchema } from '@/lib/validation';
@@ -16,7 +15,6 @@ import { RsvpForm } from '@/components/invite/RsvpForm';
 import { Shagun } from '@/components/invite/Shagun';
 import { goToPage, PageLink } from '@/components/ui/PageLink';
 import { DeleteInvite } from '@/components/invite/DeleteInvite';
-import { QrCodeButton } from '@/components/invite/QrCodeButton';
 import { getTemplate } from '@/lib/themes';
 import { BLESSING_SUGGESTIONS, DEFAULT_BLESSINGS, getLanguage } from '@/lib/templates/languages';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
@@ -25,15 +23,12 @@ import { LinkSection } from '@/components/premium/LinkSection';
 import { BlessingsOnInvite } from '@/components/blessings/BlessingsOnInvite';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
 import { rupees } from '@/lib/payments/plan';
-import { sharePath } from '@/lib/links';
 
 /** Just the editable fields (drops id, slug, published, updatedAt). */
 const contentOf = (d: InviteData) =>
   Object.fromEntries(Object.keys(inviteContentSchema.shape).map((k) => [k, d[k as keyof InviteData]]));
 
 // Site origin for share links, read without a setState-in-effect.
-const noSubscribe = () => () => {};
-const useOrigin = () => useSyncExternalStore(noSubscribe, () => window.location.origin, () => '');
 
 export function InviteEditor({ id }: { id: string }) {
   const qc = useQueryClient();
@@ -125,48 +120,31 @@ export function InviteEditor({ id }: { id: string }) {
   );
 }
 
+/**
+ * Editor's own bar: just the invite's state and Save / Publish. Sharing,
+ * guests, shagun and blessings live in the main menu.
+ */
 function EditorTopBar({ draft, dirty, saving, onSave, saveError }: {
   draft: InviteData; dirty: boolean; saving: boolean; onSave: (extra: { published?: boolean }) => void; saveError: string;
 }) {
-  const [copied, setCopied] = useState(false);
-  const origin = useOrigin();
   const shareable = useCanShare(draft);
   const plan = usePlan();
-  const link = `${origin}${sharePath(draft)}`;
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(`You're invited to the wedding of ${draft.partner1} & ${draft.partner2} 💍\n${link}`)}`;
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(link).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  };
 
   return (
     <div className="border-b border-line bg-white">
       <div className="container-page flex flex-wrap items-center justify-between gap-3 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Link href="/dashboard" className="btn btn-ghost btn-sm" aria-label="Back to my invites"><ArrowLeft className="h-4 w-4" /></Link>
           <div className="min-w-0">
             <p className="truncate font-display text-xl font-semibold text-maroon-900">{draft.partner1} &amp; {draft.partner2}</p>
             <p className="text-xs text-muted">
               <span className={draft.published ? 'text-green-700' : 'text-amber-700'}>{draft.published ? '● Live' : '● Draft'}</span>
               {dirty ? ' · Unsaved changes' : ' · All changes saved'}
+              {draft.published && !dirty && <> · <PageLink href={`/dashboard/invites/${draft.id}/share`} className="font-semibold text-maroon underline underline-offset-2">Share it</PageLink></>}
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <TourButton id="editor"><Compass className="h-4 w-4" /> <span className="hidden sm:inline">Tour</span></TourButton>
-          <PageLink data-tour="ed-guests" href={`/dashboard/invites/${draft.id}/guests`} className="btn btn-ghost btn-sm"><Users className="h-4 w-4" /> Guests</PageLink>
-          {/* Cards carry the invite's link, so they come after publishing. */}
-          {draft.published && <PageLink data-tour="ed-cards" href={`/dashboard/invites/${draft.id}/cards`} className="btn btn-ghost btn-sm"><IdCard className="h-4 w-4" /> Family cards</PageLink>}
-          <PageLink href={`/dashboard/invites/${draft.id}/blessings`} className="btn btn-ghost btn-sm"><HeartHandshake className="h-4 w-4" /> Blessings</PageLink>
-          {draft.published && (
-            <span data-tour="ed-share" className="flex flex-wrap gap-2">
-              <button type="button" className="btn btn-outline btn-sm" onClick={copy}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? 'Copied' : 'Copy link'}</button>
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-sm bg-[#25D366] text-white"><Share2 className="h-4 w-4" /> WhatsApp</a>
-              <QrCodeButton link={link} slug={draft.slug} names={`${draft.partner1} & ${draft.partner2}`} colour={getTemplate(draft.theme).colors.heading} />
-            </span>
-          )}
           <button type="button" data-tour="ed-save" className="btn btn-outline btn-sm" disabled={!dirty || saving} onClick={() => onSave({})}>
             {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save
           </button>
@@ -178,12 +156,9 @@ function EditorTopBar({ draft, dirty, saving, onSave, saveError }: {
               </UpgradeButton>
             </span>
           ) : !draft.published ? (
-            // Wrapper: the tour's "QR code" step points here until the invite is published.
-            <span data-tour="ed-qr-soon" className="inline-flex">
-              <button type="button" data-tour="ed-publish" className="btn btn-primary btn-sm" disabled={saving} onClick={() => onSave({ published: true })}>
-                <Rocket className="h-4 w-4" /> Publish
-              </button>
-            </span>
+            <button type="button" data-tour="ed-publish" className="btn btn-primary btn-sm" disabled={saving} onClick={() => onSave({ published: true })}>
+              <Rocket className="h-4 w-4" /> Publish
+            </button>
           ) : (
             <button type="button" data-tour="ed-publish" className="btn btn-ghost btn-sm" disabled={saving} onClick={() => onSave({ published: false })}>Unpublish</button>
           )}
@@ -225,7 +200,8 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
 
   return (
     <div className="space-y-5">
-      <LinkSection invite={draft} />
+      {/* Unpaid: the "publish with Premium" offer. (Premium's short link is on the Share page.) */}
+      {!draft.premium && <LinkSection invite={draft} />}
 
       <Section title="The couple" tour="ed-couple">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -319,7 +295,7 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
           <input type="checkbox" className="mt-0.5 h-5 w-5 flex-none accent-maroon" checked={draft.blessingsEnabled !== false} onChange={(e) => update({ blessingsEnabled: e.target.checked })} />
           <span>
             <span className="block font-semibold text-ink">Let guests send blessings (Aashirwad)</span>
-            <span className="block text-sm text-muted">Guests record a short voice or video blessing with their name. Only you see them, in your <PageLink href={`/dashboard/invites/${draft.id}/blessings`} className="font-semibold text-maroon underline underline-offset-2">blessings book</PageLink>, unless you choose to show one on the invite.</span>
+            <span className="block text-sm text-muted">Guests record a short voice or video blessing with their name. Only you see them, under <b>Blessings</b> in the menu, unless you choose to show one on the invite.</span>
           </span>
         </label>
         {/* Some families only want to send a beautiful card, without asking anyone to reply. */}

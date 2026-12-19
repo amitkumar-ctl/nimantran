@@ -2,9 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Download, Eye, EyeOff, HeartHandshake, Mic, Play, Plus, Star, Trash2, Video, X } from 'lucide-react';
+import { Download, Eye, EyeOff, HeartHandshake, Mic, Play, Plus, Star, Trash2, Video, X } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
-import { PageLink } from '@/components/ui/PageLink';
 import { Recorder } from '@/components/blessings/Recorder';
 import type { BlessingData } from '@/lib/blessings-shared';
 
@@ -44,7 +43,6 @@ export function BlessingsBook({ id }: { id: string }) {
 
   return (
     <div className="container-page py-8 sm:py-10">
-      <PageLink href={`/dashboard/invites/${id}`} className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" /> Back to invite</PageLink>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-2 font-display text-4xl font-semibold text-maroon-900"><HeartHandshake className="h-7 w-7 text-gold" /> Blessings book</h1>
