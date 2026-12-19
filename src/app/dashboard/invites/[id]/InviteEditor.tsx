@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, IdCard, ChevronDown, ChevronUp, Compass, Copy, Eye, Loader2, Pencil, Plus, Rocket, Share2, Trash2, Users } from 'lucide-react';
+import { ArrowLeft, Check, IdCard, ChevronDown, ChevronUp, Compass, Copy, Eye, Loader2, Pencil, Plus, Rocket, Share2, Trash2, Users, HeartHandshake } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { useEditorStore } from '@/stores/editor-store';
 import { fieldErrors, inviteContentSchema } from '@/lib/validation';
@@ -22,6 +22,7 @@ import { BLESSING_SUGGESTIONS, DEFAULT_BLESSINGS, getLanguage } from '@/lib/temp
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { EDITOR_TOUR } from '@/components/tour/tours';
 import { LinkSection } from '@/components/premium/LinkSection';
+import { BlessingsOnInvite } from '@/components/blessings/BlessingsOnInvite';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
 import { rupees } from '@/lib/payments/plan';
 import { sharePath } from '@/lib/links';
@@ -112,6 +113,7 @@ export function InviteEditor({ id }: { id: string }) {
                   invite={draft}
                   rsvpSlot={<RsvpForm preview slug={draft.slug} events={draft.events.map((e) => e.name)} />}
                   shagunSlot={<Shagun upiId={draft.upiId} upiName={draft.upiName} couple={`${draft.partner1} & ${draft.partner2}`} preview />}
+                  blessingsSlot={<BlessingsOnInvite inviteId={draft.id} slug={draft.slug} couple={`${draft.partner1} & ${draft.partner2}`} preview />}
                 />
                 <PreviewFooter invite={draft} />
               </div>
@@ -157,6 +159,7 @@ function EditorTopBar({ draft, dirty, saving, onSave, saveError }: {
           <PageLink data-tour="ed-guests" href={`/dashboard/invites/${draft.id}/guests`} className="btn btn-ghost btn-sm"><Users className="h-4 w-4" /> Guests</PageLink>
           {/* Cards carry the invite's link, so they come after publishing. */}
           {draft.published && <PageLink data-tour="ed-cards" href={`/dashboard/invites/${draft.id}/cards`} className="btn btn-ghost btn-sm"><IdCard className="h-4 w-4" /> Family cards</PageLink>}
+          <PageLink href={`/dashboard/invites/${draft.id}/blessings`} className="btn btn-ghost btn-sm"><HeartHandshake className="h-4 w-4" /> Blessings</PageLink>
           {draft.published && (
             <span data-tour="ed-share" className="flex flex-wrap gap-2">
               <button type="button" className="btn btn-outline btn-sm" onClick={copy}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? 'Copied' : 'Copy link'}</button>
@@ -311,6 +314,14 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
       </Section>
 
       <Section title="Guest replies & shagun" tour="ed-rsvp">
+        {/* Aashirwad: voice and video blessings from guests. */}
+        <label className="mb-3 flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-cream/50 p-3.5">
+          <input type="checkbox" className="mt-0.5 h-5 w-5 flex-none accent-maroon" checked={draft.blessingsEnabled !== false} onChange={(e) => update({ blessingsEnabled: e.target.checked })} />
+          <span>
+            <span className="block font-semibold text-ink">Let guests send blessings (Aashirwad)</span>
+            <span className="block text-sm text-muted">Guests record a short voice or video blessing with their name. Only you see them, in your <PageLink href={`/dashboard/invites/${draft.id}/blessings`} className="font-semibold text-maroon underline underline-offset-2">blessings book</PageLink>, unless you choose to show one on the invite.</span>
+          </span>
+        </label>
         {/* Some families only want to send a beautiful card, without asking anyone to reply. */}
         <label className="mb-4 flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-cream/50 p-3.5">
           <input type="checkbox" className="mt-0.5 h-5 w-5 flex-none accent-maroon" checked={draft.rsvpEnabled !== false} onChange={(e) => update({ rsvpEnabled: e.target.checked })} />

@@ -116,6 +116,7 @@ export function sampleInvite(theme: Theme = 'royal'): InviteData {
     upiId: '',
     upiName: '',
     rsvpEnabled: true,
+    blessingsEnabled: true,
     updatedAt: '2026-10-20T00:00:00.000Z',
   };
 }

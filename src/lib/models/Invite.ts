@@ -34,12 +34,17 @@ const inviteSchema = new Schema(
     upiId: { type: String, default: '' },
     upiName: { type: String, default: '' },
     rsvpEnabled: { type: Boolean, default: true },
+    // Guests can record a voice or video blessing (Aashirwad) from the invite.
+    blessingsEnabled: { type: Boolean, default: true },
     // Premium (paid once per invite, see lib/payments). The custom link is the
     // short name chosen after paying; `slug` never changes, so links already
     // shared keep working.
     premium: { type: Boolean, default: false },
     premiumAt: { type: Date, default: null },
     customSlug: { type: String, unique: true, sparse: true },
+    // Wedding Gifts Diary: secret part of the link family members use to add gifts
+    // at the wedding (/gifts/<key>). Changing it switches old links off.
+    giftsHelperKey: { type: String, unique: true, sparse: true, select: false },
   },
   { timestamps: true },
 );
