@@ -57,8 +57,14 @@ export type RsvpInput = z.infer<typeof rsvpSchema>;
 
 // ── Shagun ──
 const rupees = z.coerce.number({ error: 'Enter the amount in ₹' }).int('Whole rupees only').min(1, 'Enter the amount in ₹').max(10_00_000, 'That seems too large');
-export const SHAGUN_METHODS = ['upi', 'cash', 'gift', 'other'] as const;
+export const SHAGUN_METHODS = ['upi', 'cash', 'gift', 'gold', 'silver', 'other'] as const;
 export type ShagunMethod = (typeof SHAGUN_METHODS)[number];
+/** Gifts in kind (a silver glass set) can be recorded without a ₹ value. */
+export const isItem = (m: ShagunMethod) => m === 'gift' || m === 'gold' || m === 'silver';
+const rupeesOrItem = z.coerce.number({ error: 'Enter the amount in ₹' }).int('Whole rupees only').min(0).max(10_00_000, 'That seems too large');
+/** Cash and UPI need an amount; items may leave it at 0 and describe it in the note. */
+const needsAmount = <T extends { method?: ShagunMethod; amount?: number }>(v: T) => !v.method || isItem(v.method) || (v.amount ?? 1) >= 1;
+const amountMsg = { message: 'Enter the amount in ₹', path: ['amount'] };
 
 /** A guest telling the couple "I've sent shagun" (from the invite page). */
 export const shagunReportSchema = z.object({
@@ -70,15 +76,31 @@ export const shagunReportSchema = z.object({
 export type ShagunReport = z.infer<typeof shagunReportSchema>;
 
 /** The couple recording or correcting an entry in their shagun register. */
-export const shagunEntrySchema = z.object({
+const shagunEntryShape = z.object({
   name: trimmed(80).min(1, 'Enter a name'),
-  amount: rupees,
+  amount: rupeesOrItem,
   method: z.enum(SHAGUN_METHODS).default('upi'),
   note: trimmed(200).default(''),
   rsvpId: z.string().max(40).nullable().optional(),
   confirmed: z.boolean().optional(),
 });
-export const shagunUpdateSchema = shagunEntrySchema.partial();
+export const shagunEntrySchema = shagunEntryShape.refine(needsAmount, amountMsg);
+export const shagunUpdateSchema = shagunEntryShape.partial().refine(needsAmount, amountMsg);
+
+// ── Shagun register: helper links ──
+/** A family member adding gifts at the wedding from a helper link (possibly queued offline). */
+const helperGift = z.object({
+  clientId: z.string().regex(/^[A-Za-z0-9_-]{8,40}$/, 'Bad entry id'),
+  name: trimmed(80).min(1, 'Enter a name'),
+  amount: rupeesOrItem,
+  method: z.enum(SHAGUN_METHODS).default('cash'),
+  note: trimmed(200).default(''),
+  helper: trimmed(40).default(''),
+}).refine(needsAmount, amountMsg);
+export const helperGiftsSchema = z.object({ entries: z.array(helperGift).min(1).max(50) });
+export type HelperGift = z.infer<typeof helperGift>;
+
+
 
 export const signupSchema = z.object({
   name: trimmed(60).min(2, 'Enter your name'),

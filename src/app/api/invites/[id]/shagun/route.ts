@@ -2,10 +2,10 @@ import { Shagun } from '@/lib/models/Shagun';
 import { error, json, parseBody, requireUser } from '@/lib/api-helpers';
 import { csvResponse, findOwnedInvite, ownRsvpId, toShagunData } from '@/lib/shagun';
 import { shagunEntrySchema } from '@/lib/validation';
+import { METHOD_LABEL } from '@/lib/gifts';
 
 type Ctx = RouteContext<'/api/invites/[id]/shagun'>;
 
-const METHOD = { upi: 'UPI', cash: 'Cash', gift: 'Gift', other: 'Other' } as const;
 
 // GET /api/invites/:id/shagun            → the shagun register (JSON)
 // GET /api/invites/:id/shagun?format=csv → downloadable register
@@ -21,7 +21,7 @@ export async function GET(req: Request, ctx: Ctx) {
     return csvResponse(
       [
         ['Name', 'Amount (₹)', 'How', 'Status', 'Added by', 'Note', 'Date'],
-        ...entries.map((e) => [e.name, e.amount, METHOD[e.method], e.confirmed ? 'Received' : 'Reported by guest, not checked', e.source === 'guest' ? 'Guest' : 'You', e.note, e.createdAt.slice(0, 10)]),
+        ...entries.map((e) => [e.name, e.amount, METHOD_LABEL[e.method], e.confirmed ? 'Received' : 'Reported by guest, not checked', e.source === 'guest' ? 'Guest' : e.source === 'helper' ? (e.addedBy || 'Family helper') : 'You', e.note, e.createdAt.slice(0, 10)]),
         [],
         ['Total received', total(true)],
         ['Reported, not checked yet', total(false)],

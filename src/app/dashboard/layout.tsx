@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function DashboardLayout({ children }: LayoutProps<'/dashboard'>) {
   return (
     <div className="min-h-dvh bg-cream">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur print:hidden">
         <div className="container-page flex h-16 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
             <span className="hidden sm:block"><Logo /></span>

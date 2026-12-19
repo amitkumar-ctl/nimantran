@@ -40,6 +40,9 @@ const inviteSchema = new Schema(
     premium: { type: Boolean, default: false },
     premiumAt: { type: Date, default: null },
     customSlug: { type: String, unique: true, sparse: true },
+    // Wedding Gifts Diary: secret part of the link family members use to add gifts
+    // at the wedding (/gifts/<key>). Changing it switches old links off.
+    giftsHelperKey: { type: String, unique: true, sparse: true, select: false },
   },
   { timestamps: true },
 );
