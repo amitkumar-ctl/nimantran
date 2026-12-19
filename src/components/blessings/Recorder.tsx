@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { upload } from '@vercel/blob/client';
 import { Check, Loader2, Mic, RotateCcw, Send, Square, Upload, Video } from 'lucide-react';
-import { BLESSING_MAX_BYTES, BLESSING_MAX_SECONDS, BLESSING_TYPES, baseType, blessingPath, type BlessingKind } from '@/lib/blessings-shared';
+import { AUDIO_BITRATE, BLESSING_MAX_BYTES, BLESSING_MAX_SECONDS, BLESSING_TYPES, VIDEO_BITRATE, baseType, type BlessingKind } from '@/lib/blessings-shared';
 
 /*
  * Records a voice or video blessing in the browser (no app), or takes one from
- * the phone (a WhatsApp voice note, a gallery video), then uploads it straight
- * to storage and saves it with the sender's name.
+ * the phone (a WhatsApp voice note, a gallery video), then sends it with the
+ * sender's name to our own server, which stores it. (Uploading straight to the
+ * storage service failed on some networks; our own site always loads.)
  *
  * Formats: MP4/AAC where the browser can record it (plays everywhere, incl.
  * iPhone), otherwise WebM/Opus.
@@ -34,11 +34,26 @@ function mediaDuration(url: string, kind: BlessingKind) {
   });
 }
 
-export function Recorder({ inviteId, uploadUrl, saveUrl, defaultName = '', nameLabel = 'Your name', onSent, sentText }: {
-  inviteId: string;
-  /** Route that issues the upload token. */
-  uploadUrl: string;
-  /** Route that records the blessing after upload. */
+/** POST the recording with progress (fetch can't report upload progress). */
+function sendForm(url: string, form: FormData, onProgress: (pct: number) => void) {
+  return new Promise<{ status: number; body: { message?: string } }>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onload = () => {
+      let body = {};
+      try { body = JSON.parse(xhr.responseText); } catch { /* e.g. the host's own "too large" page */ }
+      resolve({ status: xhr.status, body });
+    };
+    xhr.onerror = () => reject(new Error('network'));
+    xhr.ontimeout = () => reject(new Error('network'));
+    xhr.timeout = 5 * 60_000;
+    xhr.send(form);
+  });
+}
+
+export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', onSent, sentText }: {
+  /** Route that stores the recording with the sender's name. */
   saveUrl: string;
   defaultName?: string;
   nameLabel?: string;
@@ -77,7 +92,7 @@ export function Recorder({ inviteId, uploadUrl, saveUrl, defaultName = '', nameL
       return;
     }
     const type = pickType(kind);
-    const r = new MediaRecorder(stream.current, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 64_000, ...(kind === 'video' ? { videoBitsPerSecond: 1_000_000 } : {}) });
+    const r = new MediaRecorder(stream.current, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: AUDIO_BITRATE, ...(kind === 'video' ? { videoBitsPerSecond: VIDEO_BITRATE } : {}) });
     const chunks: Blob[] = [];
     const began = Date.now();
     r.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
@@ -125,19 +140,20 @@ export function Recorder({ inviteId, uploadUrl, saveUrl, defaultName = '', nameL
     setProgress(0);
     try {
       const type = baseType(take.blob.type) || (take.kind === 'video' ? 'video/webm' : 'audio/webm');
-      const blob = await upload(blessingPath(inviteId, take.kind, type), take.blob, {
-        access: 'public', handleUploadUrl: uploadUrl, contentType: type,
-        onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
-      });
-      const res = await fetch(saveUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim(), kind: take.kind, url: blob.url, duration: take.seconds }) });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.message ?? 'Could not send. Please try again.');
+      const form = new FormData();
+      form.append('name', name.trim());
+      form.append('kind', take.kind);
+      form.append('duration', String(take.seconds));
+      form.append('file', new Blob([take.blob], { type }), `${take.kind}.${type.split('/')[1] ?? 'bin'}`);
+      const res = await sendForm(saveUrl, form, setProgress);
+      if (res.status === 413) throw new Error('That recording is too large. Please record a shorter one, or choose a smaller file.');
+      if (res.status < 200 || res.status >= 300) throw new Error(res.body.message ?? 'Could not send. Please try again.');
       setStage('sent');
       onSent?.();
     } catch (e) {
       setStage('review');
       const msg = e instanceof Error ? e.message : '';
-      setErr(msg && !/fetch|network/i.test(msg) ? msg : 'Could not send. Check your internet and try again.');
+      setErr(msg && msg !== 'network' ? msg : 'Could not send. Check your internet and try again.');
     }
   }
 

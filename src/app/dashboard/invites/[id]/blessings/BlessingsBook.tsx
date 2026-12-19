@@ -63,7 +63,7 @@ export function BlessingsBook({ id }: { id: string }) {
       {recording && (
         <div className="mt-6 max-w-lg">
           <p className="mb-2 text-sm text-muted">Record Dadi ji, Nana ji or anyone at home. It plays on your invite for every guest (you can hide it later).</p>
-          <Recorder inviteId={id} uploadUrl={`/api/invites/${id}/blessings/upload`} saveUrl={`/api/invites/${id}/blessings`} nameLabel="Whose blessing is this?"
+          <Recorder saveUrl={`/api/invites/${id}/blessings`} nameLabel="Whose blessing is this?"
             sentText="Saved, and showing on your invite." onSent={refresh} />
         </div>
       )}
