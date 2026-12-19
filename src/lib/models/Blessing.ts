@@ -13,6 +13,9 @@ const blessingSchema = new Schema(
     name: { type: String, required: true },
     kind: { type: String, enum: BLESSING_KINDS, required: true },
     url: { type: String, required: true, unique: true },
+    // 'private' when the Blob store only allows private files: then the file is
+    // served through /api/blessings/<id>/file, which checks who is asking.
+    access: { type: String, enum: ['public', 'private'], default: 'public' },
     pathname: { type: String, required: true },
     contentType: { type: String, default: '' },
     size: { type: Number, default: 0 },

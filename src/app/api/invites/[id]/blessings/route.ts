@@ -33,7 +33,14 @@ export async function POST(req: Request, ctx: Ctx) {
   } catch {
     return error('The recording didn’t arrive. Please send it again.', 400);
   }
-  const res = await saveBlessingUpload(form, { inviteId: id, fromCouple: true, featured: true });
-  if ('error' in res) return error(res.error ?? 'Could not save', res.status);
+  let res: Awaited<ReturnType<typeof saveBlessingUpload>>;
+  try {
+    res = await saveBlessingUpload(form, { inviteId: id, fromCouple: true, featured: true });
+  } catch (e) {
+    console.error('[blessings] saving failed:', e);
+    return error(`Couldn’t save: ${e instanceof Error ? e.message : 'unknown error'}`, 500);
+  }
+  // The couple sees why storage failed, so they can fix the Vercel setting.
+  if ('error' in res) return error('reason' in res && res.reason ? `Couldn’t save: ${res.reason}` : res.error ?? 'Could not save', res.status);
   return json({ blessing: res.blessing }, 201);
 }
