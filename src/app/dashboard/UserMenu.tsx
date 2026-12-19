@@ -44,7 +44,7 @@ export function UserMenu() {
         ) : (
           <span className="grid h-8 w-8 place-items-center rounded-full bg-cream-2 font-semibold text-maroon">{user?.name.charAt(0).toUpperCase() ?? ''}</span>
         )}
-        <span className="hidden max-w-40 truncate text-sm font-normal text-muted md:inline">{user?.name}</span>
+        <span className="hidden max-w-40 truncate text-sm font-normal text-muted md:inline lg:hidden xl:inline">{user?.name}</span>
         <ChevronDown className="h-4 w-4 text-muted" />
         <span className="sr-only">Account menu</span>
       </button>

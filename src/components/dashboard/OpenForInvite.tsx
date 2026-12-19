@@ -3,15 +3,16 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { BookHeart, HeartHandshake, Send, Users } from 'lucide-react';
+import { BookHeart, HeartHandshake, IdCard, Send, Users } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 
-type Section = { path: 'shagun' | 'blessings' | 'share' | 'guests'; title: string; icon: typeof BookHeart; empty: string };
+type Section = { path: 'shagun' | 'blessings' | 'share' | 'cards' | 'guests'; title: string; icon: typeof BookHeart; empty: string };
 
 const SECTIONS: Record<Section['path'], Section> = {
   shagun: { path: 'shagun', title: 'Shagun register', icon: BookHeart, empty: 'Your shagun register starts with your invite. Create it first; shagun guests send from it, and envelopes you record, all land here.' },
   share: { path: 'share', title: 'Share your invite', icon: Send, empty: 'Create your invite first; then you can share it on WhatsApp, as a QR code or as family cards.' },
+  cards: { path: 'cards', title: 'Family cards', icon: IdCard, empty: 'Create your invite first; then make a card and a personal link for every family.' },
   guests: { path: 'guests', title: 'Guests', icon: Users, empty: 'Create your invite first; guests’ replies will appear here.' },
   blessings: { path: 'blessings', title: 'Blessings book', icon: HeartHandshake, empty: 'Your blessings book starts with your invite. Create it first; guests send their voice and video blessings from it.' },
 };
