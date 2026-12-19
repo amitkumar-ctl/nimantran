@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Compass, Download, Lock, Plus, RefreshCw, Search } from 'lucide-react';
+import { Compass, Download, Lock, Plus, RefreshCw, Search } from 'lucide-react';
 import { PremiumOffer, useCanShare } from '@/components/premium/Upgrade';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
@@ -64,7 +64,6 @@ export function GuestList({ id }: { id: string }) {
 
   return (
     <div className="container-page py-8 sm:py-10">
-      <PageLink href={`/dashboard/invites/${id}`} className="btn btn-ghost btn-sm -ml-3 mb-2"><ArrowLeft className="h-4 w-4" /> Back to editor</PageLink>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-4xl font-semibold text-maroon-900">Guest list</h1>

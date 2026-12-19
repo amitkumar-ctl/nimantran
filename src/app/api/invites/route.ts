@@ -1,5 +1,4 @@
 import { pastDateErrors, todayIST } from '@/lib/format';
-import { paymentsEnabled } from '@/lib/payments/config';
 import { MAX_INVITES } from '@/lib/payments/plan';
 import { Types } from 'mongoose';
 import { Invite } from '@/lib/models/Invite';
@@ -42,9 +41,9 @@ export async function POST(req: Request) {
   const body = await parseBody(req, createInviteSchema);
   if ('response' in body) return body.response;
 
-  // One invite per account while payments are on (it's what Premium is bought for).
-  if (paymentsEnabled() && (await Invite.countDocuments({ owner: auth.userId })) >= MAX_INVITES) {
-    return error('Your account already has an invite. Open it from My invites to change the names, date or design.', 403);
+  // One invite per account: you change names, dates and design on the one you have.
+  if ((await Invite.countDocuments({ owner: auth.userId })) >= MAX_INVITES) {
+    return error('Your account already has an invite. You can change its names, dates and design in My invite. To start a new one, delete that invite first.', 403);
   }
   const { partner1, partner2, weddingDate, theme } = body.data;
   const past = pastDateErrors({ weddingDate });

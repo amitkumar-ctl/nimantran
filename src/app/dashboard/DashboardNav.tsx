@@ -2,45 +2,81 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookHeart, HeartHandshake, Home, LayoutGrid, Mail } from 'lucide-react';
+import { BookHeart, HeartHandshake, Mail, Send, Users, type LucideIcon } from 'lucide-react';
 
-const isShagun = (p: string) => p === '/dashboard/shagun' || /^\/dashboard\/invites\/[^/]+\/shagun/.test(p);
-const isBlessings = (p: string) => p === '/dashboard/blessings' || /^\/dashboard\/invites\/[^/]+\/blessings/.test(p);
+/*
+ * The app is built around one invite per account, so the menu is that
+ * invite's parts: edit it, share it, and what comes back (guests, shagun,
+ * blessings). On computers it's the top menu; on phones and tablets a bottom tab bar.
+ */
 
-const LINKS = [
-  // "My invites" covers the list and every invite's editor / guest list.
-  { href: '/dashboard', label: 'My invites', short: 'Invites', icon: Mail, active: (p: string) => p.startsWith('/dashboard') && !isShagun(p) && !isBlessings(p) },
-  { href: '/dashboard/shagun', label: 'Shagun register', short: 'Shagun', icon: BookHeart, active: isShagun },
-  { href: '/dashboard/blessings', label: 'Blessings', short: 'Blessings', icon: HeartHandshake, active: isBlessings },
-  { href: '/templates', label: 'Templates', short: 'Designs', icon: LayoutGrid, active: () => false, wide: true },
-  { href: '/', label: 'Home', short: 'Home', icon: Home, active: () => false, wide: true },
+type Section = 'invite' | 'share' | 'guests' | 'shagun' | 'blessings';
+
+const ITEMS: { section: Section; label: string; short: string; icon: LucideIcon; sub: string }[] = [
+  { section: 'invite', label: 'My invite', short: 'Invite', icon: Mail, sub: '' },
+  { section: 'share', label: 'Share', short: 'Share', icon: Send, sub: '/share' },
+  { section: 'guests', label: 'Guests', short: 'Guests', icon: Users, sub: '/guests' },
+  { section: 'shagun', label: 'Shagun', short: 'Shagun', icon: BookHeart, sub: '/shagun' },
+  { section: 'blessings', label: 'Blessings', short: 'Blessings', icon: HeartHandshake, sub: '/blessings' },
 ];
 
-/** App navigation: the current section is highlighted so it's clear where you are. */
+/** Which part of the app this path belongs to, and the invite it's about (if any). */
+export function sectionOf(pathname: string): { section: Section | null; inviteId: string | null } {
+  const m = pathname.match(/^\/dashboard\/invites\/([^/]+)(\/[^/]+)?/);
+  if (m) {
+    const part = m[2] ?? '';
+    const section: Section = part === '/share' || part === '/cards' ? 'share' : part === '/guests' ? 'guests' : part === '/shagun' ? 'shagun' : part === '/blessings' ? 'blessings' : 'invite';
+    return { section, inviteId: m[1] };
+  }
+  const generic = pathname.match(/^\/dashboard\/(share|guests|shagun|blessings)/)?.[1] as Section | undefined;
+  return { section: generic ?? (pathname === '/dashboard' ? 'invite' : null), inviteId: null };
+}
+
+/** Where a menu item goes: straight to this invite's page when we know it, else the page that finds it. */
+const hrefFor = (sub: string, section: Section, inviteId: string | null) =>
+  inviteId ? `/dashboard/invites/${inviteId}${sub}` : section === 'invite' ? '/dashboard' : `/dashboard/${section}`;
+
 export function DashboardNav() {
   return <NavLinks pathname={usePathname()} />;
 }
 
-/** Same links without reading the URL; the instant placeholder inside <Suspense>. */
+/** Top menu (computers and tablets). Also the instant placeholder inside <Suspense>. */
 export function NavLinks({ pathname }: { pathname: string }) {
+  const { section, inviteId } = sectionOf(pathname);
   return (
-    <nav aria-label="App" className="flex items-center gap-1">
-      {LINKS.map(({ href, label, short, icon: Icon, active, ...rest }) => {
-        const on = active(pathname);
+    <nav aria-label="App" className="hidden items-center gap-1 lg:flex">
+      {ITEMS.map(({ section: s, label, icon: Icon, sub }) => {
+        const on = section === s;
         return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={on ? 'page' : undefined}
-            data-tour={href === '/templates' ? 'nav-designs' : undefined}
-            className={`btn btn-sm gap-1.5 px-2.5 sm:px-3 ${on ? 'bg-cream-2 text-maroon' : 'btn-ghost'} ${'wide' in rest ? 'max-sm:hidden' : ''}`}
-          >
-            <Icon className="h-4 w-4" />
-            <span className="sm:hidden">{short}</span>
-            <span className="hidden sm:inline">{label}</span>
+          <Link key={s} href={hrefFor(sub, s, inviteId)} aria-current={on ? 'page' : undefined} data-tour={`nav-${s}`}
+            className={`btn btn-sm gap-1.5 px-3 ${on ? 'bg-cream-2 text-maroon' : 'btn-ghost'}`}>
+            <Icon className="h-4 w-4" /> {label}
           </Link>
         );
       })}
+    </nav>
+  );
+}
+
+/** Bottom tab bar on phones. */
+export function BottomTabs() {
+  const { section, inviteId } = sectionOf(usePathname());
+  return (
+    <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden">
+      <ul className="grid grid-cols-5">
+        {ITEMS.map(({ section: s, short, icon: Icon, sub }) => {
+          const on = section === s;
+          return (
+            <li key={s}>
+              <Link href={hrefFor(sub, s, inviteId)} aria-current={on ? 'page' : undefined} data-tour={`nav-${s}`}
+                className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${on ? 'text-maroon' : 'text-muted'}`}>
+                <span className={`grid h-7 w-12 place-items-center rounded-full ${on ? 'bg-cream-2' : ''}`}><Icon className="h-5 w-5" /></span>
+                {short}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }
