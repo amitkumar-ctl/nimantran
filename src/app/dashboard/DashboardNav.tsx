@@ -2,15 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookHeart, Home, LayoutGrid, Mail } from 'lucide-react';
+import { BookHeart, HeartHandshake, Home, LayoutGrid, Mail } from 'lucide-react';
 
 const isShagun = (p: string) => p === '/dashboard/shagun' || /^\/dashboard\/invites\/[^/]+\/shagun/.test(p);
+const isBlessings = (p: string) => p === '/dashboard/blessings' || /^\/dashboard\/invites\/[^/]+\/blessings/.test(p);
 
 const LINKS = [
   // "My invites" covers the list and every invite's editor / guest list.
-  { href: '/dashboard', label: 'My invites', short: 'Invites', icon: Mail, active: (p: string) => p.startsWith('/dashboard') && !isShagun(p) },
+  { href: '/dashboard', label: 'My invites', short: 'Invites', icon: Mail, active: (p: string) => p.startsWith('/dashboard') && !isShagun(p) && !isBlessings(p) },
   { href: '/dashboard/shagun', label: 'Shagun register', short: 'Shagun', icon: BookHeart, active: isShagun },
-  { href: '/templates', label: 'Templates', short: 'Designs', icon: LayoutGrid, active: () => false },
+  { href: '/dashboard/blessings', label: 'Blessings', short: 'Blessings', icon: HeartHandshake, active: isBlessings },
+  { href: '/templates', label: 'Templates', short: 'Designs', icon: LayoutGrid, active: () => false, wide: true },
   { href: '/', label: 'Home', short: 'Home', icon: Home, active: () => false, wide: true },
 ];
 
