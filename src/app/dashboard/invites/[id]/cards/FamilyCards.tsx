@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, Check, Copy, Image as ImageIcon, Loader2, Pencil, Plus, Search, Share2, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Image as ImageIcon, Loader2, Pencil, Plus, Search, Share2, Trash2, X } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { FamilyCardDialog, familyMessage, whatsappUrl } from '@/components/invite/FamilyCardDialog';
@@ -78,7 +78,6 @@ export function FamilyCards({ id }: { id: string }) {
 
   return (
     <div className="container-page py-8 sm:py-10">
-      <PageLink href={`/dashboard/invites/${id}/share`} className="btn btn-ghost btn-sm -ml-3 mb-2"><ArrowLeft className="h-4 w-4" /> Share</PageLink>
       <h1 className="font-display text-4xl font-semibold text-maroon-900">Family cards</h1>
       <p className="max-w-2xl text-muted">Invite each family personally. Their link opens your invite addressed to them by name (“Respected Sharma Parivar”, in your invite’s language), and you get a card with their name on it to send on WhatsApp.</p>
 

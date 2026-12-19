@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, ExternalLink, IdCard, Loader2, Rocket, Send, Share2 } from 'lucide-react';
+import { Check, Copy, ExternalLink, Loader2, Rocket, Send, Share2 } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { QrCodeButton } from '@/components/invite/QrCodeButton';
@@ -44,12 +44,12 @@ export function ShareHub({ id }: { id: string }) {
   return (
     <div className="container-page max-w-3xl py-8 sm:py-10">
       <h1 className="flex items-center gap-2 font-display text-4xl font-semibold text-maroon-900"><Send className="h-7 w-7 text-gold" /> Share your invite</h1>
-      <p className="mt-1 text-muted">{couple}. Send one link to everyone, or a personal card to each family.</p>
+      <p className="mt-1 text-muted">{couple}. One link for everyone, on WhatsApp or as a QR code on printed cards. For a personal card per family, use <b>Family cards</b>.</p>
 
       {!inv.published ? (
         <section className="mt-6 rounded-2xl border-2 border-gold bg-white p-5 sm:p-6">
           <h2 className="font-display text-2xl font-semibold text-maroon-900">Publish your invite first</h2>
-          <p className="mt-1 text-ink/80">Your invite is a draft that only you can see. Publish it to get your link, the WhatsApp button, a QR code for printed cards and family cards.</p>
+          <p className="mt-1 text-ink/80">Your invite is a draft that only you can see. Publish it to get your link, the WhatsApp button and a QR code for printed cards.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {shareable === false ? (
               <UpgradeButton inviteId={id} className="btn btn-primary">Publish · {plan ? rupees(plan.price) : ''}</UpgradeButton>
@@ -79,14 +79,6 @@ export function ShareHub({ id }: { id: string }) {
             <p className="mt-2 text-xs text-muted">Printing cards? The QR code opens your invite when scanned, and always shows your latest changes.</p>
           </section>
 
-          <section className="card mt-4 flex flex-wrap items-center gap-4 p-5 sm:p-6" aria-labelledby="cards-title" data-tour="sh-cards">
-            <IdCard className="hidden h-10 w-10 flex-none text-gold sm:block" />
-            <div className="min-w-0 flex-1 basis-64">
-              <h2 id="cards-title" className="font-display text-2xl font-semibold text-maroon-900">A card for every family</h2>
-              <p className="mt-1 text-sm text-muted">Add the families you’re inviting. Each gets a card with their name and a personal link that greets them by name, ready to send on WhatsApp.</p>
-            </div>
-            <PageLink href={`/dashboard/invites/${id}/cards`} className="btn btn-primary max-sm:w-full">Open family cards</PageLink>
-          </section>
         </>
       )}
 
