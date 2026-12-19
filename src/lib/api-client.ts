@@ -1,3 +1,4 @@
+import type { BlessingData } from './blessings-shared';
 import type { InviteData, InviteSummary, PersonalInviteData, RsvpData, SessionUser, ShagunData } from './types';
 import type { InviteContent, PersonalEntry, Theme } from './validation';
 import type { PlanInfo } from './payments/plan';
@@ -40,6 +41,7 @@ export const queryKeys = {
   rsvps: (id: string) => ['invites', id, 'rsvps'] as const,
   shagun: (id: string) => ['invites', id, 'shagun'] as const,
   giftHelpers: (id: string) => ['invites', id, 'gift-helpers'] as const,
+  blessings: (id: string) => ['invites', id, 'blessings'] as const,
   personal: (id: string) => ['invites', id, 'personal'] as const,
   plan: ['plan'] as const,
 };
@@ -83,6 +85,10 @@ export const api = {
     request<{ invite: InviteData | null }>('/api/payments/verify', { method: 'POST', body: JSON.stringify(data) }).then((r) => r.invite),
   setCustomLink: (id: string, customSlug: string) =>
     request<{ invite: InviteData }>(`/api/invites/${id}/custom-link`, { method: 'PUT', body: JSON.stringify({ customSlug }) }).then((r) => r.invite),
+  listBlessings: (id: string) => request<{ blessings: BlessingData[] }>(`/api/invites/${id}/blessings`).then((r) => r.blessings),
+  updateBlessing: (id: string, bid: string, data: { featured?: boolean; favourite?: boolean; name?: string }) =>
+    request<{ blessing: BlessingData }>(`/api/invites/${id}/blessings/${bid}`, { method: 'PATCH', body: JSON.stringify(data) }).then((r) => r.blessing),
+  deleteBlessing: (id: string, bid: string) => request<{ ok: true }>(`/api/invites/${id}/blessings/${bid}`, { method: 'DELETE' }),
   giftHelperLink: (id: string) => request<{ key: string | null; allowed: boolean }>(`/api/invites/${id}/gift-helpers`),
   makeGiftHelperLink: (id: string) => request<{ key: string | null; allowed: boolean }>(`/api/invites/${id}/gift-helpers`, { method: 'POST' }),
   stopGiftHelperLink: (id: string) => request<{ key: string | null; allowed: boolean }>(`/api/invites/${id}/gift-helpers`, { method: 'DELETE' }),

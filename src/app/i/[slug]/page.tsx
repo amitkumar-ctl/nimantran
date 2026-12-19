@@ -6,6 +6,7 @@ import { InviteView } from '@/components/invite/InviteView';
 import { RsvpForm } from '@/components/invite/RsvpForm';
 import { Shagun } from '@/components/invite/Shagun';
 import { MadeWith } from '@/components/invite/MadeWith';
+import { BlessingsOnInvite } from '@/components/blessings/BlessingsOnInvite';
 import { pagePath } from '@/lib/links';
 
 type Props = PageProps<'/i/[slug]'>;
@@ -49,6 +50,7 @@ export default async function InvitePage({ params }: Props) {
         invite={invite}
         rsvpSlot={<RsvpForm slug={invite.slug} events={invite.events.map((e) => e.name)} />}
         shagunSlot={<Shagun upiId={invite.upiId} upiName={invite.upiName} couple={couple} slug={invite.slug} />}
+        blessingsSlot={<BlessingsOnInvite inviteId={invite.id} slug={invite.slug} couple={couple} />}
       />
       {!invite.premium && <MadeWith />}
     </>

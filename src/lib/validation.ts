@@ -34,6 +34,7 @@ export const inviteContentSchema = z.object({
   upiName: trimmed(60).default(''),
   /** Show the reply (RSVP) form. Off = an invitation card only. */
   rsvpEnabled: z.boolean().default(true),
+  blessingsEnabled: z.boolean().default(true),
 });
 
 export const createInviteSchema = inviteContentSchema.pick({ partner1: true, partner2: true, weddingDate: true, theme: true });
@@ -160,3 +161,17 @@ export const paymentVerifySchema = z.object({
   razorpay_signature: z.string().trim().regex(/^[0-9a-f]{64}$/i, 'Invalid payment signature'),
 });
 export const customLinkSchema = z.object({ customSlug: z.string().trim().toLowerCase().max(60) });
+
+// ── Aashirwad: voice and video blessings ──
+export const BLESSING_KINDS = ['audio', 'video'] as const;
+export const blessingSaveSchema = z.object({
+  name: trimmed(60).min(2, 'Please write your name'),
+  kind: z.enum(BLESSING_KINDS),
+  url: z.string().url().max(500),
+  duration: z.coerce.number().min(0).max(120).default(0),
+});
+export const blessingUpdateSchema = z.object({
+  featured: z.boolean().optional(),
+  favourite: z.boolean().optional(),
+  name: trimmed(60).min(2).optional(),
+});

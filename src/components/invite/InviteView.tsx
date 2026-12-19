@@ -21,6 +21,8 @@ type Props = {
   /** RSVP area: the live form on the public page, a preview in the editor. */
   rsvpSlot?: ReactNode;
   shagunSlot?: ReactNode;
+  /** Aashirwad: guests' voice/video blessings (shown unless switched off). */
+  blessingsSlot?: ReactNode;
   /** Editor preview renders inside a phone frame instead of the full viewport. */
   framed?: boolean;
 };
@@ -29,7 +31,7 @@ type Props = {
  * Presentational invite, shared by the public page (server-rendered, so
  * crawlers and WhatsApp previews see real HTML) and the editor's live preview.
  */
-export function InviteView({ invite, rsvpSlot, shagunSlot, framed = false }: Props) {
+export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = false }: Props) {
   const hero = framed ? 'min-h-[640px]' : 'min-h-dvh';
   const link = absoluteUrl(sharePath(invite));
   // Previews (editor, marketing mock-ups) use neutral tags so the host page
@@ -42,6 +44,7 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, framed = false }: Pro
   // Replies can be switched off (an invitation card only); shagun shows when a UPI ID is set.
   const replies = invite.rsvpEnabled !== false ? rsvpSlot : null;
   const shagun = invite.upiId ? shagunSlot : null;
+  const blessings = invite.blessingsEnabled !== false ? blessingsSlot : null;
 
   // Styled looks (palace, envelope, temple…) draw their own hero and functions.
   if (design.layout !== 'classic') {
@@ -62,6 +65,14 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, framed = false }: Pro
               {!(replies && invite.rsvpDeadline) && <div className="mb-6" />}
               {replies}
               {shagun}
+            </div>
+          </section>
+        )}
+        {blessings && (
+          <section id="blessings" className={view.rsvp.section} style={view.rsvp.style}>
+            <div className="mx-auto max-w-md">
+              <H2 className={`mb-6 text-center ${view.rsvp.titleClass}`}>Aashirwad</H2>
+              {blessings}
             </div>
           </section>
         )}
@@ -176,6 +187,16 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, framed = false }: Pro
             )}
             {replies}
             {shagun}
+          </div>
+        </section>
+      )}
+
+      {/* ── Aashirwad: voice and video blessings ─────────────────────── */}
+      {blessings && (
+        <section id="blessings" className="bg-inv-surface px-5 py-16 sm:py-20">
+          <div className="mx-auto max-w-md">
+            <H2 className="mb-6 text-center font-display text-4xl font-semibold text-inv-heading">Aashirwad</H2>
+            {blessings}
           </div>
         </section>
       )}
