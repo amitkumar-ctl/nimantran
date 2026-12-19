@@ -26,6 +26,7 @@ export const toShagunData = (s: ShagunDoc & { _id: Types.ObjectId; createdAt?: D
   method: (s.method ?? 'upi') as ShagunData['method'],
   note: s.note ?? '',
   source: s.source as ShagunData['source'],
+  addedBy: s.addedBy ?? '',
   confirmed: !!s.confirmed,
   rsvpId: s.rsvp ? s.rsvp.toString() : null,
   createdAt: (s.createdAt ?? new Date()).toISOString(),

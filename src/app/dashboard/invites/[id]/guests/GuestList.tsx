@@ -5,7 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Download, IndianRupee, Plus, RefreshCw, Search, Users } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
-import { inr, ShagunRegister, type Prefill } from './ShagunRegister';
+import { inr } from '@/lib/gifts';
+import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
+import { GUESTS_TOUR } from '@/components/tour/tours';
 
 type Filter = 'all' | 'yes' | 'no';
 
@@ -13,7 +15,6 @@ export function GuestList({ id }: { id: string }) {
   const invite = useQuery({ queryKey: queryKeys.invite(id), queryFn: () => api.getInvite(id) });
   const rsvps = useQuery({ queryKey: queryKeys.rsvps(id), queryFn: () => api.listRsvps(id), refetchInterval: 60_000 });
   const shagun = useQuery({ queryKey: queryKeys.shagun(id), queryFn: () => api.listShagun(id), refetchInterval: 60_000 });
-  const [prefill, setPrefill] = useState<Prefill>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
 
@@ -46,14 +47,11 @@ export function GuestList({ id }: { id: string }) {
     };
   }, [rsvps.data, shagun.data]);
 
-  const addFor = (name: string, rsvpId: string) => {
-    setPrefill({ name, rsvpId });
-    requestAnimationFrame(() => document.getElementById('shagun')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  };
+  const registerHref = `/dashboard/invites/${id}/shagun`;
   const shagunCell = (r: { id: string; name: string }) => {
     const s = stats.byRsvp.get(r.id);
     if (s) return <span className="whitespace-nowrap font-semibold">{inr(s.amount)} <span className={s.confirmed ? 'text-green-700' : 'text-amber-700'} title={s.confirmed ? 'Received' : 'Reported by guest, to check'}>{s.confirmed ? '✓' : '•'}</span></span>;
-    return <button type="button" className="text-xs font-semibold text-maroon hover:underline" onClick={() => addFor(r.name, r.id)}><Plus className="inline h-3 w-3" /> Add</button>;
+    return <PageLink href={`${registerHref}?${new URLSearchParams({ name: r.name, rsvp: r.id })}`} className="text-xs font-semibold text-maroon hover:underline"><Plus className="inline h-3 w-3" /> Add</PageLink>;
   };
 
   const shown = (rsvps.data ?? []).filter(
@@ -86,17 +84,24 @@ export function GuestList({ id }: { id: string }) {
             <p className="mt-1 text-sm text-muted">from {stats.attending} {stats.attending === 1 ? 'RSVP' : 'RSVPs'} · {stats.declined} can’t come</p>
           </div>
         </div>
-        <a href="#shagun" className="card flex items-center gap-4 bg-gradient-to-br from-white to-amber-50 p-5 transition hover:border-gold">
-          <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-gold text-white"><IndianRupee className="h-6 w-6" /></span>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Shagun received</p>
-            <p className="font-display text-5xl leading-none font-semibold text-maroon-900">{shagun.isPending ? '–' : inr(stats.received)}</p>
-            <p className="mt-1 text-sm text-muted">
-              {stats.receivedCount} {stats.receivedCount === 1 ? 'entry' : 'entries'}
-              {stats.toCheckCount > 0 && <> · <span className="font-semibold text-amber-800">{inr(stats.toCheck)} reported, to check</span></>}
-            </p>
-          </div>
-        </a>
+        <div className="card p-3 sm:p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:text-xs">Attending</p>
+          <p className="font-display text-3xl font-semibold text-maroon-900">
+            {rsvps.isPending ? '–' : stats.attending}
+            {/* RSVPs can be for a whole family: the head-count caterers need. */}
+            {!rsvps.isPending && <span className="ml-1.5 font-sans text-sm font-semibold text-muted">· {stats.headcount} {stats.headcount === 1 ? 'person' : 'people'}</span>}
+          </p>
+        </div>
+        <div className="card p-3 sm:p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:text-xs">Can’t come</p>
+          <p className="font-display text-3xl font-semibold text-maroon-900">{rsvps.isPending ? '–' : stats.declined}</p>
+        </div>
+        <PageLink href={registerHref} data-tour="gl-shagun-total" className="card p-3 transition hover:border-gold sm:p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:text-xs">Shagun received</p>
+          <p className="font-display text-3xl font-semibold text-maroon-900">{shagun.isPending ? '–' : inr(stats.received)}</p>
+          {stats.toCheckCount > 0 && <p className="text-xs font-semibold text-amber-800">+ {inr(stats.toCheck)} to check</p>}
+          <p className="mt-1 text-xs font-semibold text-maroon">Open shagun register →</p>
+        </PageLink>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-3">
         {[
@@ -188,7 +193,9 @@ export function GuestList({ id }: { id: string }) {
         </>
       )}
 
-      <ShagunRegister inviteId={id} entries={shagun.data ?? []} rsvps={rsvps.data ?? []} prefill={prefill} onPrefillUsed={() => setPrefill(null)} />
+
+      {/* First visit: a short tour of the guest list and shagun register. */}
+      {!rsvps.isPending && !shagun.isPending && <GuidedTour id="guests" steps={GUESTS_TOUR} />}
     </div>
   );
 }

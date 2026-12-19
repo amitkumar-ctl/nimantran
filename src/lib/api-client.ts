@@ -34,6 +34,9 @@ export const queryKeys = {
   invite: (id: string) => ['invites', id] as const,
   rsvps: (id: string) => ['invites', id, 'rsvps'] as const,
   shagun: (id: string) => ['invites', id, 'shagun'] as const,
+  giftHelpers: (id: string) => ['invites', id, 'gift-helpers'] as const,
+  personal: (id: string) => ['invites', id, 'personal'] as const,
+  plan: ['plan'] as const,
 };
 
 export const api = {
@@ -59,6 +62,21 @@ export const api = {
     request<{ entry: ShagunData }>(`/api/invites/${id}/shagun`, { method: 'POST', body: JSON.stringify(data) }).then((r) => r.entry),
   updateShagun: (id: string, entryId: string, data: Partial<ShagunInput> & { confirmed?: boolean }) =>
     request<{ entry: ShagunData }>(`/api/invites/${id}/shagun/${entryId}`, { method: 'PATCH', body: JSON.stringify(data) }).then((r) => r.entry),
+  listPersonal: (id: string) => request<{ families: PersonalInviteData[] }>(`/api/invites/${id}/personal`).then((r) => r.families),
+  addPersonal: (id: string, entries: PersonalEntry[]) =>
+    request<{ added: PersonalInviteData[]; skipped: number }>(`/api/invites/${id}/personal`, { method: 'POST', body: JSON.stringify({ entries }) }),
+  updatePersonal: (id: string, pid: string, data: { name?: string; phone?: string; sent?: boolean }) =>
+    request<{ family: PersonalInviteData }>(`/api/invites/${id}/personal/${pid}`, { method: 'PATCH', body: JSON.stringify(data) }).then((r) => r.family),
+  deletePersonal: (id: string, pid: string) => request<{ ok: true }>(`/api/invites/${id}/personal/${pid}`, { method: 'DELETE' }),
+  plan: () => request<PlanInfo>('/api/payments/plan'),
+  upgrade: (id: string) => request<UpgradeOrder>(`/api/invites/${id}/upgrade`, { method: 'POST' }),
+  verifyPayment: (data: CheckoutSuccess) =>
+    request<{ invite: InviteData | null }>('/api/payments/verify', { method: 'POST', body: JSON.stringify(data) }).then((r) => r.invite),
+  setCustomLink: (id: string, customSlug: string) =>
+    request<{ invite: InviteData }>(`/api/invites/${id}/custom-link`, { method: 'PUT', body: JSON.stringify({ customSlug }) }).then((r) => r.invite),
+  giftHelperLink: (id: string) => request<{ key: string | null; allowed: boolean }>(`/api/invites/${id}/gift-helpers`),
+  makeGiftHelperLink: (id: string) => request<{ key: string | null; allowed: boolean }>(`/api/invites/${id}/gift-helpers`, { method: 'POST' }),
+  stopGiftHelperLink: (id: string) => request<{ key: string | null; allowed: boolean }>(`/api/invites/${id}/gift-helpers`, { method: 'DELETE' }),
   deleteShagun: (id: string, entryId: string) => request<{ ok: true }>(`/api/invites/${id}/shagun/${entryId}`, { method: 'DELETE' }),
 };
 

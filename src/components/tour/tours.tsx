@@ -35,8 +35,24 @@ export const EDITOR_TOUR: TourStep[] = [
   { target: 'ed-save', title: 'Save your draft', body: <>Saves your changes without publishing, so you can come back anytime.</> },
   { target: 'ed-publish', title: 'Publish when you’re ready', body: <>Publishing makes your link live. You’ll then get <b>Copy link</b>, <b>WhatsApp</b> and <b>QR code</b> buttons.</> },
   { target: 'ed-share', title: 'Share on WhatsApp', body: <>Send the link to family groups. WhatsApp shows a preview card with your names and date.</> },
-  { target: 'ed-qr', title: 'QR code for printed cards', body: <>Printing cards too? Download a ready-made QR card, or the QR alone for your printer. Guests scan it to open your invite, see the venues and RSVP, and they always see your latest changes.</> },
-  { target: 'ed-guests', title: 'Guests & shagun', body: <>See how many people are coming, headcount per function and messages, plus your <b>shagun register</b>: totals, guests’ “I’ve sent shagun” reports to check, and cash envelopes you record.</> },
-  { target: 'ed-delete', tab: 'edit', title: 'Delete if you need to', body: <>Created this invite by mistake? Delete it here. It asks you to confirm first, and removes the invite and its RSVPs for good.</> },
+  { target: 'ed-cards', title: 'A card for every family', body: <>Add the families you’re inviting (paste a whole list). Each gets a link that opens your invite addressed to them by name, in your invite’s language, and a card with their name to send on WhatsApp. Tick them off as you send.</> },
+  { target: 'ed-qr', title: 'QR code for printed cards', body: <>Printing cards too? Download a ready-made QR card, or the QR alone for your printer. Guests scan it to open your invite, see the venues and reply, and they always see your latest changes.</> },
+  { target: 'ed-qr-soon', title: 'QR code for printed cards', body: <>Once you publish, a <b>QR code</b> button appears up here. Print it on your wedding cards: guests scan it to open your invite, see the venues and reply, and always see your latest changes.</> },
+  { target: 'ed-guests', title: 'Guest list & shagun register', body: <>See how many people are coming, headcount per function and messages, plus your shagun total. The <b>shagun register</b> (also in the top menu) keeps every envelope, UPI shagun and gift.</> },
+  { target: 'ed-delete', tab: 'edit', title: 'Delete if you need to', body: <>Created this invite by mistake? Delete it here. It asks you to confirm first, and removes the invite and its guest replies for good.</> },
   { target: 'tour-replay', title: 'That’s it! 🎊', body: <>Replay this tour anytime from here. Now make it yours!</> },
+];
+
+export const GUESTS_TOUR: TourStep[] = [
+  {
+    title: 'Your guest list & shagun 💌',
+    body: <>Every guest reply lands here, with the shagun each guest sent, and the page refreshes itself every minute. Here’s a quick look around.</>,
+  },
+  { target: 'gl-counts', title: 'Who’s coming', body: <><b>Attending</b> shows how many replies said yes and how many <b>people</b> that is (families often reply once for everyone). <b>Can’t come</b> and <b>Responses</b> sit alongside.</> },
+  { target: 'gl-shagun-total', title: 'Shagun register', body: <>The total you’ve confirmed. Tap it to open your <b>shagun register</b>: guests’ “I’ve sent shagun” reports to check against your bank app, envelopes and gifts, and a helper link for the cousins at the gift table.</> },
+  { target: 'gl-per-function', title: 'Headcount per function', body: <>How many people are coming to each function: just what your caterer and venue need.</> },
+  { target: 'gl-guests', title: 'Every reply, with shagun', body: <>Names, headcount, functions, food preferences and messages. The <b>Shagun</b> column shows ✓ received or • to check, and <b>+ Add</b> records shagun for that guest.</> },
+  { target: 'gl-record', title: 'Cash envelopes & gifts', body: <>Got a lifafa at the reception, or shagun from someone who never replied online? <b>Record shagun</b> keeps everything in one register.</> },
+  { target: 'gl-download', title: 'Download for Excel', body: <>The guest list (with a shagun column and total people coming) and the shagun register both download as spreadsheets.</> },
+  { target: 'tour-replay', title: 'All set! 🎉', body: <>Replay this tour anytime from here.</> },
 ];
