@@ -2,7 +2,7 @@ import { isValidObjectId } from 'mongoose';
 import { Shagun } from '@/lib/models/Shagun';
 import { error, json, parseBody, requireUser, sentKeysOnly } from '@/lib/api-helpers';
 import { findOwnedInvite, ownRsvpId, toShagunData } from '@/lib/shagun';
-import { shagunUpdateSchema } from '@/lib/validation';
+import { isItem, shagunUpdateSchema, type ShagunMethod } from '@/lib/validation';
 
 type Ctx = RouteContext<'/api/invites/[id]/shagun/[entryId]'>;
 
@@ -31,6 +31,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     changes.rsvp = rsvp;
   }
   found.entry.set(changes);
+  if (!isItem(found.entry.method as ShagunMethod) && !(found.entry.amount >= 1)) return error('Enter the amount in ₹', 422, { amount: 'Enter the amount in ₹' });
   await found.entry.save();
   return json({ entry: toShagunData(found.entry.toObject()) });
 }

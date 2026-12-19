@@ -39,10 +39,13 @@ export type ShagunData = {
   id: string;
   name: string;
   amount: number;
-  method: 'upi' | 'cash' | 'gift' | 'other';
+  method: 'upi' | 'cash' | 'gift' | 'gold' | 'silver' | 'other';
   note: string;
-  source: 'guest' | 'host';
+  source: 'guest' | 'host' | 'helper';
+  /** Helper entries: the family member who added it at the wedding. */
+  addedBy: string;
   confirmed: boolean;
   rsvpId: string | null;
   createdAt: string;
 };
+

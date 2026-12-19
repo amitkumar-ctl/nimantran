@@ -2,13 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, LayoutGrid, Mail } from 'lucide-react';
+import { BookHeart, Home, LayoutGrid, Mail } from 'lucide-react';
+
+const isShagun = (p: string) => p === '/dashboard/shagun' || /^\/dashboard\/invites\/[^/]+\/shagun/.test(p);
 
 const LINKS = [
   // "My invites" covers the list and every invite's editor / guest list.
-  { href: '/dashboard', label: 'My invites', short: 'Invites', icon: Mail, active: (p: string) => p.startsWith('/dashboard') },
+  { href: '/dashboard', label: 'My invites', short: 'Invites', icon: Mail, active: (p: string) => p.startsWith('/dashboard') && !isShagun(p) },
+  { href: '/dashboard/shagun', label: 'Shagun register', short: 'Shagun', icon: BookHeart, active: isShagun },
   { href: '/templates', label: 'Templates', short: 'Designs', icon: LayoutGrid, active: () => false },
-  { href: '/', label: 'Home', short: 'Home', icon: Home, active: () => false },
+  { href: '/', label: 'Home', short: 'Home', icon: Home, active: () => false, wide: true },
 ];
 
 /** App navigation: the current section is highlighted so it's clear where you are. */
@@ -20,7 +23,7 @@ export function DashboardNav() {
 export function NavLinks({ pathname }: { pathname: string }) {
   return (
     <nav aria-label="App" className="flex items-center gap-1">
-      {LINKS.map(({ href, label, short, icon: Icon, active }) => {
+      {LINKS.map(({ href, label, short, icon: Icon, active, ...rest }) => {
         const on = active(pathname);
         return (
           <Link
@@ -28,7 +31,7 @@ export function NavLinks({ pathname }: { pathname: string }) {
             href={href}
             aria-current={on ? 'page' : undefined}
             data-tour={href === '/templates' ? 'nav-designs' : undefined}
-            className={`btn btn-sm gap-1.5 px-2.5 sm:px-3 ${on ? 'bg-cream-2 text-maroon' : 'btn-ghost'}`}
+            className={`btn btn-sm gap-1.5 px-2.5 sm:px-3 ${on ? 'bg-cream-2 text-maroon' : 'btn-ghost'} ${'wide' in rest ? 'max-sm:hidden' : ''}`}
           >
             <Icon className="h-4 w-4" />
             <span className="sm:hidden">{short}</span>

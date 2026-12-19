@@ -4,7 +4,7 @@
 const RESERVED = new Set([
   'i', 'api', 'dashboard', 'login', 'signup', 'logout', 'forgot-password', 'reset-password', 'templates', 'template',
   'privacy', 'privacy-policy', 'terms', 'terms-of-service', 'terms-and-conditions', 'contact', 'contact-us', 'help', 'support',
-  'pricing', 'premium', 'refund-policy', 'refunds', 'wedding-invitation-wording', 'blog', 'about', 'admin', 'account',
+  'pricing', 'premium', 'gifts', 'diary', 'blessings', 'aashirwad', 'refund-policy', 'refunds', 'wedding-invitation-wording', 'blog', 'about', 'admin', 'account',
   'settings', 'billing', 'payments', 'checkout', 'sitemap', 'robots', 'icon', 'apple-icon', 'brand', 'static', 'assets',
   'favicon', 'opengraph-image', 'nimantran', 'getnimantran', 'www', 'mail', 'app', 'invite', 'invites', 'wedding', 'weds',
 ]);

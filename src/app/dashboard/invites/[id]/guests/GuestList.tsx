@@ -6,7 +6,7 @@ import { ArrowLeft, Compass, Download, Lock, Plus, RefreshCw, Search } from 'luc
 import { PremiumOffer, useCanShare } from '@/components/premium/Upgrade';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
-import { inr, ShagunRegister, type Prefill } from './ShagunRegister';
+import { inr } from '@/lib/gifts';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { GUESTS_TOUR } from '@/components/tour/tours';
 
@@ -16,7 +16,6 @@ export function GuestList({ id }: { id: string }) {
   const invite = useQuery({ queryKey: queryKeys.invite(id), queryFn: () => api.getInvite(id) });
   const rsvps = useQuery({ queryKey: queryKeys.rsvps(id), queryFn: () => api.listRsvps(id), refetchInterval: 60_000 });
   const shagun = useQuery({ queryKey: queryKeys.shagun(id), queryFn: () => api.listShagun(id), refetchInterval: 60_000 });
-  const [prefill, setPrefill] = useState<Prefill>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
   const [offer, setOffer] = useState(false);
@@ -52,14 +51,11 @@ export function GuestList({ id }: { id: string }) {
     };
   }, [rsvps.data, shagun.data]);
 
-  const addFor = (name: string, rsvpId: string) => {
-    setPrefill({ name, rsvpId });
-    requestAnimationFrame(() => document.getElementById('shagun')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  };
+  const registerHref = `/dashboard/invites/${id}/shagun`;
   const shagunCell = (r: { id: string; name: string }) => {
     const s = stats.byRsvp.get(r.id);
     if (s) return <span className="whitespace-nowrap font-semibold">{inr(s.amount)} <span className={s.confirmed ? 'text-green-700' : 'text-amber-700'} title={s.confirmed ? 'Received' : 'Reported by guest, to check'}>{s.confirmed ? '✓' : '•'}</span></span>;
-    return <button type="button" className="text-xs font-semibold text-maroon hover:underline" onClick={() => addFor(r.name, r.id)}><Plus className="inline h-3 w-3" /> Add</button>;
+    return <PageLink href={`${registerHref}?${new URLSearchParams({ name: r.name, rsvp: r.id })}`} className="text-xs font-semibold text-maroon hover:underline"><Plus className="inline h-3 w-3" /> Add</PageLink>;
   };
 
   const shown = (rsvps.data ?? []).filter(
@@ -110,11 +106,12 @@ export function GuestList({ id }: { id: string }) {
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:text-xs">Can’t come</p>
           <p className="font-display text-3xl font-semibold text-maroon-900">{rsvps.isPending ? '–' : stats.declined}</p>
         </div>
-        <a href="#shagun" data-tour="gl-shagun-total" className="card p-3 transition hover:border-gold sm:p-4">
+        <PageLink href={registerHref} data-tour="gl-shagun-total" className="card p-3 transition hover:border-gold sm:p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted sm:text-xs">Shagun received</p>
           <p className="font-display text-3xl font-semibold text-maroon-900">{shagun.isPending ? '–' : inr(stats.received)}</p>
           {stats.toCheckCount > 0 && <p className="text-xs font-semibold text-amber-800">+ {inr(stats.toCheck)} to check</p>}
-        </a>
+          <p className="mt-1 text-xs font-semibold text-maroon">Open shagun register →</p>
+        </PageLink>
       </div>
 
       {stats.perEvent.size > 0 && (
@@ -194,7 +191,6 @@ export function GuestList({ id }: { id: string }) {
         </>
       )}
 
-      <ShagunRegister inviteId={id} entries={shagun.data ?? []} rsvps={rsvps.data ?? []} prefill={prefill} onPrefillUsed={() => setPrefill(null)} />
 
       {/* First visit: a short tour of the guest list and shagun register. */}
       {!rsvps.isPending && !shagun.isPending && <GuidedTour id="guests" steps={GUESTS_TOUR} />}
