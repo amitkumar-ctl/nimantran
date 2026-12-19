@@ -18,7 +18,7 @@ export const toBlessingData = (b: BlessingDoc & { _id: Types.ObjectId; createdAt
   id: b._id.toString(),
   name: b.name,
   kind: b.kind as BlessingKind,
-  url: b.url,
+  url: b.access === 'private' ? `/api/blessings/${b._id.toString()}/file` : b.url,
   duration: b.duration ?? 0,
   featured: !!b.featured,
   favourite: !!b.favourite,
@@ -51,12 +51,48 @@ export async function saveBlessingUpload(form: FormData, input: { inviteId: Type
   if ((await Blessing.countDocuments({ invite: inviteId })) >= MAX_BLESSINGS) {
     return { error: 'This invite has received the most blessings it can hold. Thank you!', status: 409 } as const;
   }
-  const stored = await put(blessingPath(inviteId, kind, type), file, { access: 'public', addRandomSuffix: true, contentType: type });
+  const stored = await storeRecording(blessingPath(inviteId, kind, type), file, type);
+  if ('error' in stored) return { error: stored.error, status: 502, reason: stored.reason } as const;
   const doc = await Blessing.create({
-    invite: inviteId, name, kind, url: stored.url, pathname: stored.pathname, contentType: type, size: file.size,
+    invite: inviteId, name, kind, url: stored.url, pathname: stored.pathname, access: stored.access, contentType: type, size: file.size,
     duration: Math.round(duration), fromCouple: input.fromCouple, featured: !!input.featured, ipHash: input.ip ? hashKey(input.ip).slice(0, 16) : '',
   });
   return { blessing: toBlessingData(doc.toObject()) } as const;
+}
+
+/** Plain-words reason a Blob storage call failed (for logs and the couple). */
+export function explainBlobError(e: unknown) {
+  const msg = e instanceof Error ? e.message : String(e);
+  if (/private/i.test(msg) && /public/i.test(msg)) return `The Blob store’s access setting doesn’t match (${msg}).`;
+  if (/Access denied|valid token/i.test(msg)) return 'BLOB_READ_WRITE_TOKEN is wrong or belongs to another store. Reconnect the Blob store to this project in Vercel and redeploy.';
+  if (/store does not exist/i.test(msg)) return 'The Blob store connected to this project was deleted. Connect a store again in Vercel → Storage.';
+  if (/suspended/i.test(msg)) return 'The Blob store is suspended (check your Vercel plan’s storage limits).';
+  if (/OIDC/i.test(msg)) return msg;
+  return msg || 'Unknown Blob storage error';
+}
+
+/**
+ * Put a recording in Blob storage. Stores created as "private" refuse public
+ * files, so if that happens we store it privately instead and serve it through
+ * our own route.
+ */
+export async function storeRecording(path: string, file: Blob, type: string) {
+  try {
+    const r = await put(path, file, { access: 'public', addRandomSuffix: true, contentType: type });
+    return { url: r.url, pathname: r.pathname, access: 'public' as const };
+  } catch (first) {
+    if (!/private/i.test(first instanceof Error ? first.message : '')) {
+      console.error('[blessings] storing failed:', explainBlobError(first));
+      return { error: 'We couldn’t save your blessing just now. Please try again in a minute.', reason: explainBlobError(first) };
+    }
+    try {
+      const r = await put(path, file, { access: 'private', addRandomSuffix: true, contentType: type });
+      return { url: r.url, pathname: r.pathname, access: 'private' as const };
+    } catch (second) {
+      console.error('[blessings] storing failed (private too):', explainBlobError(second));
+      return { error: 'We couldn’t save your blessing just now. Please try again in a minute.', reason: explainBlobError(second) };
+    }
+  }
 }
 
 /** Remove a blessing and its file. */
