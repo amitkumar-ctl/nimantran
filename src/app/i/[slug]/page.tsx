@@ -50,7 +50,7 @@ export default async function InvitePage({ params }: Props) {
         invite={invite}
         rsvpSlot={<RsvpForm slug={invite.slug} events={invite.events.map((e) => e.name)} />}
         shagunSlot={<Shagun upiId={invite.upiId} upiName={invite.upiName} couple={couple} slug={invite.slug} />}
-        blessingsSlot={<BlessingsOnInvite inviteId={invite.id} slug={invite.slug} couple={couple} />}
+        blessingsSlot={<BlessingsOnInvite slug={invite.slug} couple={couple} />}
       />
       {!invite.premium && <MadeWith />}
     </>

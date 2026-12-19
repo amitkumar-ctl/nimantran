@@ -1,8 +1,7 @@
-import { error, json, parseBody, requireUser, validId } from '@/lib/api-helpers';
+import { error, json, requireUser, validId } from '@/lib/api-helpers';
 import { Blessing } from '@/lib/models/Blessing';
 import { Invite } from '@/lib/models/Invite';
-import { saveBlessing, toBlessingData } from '@/lib/blessings';
-import { blessingSaveSchema } from '@/lib/validation';
+import { blobConfigured, saveBlessingUpload, toBlessingData } from '@/lib/blessings';
 
 type Ctx = RouteContext<'/api/invites/[id]/blessings'>;
 
@@ -21,15 +20,20 @@ export async function GET(_req: Request, ctx: Ctx) {
   return json({ blessings: list.map(toBlessingData) }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
-// POST /api/invites/:id/blessings ← a family blessing the couple recorded; shown on the invite by default
+// POST /api/invites/:id/blessings (multipart) ← a family blessing the couple recorded; shown on the invite by default
 export async function POST(req: Request, ctx: Ctx) {
   const auth = await requireUser();
   if ('response' in auth) return auth.response;
   const id = await ownedId(ctx, auth.userId);
   if (!id) return error('Invite not found', 404);
-  const body = await parseBody(req, blessingSaveSchema);
-  if ('response' in body) return body.response;
-  const res = await saveBlessing({ inviteId: id, ...body.data, fromCouple: true, featured: true });
+  if (!blobConfigured()) return error('Blessings are not set up yet.', 503);
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return error('The recording didn’t arrive. Please send it again.', 400);
+  }
+  const res = await saveBlessingUpload(form, { inviteId: id, fromCouple: true, featured: true });
   if ('error' in res) return error(res.error ?? 'Could not save', res.status);
   return json({ blessing: res.blessing }, 201);
 }

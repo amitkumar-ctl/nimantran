@@ -113,7 +113,7 @@ export function InviteEditor({ id }: { id: string }) {
                   invite={draft}
                   rsvpSlot={<RsvpForm preview slug={draft.slug} events={draft.events.map((e) => e.name)} />}
                   shagunSlot={<Shagun upiId={draft.upiId} upiName={draft.upiName} couple={`${draft.partner1} & ${draft.partner2}`} preview />}
-                  blessingsSlot={<BlessingsOnInvite inviteId={draft.id} slug={draft.slug} couple={`${draft.partner1} & ${draft.partner2}`} preview />}
+                  blessingsSlot={<BlessingsOnInvite slug={draft.slug} couple={`${draft.partner1} & ${draft.partner2}`} preview />}
                 />
                 <PreviewFooter invite={draft} />
               </div>

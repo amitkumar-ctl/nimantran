@@ -10,7 +10,7 @@ import type { BlessingData } from '@/lib/blessings-shared';
  * On the invite: blessings the couple chose to share (often an elder's), and
  * a way for the guest to send their own voice or video blessing.
  */
-export function BlessingsOnInvite({ inviteId, slug, couple, preview = false }: { inviteId: string; slug: string; couple: string; preview?: boolean }) {
+export function BlessingsOnInvite({ slug, couple, preview = false }: { slug: string; couple: string; preview?: boolean }) {
   const guest = useGuestName();
   const [shared, setShared] = useState<BlessingData[]>([]);
   const [open, setOpen] = useState(false);
@@ -49,7 +49,7 @@ export function BlessingsOnInvite({ inviteId, slug, couple, preview = false }: {
           <p className="mt-2 text-sm opacity-75">{preview ? 'Guests record a voice or video blessing here.' : `A few words in your own voice, or a short video, for ${couple}.`}</p>
         </div>
       ) : (
-        <Recorder inviteId={inviteId} uploadUrl={`/api/public/invites/${encodeURIComponent(slug)}/blessings/upload`} saveUrl={`/api/public/invites/${encodeURIComponent(slug)}/blessings`}
+        <Recorder saveUrl={`/api/public/invites/${encodeURIComponent(slug)}/blessings`}
           defaultName={guest ?? ''} sentText={`Thank you! ${couple} will hear your blessing.`} />
       )}
     </div>

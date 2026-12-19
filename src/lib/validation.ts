@@ -164,10 +164,10 @@ export const customLinkSchema = z.object({ customSlug: z.string().trim().toLower
 
 // ── Aashirwad: voice and video blessings ──
 export const BLESSING_KINDS = ['audio', 'video'] as const;
-export const blessingSaveSchema = z.object({
-  name: trimmed(60).min(2, 'Please write your name'),
-  kind: z.enum(BLESSING_KINDS),
-  url: z.string().url().max(500),
+/** The text fields sent with a recording (multipart form). */
+export const blessingFormSchema = z.object({
+  name: z.string({ error: 'Please write your name' }).trim().min(2, 'Please write your name').max(60),
+  kind: z.enum(BLESSING_KINDS, { error: 'Voice or video?' }),
   duration: z.coerce.number().min(0).max(120).default(0),
 });
 export const blessingUpdateSchema = z.object({
