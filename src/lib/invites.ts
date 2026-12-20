@@ -35,6 +35,8 @@ export function toInviteData(doc: InviteLike): InviteData {
     upiName: d.upiName ?? '',
     rsvpEnabled: d.rsvpEnabled !== false,
     blessingsEnabled: d.blessingsEnabled !== false,
+    guestLang: d.guestLang ?? '',
+    tradition: d.tradition ?? '',
     premium: d.premium === true,
     customSlug: d.customSlug ?? '',
     updatedAt: (doc.updatedAt ?? new Date()).toISOString(),

@@ -9,7 +9,7 @@
  */
 import type { EventSet } from './types';
 
-export type LangCode = 'en' | 'hi' | 'mr' | 'gu' | 'pa' | 'bn' | 'as' | 'or' | 'ta' | 'te' | 'kn' | 'ml' | 'ur';
+export type LangCode = 'en' | 'hi' | 'bho' | 'mr' | 'gu' | 'pa' | 'bn' | 'as' | 'or' | 'ta' | 'te' | 'kn' | 'ml' | 'ur';
 
 export type Language = {
   code: LangCode;
@@ -31,6 +31,7 @@ export type Language = {
 export const LANGUAGES: Language[] = [
   { code: 'en', name: 'English', native: 'English', salutation: 'Respected', invited: 'You and your family are cordially invited', words: ['english'] },
   { code: 'hi', name: 'Hindi', native: 'हिन्दी', events: 'मांगलिक कार्यक्रम', welcome: 'आपकी उपस्थिति प्रार्थनीय है', salutation: 'आदरणीय', invited: 'आप सपरिवार सादर आमंत्रित हैं', words: ['hindi', 'devanagari'] },
+  { code: 'bho', name: 'Bhojpuri', native: 'भोजपुरी', events: 'बियाह के कार्यक्रम', welcome: 'रउआ सभे के पधारे के निहोरा बा', salutation: 'आदरणीय', invited: 'रउआ सपरिवार सादर नेवतल बानी', words: ['bhojpuri', 'bihari', 'purvanchal', 'bhojpuriya'] },
   { code: 'mr', name: 'Marathi', native: 'मराठी', events: 'कार्यक्रम', welcome: 'आपली उपस्थिती प्रार्थनीय आहे', salutation: 'आदरणीय', invited: 'सहकुटुंब सहपरिवार आग्रहाचे निमंत्रण', words: ['marathi', 'maharashtrian'] },
   { code: 'gu', name: 'Gujarati', native: 'ગુજરાતી', events: 'શુભ પ્રસંગો', welcome: 'આપ સૌને ભાવભર્યું આમંત્રણ', salutation: 'આદરણીય', invited: 'આપ સૌને સહકુટુંબ ભાવભર્યું આમંત્રણ', words: ['gujarati'] },
   { code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ', events: 'ਸਮਾਗਮ', welcome: 'ਜੀ ਆਇਆਂ ਨੂੰ', salutation: 'ਸਤਿਕਾਰਯੋਗ', invited: 'ਆਪ ਜੀ ਨੂੰ ਪਰਿਵਾਰ ਸਮੇਤ ਸਨਿਮਰ ਸੱਦਾ', words: ['punjabi', 'gurmukhi', 'sikh'] },
@@ -65,6 +66,9 @@ export const CULTURES: Culture[] = [
   { id: 'hindu', name: 'Hindi', lang: 'hi', events: 'north', blessings: ['॥ शुभ विवाह ॥', '॥ श्री गणेशाय नमः ॥'],
     couples: [['Aarav', 'Meera'], ['Rohan', 'Isha'], ['Varun', 'Ananya']], places: [['Delhi', 'The Grand Lawns, New Delhi'], ['Lucknow', 'Taj Mahal Lucknow'], ['Varanasi', 'BrijRama Palace, Varanasi']],
     words: ['hindu', 'north indian', 'hindi', 'shaadi', 'vivah'] },
+  { id: 'bhojpuri', name: 'Bhojpuri', lang: 'bho', events: 'north', blessings: ['॥ शुभ बियाह ॥', '॥ श्री गणेशाय नमः ॥'],
+    couples: [['Abhishek', 'Khushboo'], ['Ritesh', 'Priyanka'], ['Saurabh', 'Anjali']], places: [['Patna', 'Gyan Bhawan Lawns, Patna'], ['Varanasi', 'Ramada Plaza, Varanasi'], ['Gorakhpur', 'Hotel Clarks Inn, Gorakhpur']],
+    words: ['bhojpuri', 'bihari', 'bihar', 'purvanchal', 'biyah', 'vivah'] },
   { id: 'rajasthani', name: 'Rajasthani', lang: 'hi', events: 'north', blessings: ['॥ पधारो म्हारे देस ॥', '॥ श्री गणेशाय नमः ॥'],
     couples: [['Vikram', 'Gayatri'], ['Kunal', 'Aditi']], places: [['Jaipur', 'Rambagh Palace, Jaipur'], ['Udaipur', 'Lake Palace Gardens, Udaipur'], ['Jodhpur', 'Umaid Bhawan, Jodhpur']],
     words: ['rajasthani', 'marwari', 'royal', 'hindi', 'padharo'] },
@@ -107,6 +111,24 @@ export const CULTURES: Culture[] = [
   { id: 'nikah', name: 'Nikah', lang: 'en', events: 'nikah', blessings: ['Bismillah', 'Nikah Mubarak'],
     couples: [['Arman', 'Zoya'], ['Faizan', 'Sana']], places: [['Hyderabad', 'Taj Falaknuma, Hyderabad'], ['Mumbai', 'Sea Breeze Lawns, Mumbai']],
     words: ['muslim', 'nikah', 'walima', 'islamic', 'english'] },
+  { id: 'bengali-muslim', name: 'Bengali Muslim', lang: 'bn', events: 'nikah', blessings: ['বিসমিল্লাহির রাহমানির রাহিম', 'শুভ বিবাহ'],
+    couples: [['Rafiq', 'Nusrat'], ['Imran', 'Tasnim']], places: [['Kolkata', 'Rabindra Tirtha Lawns, Kolkata'], ['Murshidabad', 'Hazarduari Lawns, Murshidabad']],
+    words: ['bengali muslim', 'bangla', 'nikah', 'walima', 'muslim'] },
+  { id: 'kerala-muslim', name: 'Kerala Muslim', lang: 'ml', events: 'nikah', blessings: ['ബിസ്മില്ലാഹിർ റഹ്മാനിർ റഹീം', 'നിക്കാഹ്'],
+    couples: [['Shahid', 'Fathima'], ['Anas', 'Hiba']], places: [['Kozhikode', 'Calicut Trade Centre, Kozhikode'], ['Malappuram', 'Kottakkunnu Hall, Malappuram']],
+    words: ['kerala muslim', 'mappila', 'malabar', 'nikah', 'malayalam', 'muslim'] },
+  { id: 'kerala-christian', name: 'Kerala Christian', lang: 'ml', events: 'christian', blessings: ['ദൈവകൃപയാൽ', 'വിവാഹ ക്ഷണം'],
+    couples: [['Jobin', 'Ann Mariya'], ['Alan', 'Rose']], places: [['Kottayam', 'St. Mary’s Church, Kottayam'], ['Kochi', 'Bolgatty Palace, Kochi']],
+    words: ['kerala christian', 'syrian christian', 'catholic', 'church', 'malayalam', 'christian'] },
+  { id: 'tamil-christian', name: 'Tamil Christian', lang: 'ta', events: 'christian', blessings: ['கர்த்தருடைய கிருபையால்', 'திருமண அழைப்பிதழ்'],
+    couples: [['Samuel', 'Esther'], ['Daniel', 'Grace']], places: [['Chennai', 'CSI Cathedral, Chennai'], ['Tirunelveli', 'Holy Trinity Hall, Tirunelveli']],
+    words: ['tamil christian', 'church', 'tamil', 'christian'] },
+  { id: 'goan', name: 'Goan Catholic', lang: 'en', events: 'christian', blessings: ['With the blessings of God', 'Holy Matrimony'],
+    couples: [['Ryan', 'Celine'], ['Joel', 'Trisha']], places: [['Panaji', 'Our Lady of Immaculate Conception, Panaji'], ['Margao', 'Holy Spirit Church, Margao']],
+    words: ['goan', 'goa', 'catholic', 'konkani', 'church', 'christian'] },
+  { id: 'northeast', name: 'North East', lang: 'en', events: 'christian', blessings: ['By the grace of God', 'Together with our families'],
+    couples: [['Lalremruata', 'Mawii'], ['Temjen', 'Akum']], places: [['Shillong', 'Pinewood Lawns, Shillong'], ['Kohima', 'Hotel Japfü, Kohima'], ['Aizawl', 'Hotel Regency, Aizawl']],
+    words: ['north east', 'northeast', 'naga', 'mizo', 'khasi', 'meghalaya', 'nagaland', 'mizoram', 'christian'] },
   { id: 'christian', name: 'Christian', lang: 'en', events: 'christian', blessings: ['Holy Matrimony', 'Together with their families'],
     couples: [['Samuel', 'Grace'], ['Joel', 'Ruth']], places: [['Goa', 'Se Cathedral, Old Goa'], ['Kochi', 'St. Mary’s Church, Kochi'], ['Shillong', 'Cathedral of Mary, Shillong']],
     words: ['christian', 'church', 'catholic', 'holy matrimony', 'english'] },
@@ -175,7 +197,7 @@ const SCRIPT_FONT: Record<Script, string> = {
 export function scriptProps(text: string, langHint?: string) {
   const s = scriptOf(text);
   if (s === 'latin') return { script: s, className: '', lang: undefined as string | undefined, dir: undefined as 'rtl' | undefined };
-  const lang = s === 'beng' && langHint === 'as' ? 'as' : s === 'deva' && langHint === 'mr' ? 'mr' : SCRIPT_LANG[s];
+  const lang = s === 'beng' && langHint === 'as' ? 'as' : s === 'deva' && (langHint === 'mr' || langHint === 'bho') ? langHint : SCRIPT_LANG[s];
   return { script: s, className: SCRIPT_FONT[s], lang, dir: s === 'arab' || s === 'urdu' ? ('rtl' as const) : undefined };
 }
 
@@ -198,3 +220,22 @@ export function inviteLanguage(blessing: string, designLang: string): LangCode {
   if (design !== 'en' && scriptOf(getLanguage(design).native) === s) return design;
   return SCRIPT_TO_LANG[s] ?? design;
 }
+
+/**
+ * The faith of a wedding, which decides words like Shagun / Salami / Gifts and
+ * Aashirwad / Duas / Blessings. Each design's tradition implies one; the couple
+ * can change it in the editor.
+ */
+export type Tradition = 'hindu' | 'muslim' | 'sikh' | 'christian' | 'jain' | 'buddhist' | 'parsi' | 'other';
+export const TRADITIONS: { id: Tradition; name: string }[] = [
+  { id: 'hindu', name: 'Hindu' }, { id: 'muslim', name: 'Muslim' }, { id: 'sikh', name: 'Sikh' }, { id: 'christian', name: 'Christian' },
+  { id: 'jain', name: 'Jain' }, { id: 'buddhist', name: 'Buddhist' }, { id: 'parsi', name: 'Parsi' }, { id: 'other', name: 'Other / mixed' },
+];
+const CULTURE_TRADITION: Record<string, Tradition> = {
+  punjabi: 'sikh', muslim: 'muslim', nikah: 'muslim', 'bengali-muslim': 'muslim', 'kerala-muslim': 'muslim',
+  christian: 'christian', 'kerala-christian': 'christian', 'tamil-christian': 'christian', goan: 'christian', northeast: 'christian',
+  parsi: 'parsi', jain: 'jain', buddhist: 'buddhist', modern: 'other',
+};
+export const isTradition = (s: unknown): s is Tradition => TRADITIONS.some((t) => t.id === s);
+/** The tradition a design implies (Hindu unless its culture says otherwise). */
+export const traditionOfCulture = (culture: string | undefined): Tradition => (culture ? CULTURE_TRADITION[culture] ?? 'hindu' : 'hindu');

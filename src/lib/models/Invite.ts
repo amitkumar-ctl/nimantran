@@ -36,6 +36,9 @@ const inviteSchema = new Schema(
     rsvpEnabled: { type: Boolean, default: true },
     // Guests can record a voice or video blessing (Aashirwad) from the invite.
     blessingsEnabled: { type: Boolean, default: true },
+    // Language of guest-facing words and the wedding's tradition; '' = automatic.
+    guestLang: { type: String, default: '' },
+    tradition: { type: String, default: '' },
     // Premium (paid once per invite, see lib/payments). The custom link is the
     // short name chosen after paying; `slug` never changes, so links already
     // shared keep working.

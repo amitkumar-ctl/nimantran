@@ -6,6 +6,10 @@ import type { Colors } from '@/lib/templates/types';
 import { getLanguage, scriptProps } from '@/lib/templates/languages';
 import { mapsSearchUrl } from '@/lib/format';
 import { AddToCalendar } from '../AddToCalendar';
+import type { GuestText } from '@/lib/i18n/guest';
+import { Say } from '../Say';
+
+export { Say };
 
 export type Tag = 'h1' | 'h2' | 'h3' | 'p';
 export type InviteEventData = InviteData['events'][number];
@@ -18,6 +22,8 @@ export type StyleProps = {
   /** Public link of the invite (for calendar entries). */
   link: string;
   H1: Tag; H2: Tag; H3: Tag;
+  /** Guest-facing words in the invite's language and tradition. */
+  t: GuestText;
 };
 
 export type SwatchProps = { design: TemplateInfo; names: [string, string]; blessing: string; city: string; size: 'sm' | 'md' | 'lg' };
@@ -26,7 +32,7 @@ export type StyleView = {
   Hero: ComponentType<StyleProps>;
   Events: ComponentType<StyleProps>;
   /** Looks for the RSVP + shagun section. */
-  rsvp: { section: string; style?: CSSProperties; title: string; titleClass: string; subClass: string };
+  rsvp: { section: string; style?: CSSProperties; title: (t: GuestText) => string; titleClass: string; subClass: string };
   Swatch: ComponentType<SwatchProps>;
 };
 
@@ -44,10 +50,14 @@ export function ScriptText({ text, as: As = 'p', className = '', latinClass = ''
   );
 }
 
-/** The design's language line under a heading ("நிகழ்ச்சிகள்", "অনুষ্ঠান"…); nothing for English designs. */
-export function NativeLine({ design, kind, className = '' }: { design: TemplateInfo; kind: 'events' | 'welcome'; className?: string }) {
+/**
+ * The design's language line under a heading ("நிகழ்ச்சிகள்", "অনুষ্ঠান"…);
+ * nothing for English designs, or when the guest words are already in an
+ * Indian language (the heading itself is then in that language).
+ */
+export function NativeLine({ design, kind, className = '', t }: { design: TemplateInfo; kind: 'events' | 'welcome'; className?: string; t?: GuestText }) {
   const text = getLanguage(design.lang)[kind];
-  if (!text) return null;
+  if (!text || (t && t.lang !== 'en')) return null;
   return <ScriptText text={text} lang={design.lang} className={className} />;
 }
 
@@ -71,26 +81,26 @@ export function splitTime(t: string) {
 }
 
 /** Map + calendar buttons for one function (map falls back to the main venue). */
-export function EventActions({ ev, invite, link, framed, className = '', vertical = false }: { ev: InviteEventData; invite: InviteData; link: string; framed: boolean; className?: string; vertical?: boolean }) {
+export function EventActions({ ev, invite, link, framed, t, className = '', vertical = false }: { ev: InviteEventData; invite: InviteData; link: string; framed: boolean; t: GuestText; className?: string; vertical?: boolean }) {
   const place = ev.venue || invite.venue;
   const map = ev.mapUrl || (place ? mapsSearchUrl([place, invite.city].filter(Boolean).join(', ')) : '');
   return (
     <div className={`flex flex-none gap-1.5 ${vertical ? 'flex-col items-stretch' : 'flex-wrap items-center'} ${className}`}>
       {map && (
-        <a href={map} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm rounded-full text-inv-primary" aria-label={`Open ${ev.name} venue in Google Maps`}>
-          <MapPin className="h-3.5 w-3.5" /> Map
+        <a href={map} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm rounded-full text-inv-primary" aria-label={t.openMap(ev.name)}>
+          <MapPin className="h-3.5 w-3.5" /> <Say text={t.map} lang={t.lang} />
         </a>
       )}
-      <AddToCalendar invite={invite} event={ev} link={link} disabled={framed} />
+      <AddToCalendar invite={invite} event={ev} link={link} disabled={framed} t={t} />
     </div>
   );
 }
 
 /** Small "Save all dates" + heading row used under most event headings. */
-export function SaveAll({ invite, link, framed, className = '', align = 'center' }: { invite: InviteData; link: string; framed: boolean; className?: string; align?: 'center' | 'start' }) {
+export function SaveAll({ invite, link, framed, t, className = '', align = 'center' }: { invite: InviteData; link: string; framed: boolean; t: GuestText; className?: string; align?: 'center' | 'start' }) {
   return (
     <div className={`flex ${align === 'center' ? 'justify-center' : 'justify-start'} ${className}`}>
-      <AddToCalendar invite={invite} link={link} disabled={framed} label="Save all dates" />
+      <AddToCalendar invite={invite} link={link} disabled={framed} t={t} label={t.saveAllDates} />
     </div>
   );
 }

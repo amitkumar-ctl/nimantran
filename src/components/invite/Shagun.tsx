@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Check, Copy, Download, ExternalLink, QrCode } from 'lucide-react';
 import { upiLink } from '@/lib/format';
 import { ShagunReport } from './ShagunReport';
+import { useGuestText } from '@/lib/i18n/guest/context';
 
 /*
  * UPI shagun.
@@ -24,6 +25,7 @@ const useIsDesktop = () => useSyncExternalStore(noSubscribe, () => matchMedia('(
 
 export function Shagun({ upiId, upiName, couple, slug, preview = false }: { upiId: string; upiName: string; couple: string; slug?: string; preview?: boolean }) {
   const [copied, setCopied] = useState(false);
+  const t = useGuestText();
   const isDesktop = useIsDesktop();
   const [qrToggled, setQrToggled] = useState<boolean | null>(null);
   const showQr = qrToggled ?? isDesktop;
@@ -63,60 +65,58 @@ export function Shagun({ upiId, upiName, couple, slug, preview = false }: { upiI
   };
 
   return (
-    <div className="mt-5 rounded-2xl border border-dashed border-gold bg-white p-4 sm:p-5">
+    <div className="mt-5 rounded-2xl border border-dashed border-gold bg-white p-4 sm:p-5" lang={t.lang} dir={t.dir}>
       <div className="flex items-center gap-3">
-        <span className="text-3xl" aria-hidden="true">🪔</span>
+        <span className="text-3xl" aria-hidden="true">{['muslim', 'christian', 'parsi', 'other'].includes(t.tradition) ? '🎁' : '🪔'}</span>
         <div className="min-w-0">
-          <p className="font-display text-xl font-semibold text-inv-heading">Send Shagun</p>
-          <p className="text-xs text-muted">Bless the couple from any UPI app</p>
+          <p className="font-display text-xl font-semibold text-inv-heading">{t.f.giftTitle}</p>
+          <p className="text-xs text-muted">{t.giftSub}</p>
         </div>
       </div>
 
       {/* 1. UPI ID: always works (Pay → "To UPI ID" → paste) */}
       <div className="mt-3 flex items-center gap-2 rounded-xl bg-cream px-3 py-2">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] tracking-wide text-muted uppercase">UPI ID{upiName ? ` · ${upiName}` : ''}</p>
-          <p className="font-semibold break-all text-ink select-all">{upiId}</p>
+          <p className="text-[11px] tracking-wide text-muted uppercase">{t.upiId}{upiName ? ` · ${upiName}` : ''}</p>
+          <p className="font-semibold break-all text-ink select-all" dir="ltr">{upiId}</p>
         </div>
-        <button type="button" onClick={copy} className="btn btn-primary btn-sm flex-none rounded-full" aria-label={`Copy UPI ID ${upiId}`}>
+        <button type="button" onClick={copy} className="btn btn-primary btn-sm flex-none rounded-full" aria-label={t.copyUpiId(upiId)}>
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? 'Copied!' : 'Copy'}
+          {copied ? t.copied : t.copy}
         </button>
       </div>
       <p className="mt-1.5 text-xs text-muted" aria-live="polite">
-        {copied
-          ? 'Copied! Now open your UPI app → Pay → “To UPI ID” → paste.'
-          : 'Open GPay, PhonePe or Paytm → Pay → “To UPI ID / number” → paste this ID.'}
+        {copied ? t.copiedHelp : t.copyHelp}
       </p>
 
       {/* 2. QR: scan on a laptop, or save and "scan from gallery" on a phone */}
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" className="btn btn-outline btn-sm rounded-full" aria-expanded={showQr} onClick={() => setQrToggled(!showQr)}>
-          <QrCode className="h-3.5 w-3.5" /> {showQr ? 'Hide QR' : 'Show QR'}
+          <QrCode className="h-3.5 w-3.5" /> {showQr ? t.hideQr : t.showQr}
         </button>
         {/* 3. Direct link: last resort (often blocked for personal UPI IDs) */}
         <a href={payLink} className="btn btn-ghost btn-sm rounded-full text-inv-primary">
-          <ExternalLink className="h-3.5 w-3.5" /> Open UPI app
+          <ExternalLink className="h-3.5 w-3.5" /> {t.openUpiApp}
         </a>
       </div>
 
       {showQr && (
         <div className="mt-3 flex flex-col items-center gap-2 rounded-xl border border-line p-3 text-center sm:flex-row sm:text-left">
           <div className="aspect-square w-36 flex-none">
-            {svg && <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" role="img" aria-label={`UPI QR code for ${upiId}`} dangerouslySetInnerHTML={{ __html: svg }} />}
+            {svg && <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" role="img" aria-label={t.qrFor(upiId)} dangerouslySetInnerHTML={{ __html: svg }} />}
           </div>
           <div className="text-xs text-muted">
-            <p><b className="text-ink">On a laptop?</b> Scan this with your phone’s UPI app.</p>
-            <p className="mt-1"><b className="text-ink">On this phone?</b> Save the QR, then in GPay, PhonePe or Paytm tap Scan → <i>gallery</i> and pick it.</p>
+            <p><b className="text-ink">{t.onLaptop}</b> {t.onLaptopHelp}</p>
+            <p className="mt-1"><b className="text-ink">{t.onPhone}</b> {t.onPhoneHelp}</p>
             <button type="button" className="btn btn-outline btn-sm mt-2 rounded-full" onClick={saveQr}>
-              <Download className="h-3.5 w-3.5" /> Save QR
+              <Download className="h-3.5 w-3.5" /> {t.saveQr}
             </button>
           </div>
         </div>
       )}
 
       <p className="mt-3 text-[11px] leading-snug text-muted/80">
-        Some UPI apps block payment links for safety. If “Open UPI app” doesn’t work, use Copy or the QR. Money goes straight to the couple’s account.
+        {t.upiNote}
       </p>
 
       <ShagunReport slug={slug} preview={preview} />

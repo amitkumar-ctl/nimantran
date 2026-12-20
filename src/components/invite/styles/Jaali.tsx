@@ -1,6 +1,5 @@
-import { formatLongDate, formatShortDate } from '@/lib/format';
 import { Countdown } from '../Countdown';
-import { colorsOf, type FullColors, EventActions, fit, mainEventId, NativeLine, nameTier, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
+import { Say, colorsOf, type FullColors, EventActions, fit, mainEventId, NativeLine, nameTier, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
 
 /*
  * Jaali: a tall Mughal arch filled with a carved lattice frames the names,
@@ -44,7 +43,7 @@ function Arch({ c, id }: { c: FullColors; id: string }) {
   );
 }
 
-function Hero({ invite, design, framed, H1 }: StyleProps) {
+function Hero({ invite, design, framed, H1, t }: StyleProps) {
   const tier = nameTier(invite.partner1, invite.partner2);
   const size = ['text-[12.5cqw]', 'text-[10.5cqw]', 'text-[8.6cqw]', 'text-[7cqw]'][tier];
   return (
@@ -60,7 +59,7 @@ function Hero({ invite, design, framed, H1 }: StyleProps) {
             <span className="block break-words">{invite.partner2}</span>
           </H1>
           <p className="mt-[3.5cqw] font-amiri text-[4.6cqw] leading-snug">
-            <time dateTime={invite.weddingDate}>{formatLongDate(invite.weddingDate)}</time>
+            <time dateTime={invite.weddingDate}><Say text={t.longDate(invite.weddingDate)} lang={t.lang} /></time>
           </p>
           <Countdown date={invite.weddingDate} time={invite.weddingTime} compact className="mt-[4cqw] max-w-[62cqw] gap-1" />
         </div>
@@ -70,15 +69,15 @@ function Hero({ invite, design, framed, H1 }: StyleProps) {
   );
 }
 
-function Events({ invite, design, framed, link, H2, H3 }: StyleProps) {
+function Events({ invite, design, framed, link, H2, H3, t }: StyleProps) {
   const c = colorsOf(design);
   const main = mainEventId(invite.events);
   return (
     <section id="celebrations" className="bg-inv-surface px-6 py-16 sm:py-20">
       <div className="mx-auto max-w-md">
-        <H2 className="text-center font-amiri text-[36px] leading-tight font-bold text-inv-heading">The celebrations</H2>
-        <NativeLine design={design} kind="events" className="mt-1 text-center text-xl" />
-        <SaveAll invite={invite} link={link} framed={framed} className="mt-4" />
+        <H2 className="text-center font-amiri text-[36px] leading-tight font-bold text-inv-heading"><Say text={t.lang === 'en' ? 'The celebrations' : t.celebrations} lang={t.lang} /></H2>
+        <NativeLine t={t} design={design} kind="events" className="mt-1 text-center text-xl" />
+        <SaveAll invite={invite} link={link} framed={framed} t={t} className="mt-4" />
         <ol className="mt-6 space-y-5">
           {invite.events.map((ev) => {
             const on = ev.id === main;
@@ -87,10 +86,10 @@ function Events({ invite, design, framed, link, H2, H3 }: StyleProps) {
                 style={{ borderRadius: '160px 160px 14px 14px / 70px 70px 14px 14px', background: on ? c.primary : undefined, boxShadow: `inset 0 0 0 1.5px ${c.alt}, inset 0 0 0 6px ${on ? c.primary : '#fff'}, inset 0 0 0 7px color-mix(in srgb, ${on ? '#fff' : c.primary} 25%, transparent)` }}>
                 <svg viewBox="0 0 22 22" className="absolute top-3 left-1/2 h-[22px] w-[22px] -translate-x-1/2" aria-hidden="true"><path d={STAR} fill={c.alt} /></svg>
                 <H3 className={`font-amiri text-[28px] leading-tight font-bold ${on ? '' : 'text-inv-heading'}`}>{ev.name}</H3>
-                <p className="font-amiri text-[15px]"><time dateTime={ev.date}>{formatShortDate(ev.date)}</time>{ev.time && <> · {ev.time}</>}</p>
+                <p className="font-amiri text-[15px]"><time dateTime={ev.date}><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>{ev.time && <> · {ev.time}</>}</p>
                 {ev.venue && <p className="font-amiri text-[15px] italic opacity-75">{ev.venue}</p>}
                 {ev.note && <p className="font-amiri text-sm italic opacity-90">{ev.note}</p>}
-                <EventActions ev={ev} invite={invite} link={link} framed={framed} className="mt-3 justify-center" />
+                <EventActions ev={ev} invite={invite} link={link} framed={framed} t={t} className="mt-3 justify-center" />
               </li>
             );
           })}
@@ -124,5 +123,5 @@ function Swatch({ design, names: [a, b], blessing, size }: SwatchProps) {
 
 export const jaali: StyleView = {
   Hero, Events, Swatch,
-  rsvp: { section: 'bg-inv-surface px-6 py-16 sm:py-20', title: 'Will you join us?', titleClass: 'font-amiri text-[34px] font-bold text-inv-heading', subClass: 'font-amiri italic text-muted' },
+  rsvp: { section: 'bg-inv-surface px-6 py-16 sm:py-20', title: (t) => t.willYouJoin, titleClass: 'font-amiri text-[34px] font-bold text-inv-heading', subClass: 'font-amiri italic text-muted' },
 };

@@ -16,7 +16,8 @@ import { Shagun } from '@/components/invite/Shagun';
 import { goToPage, PageLink } from '@/components/ui/PageLink';
 import { DeleteInvite } from '@/components/invite/DeleteInvite';
 import { getTemplate } from '@/lib/themes';
-import { BLESSING_SUGGESTIONS, DEFAULT_BLESSINGS, getLanguage } from '@/lib/templates/languages';
+import { BLESSING_SUGGESTIONS, DEFAULT_BLESSINGS, getLanguage, LANGUAGES, TRADITIONS } from '@/lib/templates/languages';
+import { guestLangOf, traditionOf } from '@/lib/i18n/guest';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { EDITOR_TOUR } from '@/components/tour/tours';
 import { LinkSection } from '@/components/premium/LinkSection';
@@ -189,6 +190,31 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   );
 }
 
+/** "Language guests see" and "Tradition", each with an automatic choice that follows the design. */
+function LanguageFields() {
+  const { draft, update } = useEditorStore();
+  if (!draft) return null;
+  const design = getTemplate(draft.theme);
+  const autoLang = getLanguage(guestLangOf({ ...draft, guestLang: '' }, design));
+  const autoTradition = TRADITIONS.find((x) => x.id === traditionOf({ ...draft, tradition: '' }, design))!;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Field id="guestLang" label="Language guests see">
+        <select id="guestLang" className="input" value={draft.guestLang ?? ''} onChange={(e) => update({ guestLang: e.target.value as InviteData['guestLang'] })}>
+          <option value="">Same as the invite ({autoLang.name})</option>
+          {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}{l.code === 'en' ? '' : ` · ${l.native}`}</option>)}
+        </select>
+      </Field>
+      <Field id="tradition" label="Tradition">
+        <select id="tradition" className="input" value={draft.tradition ?? ''} onChange={(e) => update({ tradition: e.target.value as InviteData['tradition'] })}>
+          <option value="">From the design ({autoTradition.name})</option>
+          {TRADITIONS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+        </select>
+      </Field>
+    </div>
+  );
+}
+
 function EditorForm({ errors }: { errors: Record<string, string> }) {
   const { draft, update, updateEvent, addEvent, removeEvent, moveEvent } = useEditorStore();
   if (!draft) return null;
@@ -236,6 +262,10 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
           // Swap the top line to the new design's language, unless the couple wrote their own.
           ...(!draft.blessing.trim() || DEFAULT_BLESSINGS.has(draft.blessing.trim()) ? { blessing: getTemplate(theme).sample.blessing } : {}),
         })} names={[draft.partner1 || 'A', draft.partner2 || 'B']} />
+      </Section>
+
+      <Section title="Language & tradition" tour="ed-language" hint="Buttons, forms and dates on your invite appear in this language, and words like Shagun or Aashirwad follow your tradition.">
+        <LanguageFields />
       </Section>
 
       <Section title="Functions" tour="ed-functions" hint="Add every ceremony. Guests can choose which ones they'll attend.">

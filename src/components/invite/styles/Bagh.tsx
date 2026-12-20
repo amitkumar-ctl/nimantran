@@ -1,6 +1,5 @@
-import { formatLongDate, formatShortDate } from '@/lib/format';
 import { Countdown } from '../Countdown';
-import { colorsOf, type FullColors, EventActions, fit, NativeLine, nameTier, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
+import { Say, colorsOf, type FullColors, EventActions, fit, NativeLine, nameTier, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
 
 /*
  * Bagh: hand-painted watercolour flowers on paper. Big left-aligned script
@@ -64,7 +63,7 @@ function Garden({ c }: { c: FullColors }) {
   );
 }
 
-function Hero({ invite, design, framed, H1 }: StyleProps) {
+function Hero({ invite, design, framed, H1, t }: StyleProps) {
   const c = colorsOf(design);
   const tier = nameTier(invite.partner1, invite.partner2);
   const size = (framed
@@ -78,31 +77,31 @@ function Hero({ invite, design, framed, H1 }: StyleProps) {
         {invite.message && <p className="max-w-xs font-lora text-[17px] leading-relaxed italic opacity-80">{invite.message}</p>}
         <H1 className={`mt-2 font-pinyon leading-[0.95] text-inv-accent ${size}`}>
           <span className="block break-words">{invite.partner1}</span>
-          <span className="my-1 ml-2 block font-lora text-[22px] italic opacity-70">and</span>
+          <span className="my-1 ml-2 block font-lora text-[22px] italic opacity-70"><Say text={t.and} lang={t.lang} /></span>
           <span className="block pl-10 break-words">{invite.partner2}</span>
         </H1>
         <p className="mt-7 font-lora text-base leading-relaxed">
-          <b className="font-semibold text-inv-accent"><time dateTime={invite.weddingDate}>{formatLongDate(invite.weddingDate)}</time></b>
+          <b className="font-semibold text-inv-accent"><time dateTime={invite.weddingDate}><Say text={t.longDate(invite.weddingDate)} lang={t.lang} /></time></b>
           {(invite.venue || invite.city) && <><br />{invite.venue || invite.city}</>}
         </p>
         <Countdown date={invite.weddingDate} time={invite.weddingTime} variant="text" className="mt-2 font-lora text-sm italic opacity-75" />
         <a href="#celebrations" className="mt-6 inline-block bg-inv-primary px-6 py-3.5 font-lora text-[15px] font-semibold text-white shadow-md transition hover:brightness-110" style={{ borderRadius: '30px 6px 30px 6px' }}>
-          See our celebrations
+          {t.lang === 'en' ? 'See our celebrations' : <Say text={t.celebrations} lang={t.lang} />}
         </a>
       </div>
     </header>
   );
 }
 
-function Events({ invite, design, framed, link, H2, H3 }: StyleProps) {
+function Events({ invite, design, framed, link, H2, H3, t }: StyleProps) {
   const c = colorsOf(design);
   return (
     <section id="celebrations" className="relative bg-inv-surface px-5 py-16 sm:py-20">
       <div className="mx-auto max-w-xl">
-        <H2 className="font-pinyon text-[54px] leading-none text-inv-heading">Celebrations</H2>
-        <NativeLine design={design} kind="events" className="mt-1 text-lg text-inv-accent" />
-        <p className="mt-1 font-lora text-base text-ink/70 italic">Join us for any or all of them</p>
-        <SaveAll invite={invite} link={link} framed={framed} className="mt-4 mb-8" align="start" />
+        <H2 className="font-pinyon text-[54px] leading-none text-inv-heading"><Say text={t.celebrationsShort} lang={t.lang} /></H2>
+        <NativeLine t={t} design={design} kind="events" className="mt-1 text-lg text-inv-accent" />
+        <p className="mt-1 font-lora text-base text-ink/70 italic"><Say text={t.joinAny} lang={t.lang} /></p>
+        <SaveAll invite={invite} link={link} framed={framed} t={t} className="mt-4 mb-8" align="start" />
         <ol className="space-y-5">
           {invite.events.map((ev, i) => (
             <li key={ev.id} className={`relative flex items-center gap-3 rounded-[3px] bg-white py-4 pr-4 pl-[78px] shadow-[0_1px_0_#efe6e0,0_10px_22px_-14px_rgba(90,50,60,.45)] ${i % 2 ? 'ml-2 rotate-[1deg]' : 'rotate-[-1.2deg]'}`}>
@@ -116,11 +115,11 @@ function Events({ invite, design, framed, link, H2, H3 }: StyleProps) {
               </svg>
               <div className="min-w-0 flex-1">
                 <H3 className="font-pinyon text-[32px] leading-none text-inv-heading">{ev.name}</H3>
-                <p className="mt-1 font-lora text-[13px] font-semibold"><time dateTime={ev.date}>{formatShortDate(ev.date)}</time>{ev.time && <>, {ev.time}</>}</p>
+                <p className="mt-1 font-lora text-[13px] font-semibold"><time dateTime={ev.date}><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>{ev.time && <>, {ev.time}</>}</p>
                 {ev.venue && <p className="truncate font-lora text-sm text-ink/70 italic">{ev.venue}</p>}
                 {ev.note && <p className="font-lora text-xs text-inv-primary italic">{ev.note}</p>}
               </div>
-              <EventActions ev={ev} invite={invite} link={link} framed={framed} vertical />
+              <EventActions ev={ev} invite={invite} link={link} framed={framed} t={t} vertical />
             </li>
           ))}
         </ol>
@@ -156,5 +155,5 @@ function Swatch({ design, names: [a, b], blessing, size }: SwatchProps) {
 
 export const bagh: StyleView = {
   Hero, Events, Swatch,
-  rsvp: { section: 'bg-inv-surface px-5 py-16 sm:py-20', title: 'Will you join us?', titleClass: 'font-pinyon text-[50px] leading-none text-inv-heading', subClass: 'font-lora italic text-muted' },
+  rsvp: { section: 'bg-inv-surface px-5 py-16 sm:py-20', title: (t) => t.willYouJoin, titleClass: 'font-pinyon text-[50px] leading-none text-inv-heading', subClass: 'font-lora italic text-muted' },
 };

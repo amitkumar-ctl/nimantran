@@ -5,6 +5,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Minus, Plus, Check, Loader2, Pencil, Users } from 'lucide-react';
 import { rsvpSchema, fieldErrors, type RsvpInput } from '@/lib/validation';
 import { PageLink } from '@/components/ui/PageLink';
+import { useGuestText } from '@/lib/i18n/guest/context';
+import type { GuestText } from '@/lib/i18n/guest';
+
+/** Field errors in the guest's language (the schema's messages are English). */
+const localErrors = (fields: Record<string, string>, t: GuestText) =>
+  Object.fromEntries(Object.keys(fields).map((k) => [k, k === 'name' ? t.errName : k === 'phone' ? t.errPhone : t.errSend]));
 
 type Props = { slug: string; events: string[]; preview?: boolean };
 type SavedRsvp = Omit<RsvpInput, 'website'> & { updatedAt: string };
@@ -52,16 +58,17 @@ function LiveRsvp({ slug, events }: { slug: string; events: string[] }) {
   const { data, isPending } = useQuery({ queryKey: myRsvpKey(slug), queryFn: () => fetchMyRsvp(slug), retry: false });
   const [editing, setEditing] = useState(false);
   const [justSaved, setJustSaved] = useState<'new' | 'updated' | null>(null);
+  const t = useGuestText();
 
-  if (isPending) return <div className="card h-72 animate-pulse" aria-busy="true" aria-label="Loading reply form" />;
+  if (isPending) return <div className="card h-72 animate-pulse" aria-busy="true" aria-label={t.loadingReply} />;
 
   if (data?.isOwner) {
     return (
-      <div className="card p-6 text-center sm:p-8" role="note">
+      <div className="card p-6 text-center sm:p-8" role="note" lang={t.lang} dir={t.dir}>
         <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-cream-2 text-inv-primary"><Users className="h-7 w-7" /></div>
-        <p className="font-display text-2xl font-semibold text-inv-heading">This is your invitation 👋</p>
-        <p className="mx-auto mt-1 max-w-xs text-sm text-muted">Guests see the reply form here. Hosts can&apos;t reply to their own invite. Track every reply in your guest list.</p>
-        <PageLink href={`/dashboard/invites/${data.inviteId}/guests`} className="btn btn-primary mt-5">View guest list</PageLink>
+        <p className="font-display text-2xl font-semibold text-inv-heading">{t.ownerTitle}</p>
+        <p className="mx-auto mt-1 max-w-xs text-sm text-muted">{t.ownerBody}</p>
+        <PageLink href={`/dashboard/invites/${data.inviteId}/guests`} className="btn btn-primary mt-5">{t.viewGuestList}</PageLink>
       </div>
     );
   }
@@ -89,24 +96,25 @@ function LiveRsvp({ slug, events }: { slug: string; events: string[] }) {
 }
 
 function RsvpSummary({ rsvp, justSaved, onEdit }: { rsvp: SavedRsvp; justSaved: 'new' | 'updated' | null; onEdit: () => void }) {
+  const t = useGuestText();
   const title = justSaved === 'updated'
-    ? 'Your response is updated ✓'
+    ? t.replyUpdated
     : justSaved === 'new'
-      ? (rsvp.attending ? 'Thank you! See you there 🎉' : 'Thank you for letting us know 🙏')
-      : 'You’ve already responded ✓';
+      ? (rsvp.attending ? t.thanksComing : t.thanksNotComing)
+      : t.alreadyReplied;
   return (
-    <div className="card animate-fade-up p-6 text-center sm:p-8" role="status">
+    <div className="card animate-fade-up p-6 text-center sm:p-8" role="status" lang={t.lang} dir={t.dir}>
       <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-cream-2 text-inv-primary"><Check className="h-7 w-7" /></div>
       <p className="font-display text-2xl font-semibold text-inv-heading">{title}</p>
       <dl className="mx-auto mt-4 max-w-xs space-y-1 text-left text-sm">
-        <div className="flex justify-between gap-3"><dt className="text-muted">Name</dt><dd className="font-semibold">{rsvp.name}</dd></div>
-        <div className="flex justify-between gap-3"><dt className="text-muted">Attending</dt><dd className="font-semibold">{rsvp.attending ? `Yes · ${rsvp.guests} ${rsvp.guests === 1 ? 'person' : 'people'}` : 'No'}</dd></div>
+        <div className="flex justify-between gap-3"><dt className="text-muted">{t.name}</dt><dd className="font-semibold">{rsvp.name}</dd></div>
+        <div className="flex justify-between gap-3"><dt className="text-muted">{t.attending}</dt><dd className="font-semibold">{rsvp.attending ? t.yesPeople(rsvp.guests) : t.no}</dd></div>
         {rsvp.attending && rsvp.events.length > 0 && (
-          <div className="flex justify-between gap-3"><dt className="text-muted">Functions</dt><dd className="text-right font-semibold">{rsvp.events.join(', ')}</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-muted">{t.functions}</dt><dd className="text-right font-semibold">{rsvp.events.join(', ')}</dd></div>
         )}
       </dl>
-      <button type="button" onClick={onEdit} className="btn btn-outline mt-5"><Pencil className="h-4 w-4" /> Edit response</button>
-      <p className="mt-2 text-xs text-muted">Plans changed? You can update your reply anytime.</p>
+      <button type="button" onClick={onEdit} className="btn btn-outline mt-5"><Pencil className="h-4 w-4" /> {t.editReply}</button>
+      <p className="mt-2 text-xs text-muted">{t.plansChanged}</p>
     </div>
   );
 }
@@ -124,6 +132,7 @@ type FieldsProps = {
 function RsvpFields({ slug, events, initial, preview = false, isUpdate = false, onCancel, onSaved }: FieldsProps) {
   const [form, setForm] = useState<RsvpInput>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const t = useGuestText();
 
   const mutation = useMutation({
     mutationFn: (data: RsvpInput) => submitRsvp(slug, data),
@@ -132,7 +141,7 @@ function RsvpFields({ slug, events, initial, preview = false, isUpdate = false, 
       void _w;
       onSaved({ ...rest, guests: rest.attending ? rest.guests : 1, events: rest.attending ? rest.events : [] }, res.updated);
     },
-    onError: (err: Error & { fields?: Record<string, string> }) => setErrors(err.fields ?? {}),
+    onError: (err: Error & { fields?: Record<string, string> }) => setErrors(localErrors(err.fields ?? {}, t)),
   });
 
   const set = <K extends keyof RsvpInput>(k: K, v: RsvpInput[K]) => setForm((f) => ({ ...f, [k]: v }));
@@ -143,27 +152,27 @@ function RsvpFields({ slug, events, initial, preview = false, isUpdate = false, 
     e.preventDefault();
     if (preview) return;
     const parsed = rsvpSchema.safeParse(form);
-    if (!parsed.success) return setErrors(fieldErrors(parsed.error));
+    if (!parsed.success) return setErrors(localErrors(fieldErrors(parsed.error), t));
     setErrors({});
     mutation.mutate(parsed.data);
   }
 
   return (
-    <form onSubmit={onSubmit} className="card space-y-5 p-5 sm:p-6" noValidate>
-      {isUpdate && <p className="rounded-lg bg-cream-2 px-3 py-2 text-sm text-inv-heading">Editing your response. Change anything and press <b>Update my reply</b>.</p>}
+    <form onSubmit={onSubmit} className="card space-y-5 p-5 sm:p-6" noValidate lang={t.lang} dir={t.dir}>
+      {isUpdate && <p className="rounded-lg bg-cream-2 px-3 py-2 text-sm text-inv-heading">{t.editingNote}</p>}
       <div>
-        <label htmlFor="rsvp-name" className="label">Your name</label>
-        <input id="rsvp-name" className="input" autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} aria-invalid={!!errors.name} placeholder="e.g. Rohan Sharma" />
+        <label htmlFor="rsvp-name" className="label">{t.yourName}</label>
+        <input id="rsvp-name" className="input" autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} aria-invalid={!!errors.name} placeholder={t.namePlaceholder} />
         {errors.name && <p className="mt-1 text-xs text-red-700">{errors.name}</p>}
       </div>
 
       <fieldset>
-        <legend className="label">Attending?</legend>
+        <legend className="label">{t.attendingQuestion}</legend>
         <div className="grid grid-cols-2 gap-2">
           {[true, false].map((v) => (
             <button key={String(v)} type="button" onClick={() => set('attending', v)} aria-pressed={form.attending === v}
               className={`btn ${form.attending === v ? 'bg-inv-primary text-white' : 'btn-outline'}`}>
-              {v ? 'Joyfully yes' : 'Sadly no'}
+              {v ? t.joyfullyYes : t.sadlyNo}
             </button>
           ))}
         </div>
@@ -172,19 +181,19 @@ function RsvpFields({ slug, events, initial, preview = false, isUpdate = false, 
       {form.attending && (
         <>
           <div>
-            <span className="label" id="guests-label">Number of guests</span>
+            <span className="label" id="guests-label">{t.numberOfGuests}</span>
             <div className="flex items-center justify-between rounded-xl border border-line bg-white py-1.5 pr-1.5 pl-3.5" aria-labelledby="guests-label">
-              <span className="text-[15px]">{form.guests} {form.guests === 1 ? 'person' : 'people'}</span>
+              <span className="text-[15px]">{t.people(form.guests)}</span>
               <span className="flex gap-1.5">
-                <button type="button" className="grid h-9 w-9 place-items-center rounded-lg bg-cream-2 text-inv-primary disabled:opacity-40" onClick={() => set('guests', Math.max(1, form.guests - 1))} disabled={form.guests <= 1} aria-label="Fewer guests"><Minus className="h-4 w-4" /></button>
-                <button type="button" className="grid h-9 w-9 place-items-center rounded-lg bg-cream-2 text-inv-primary disabled:opacity-40" onClick={() => set('guests', Math.min(20, form.guests + 1))} disabled={form.guests >= 20} aria-label="More guests"><Plus className="h-4 w-4" /></button>
+                <button type="button" className="grid h-9 w-9 place-items-center rounded-lg bg-cream-2 text-inv-primary disabled:opacity-40" onClick={() => set('guests', Math.max(1, form.guests - 1))} disabled={form.guests <= 1} aria-label={t.fewerGuests}><Minus className="h-4 w-4" /></button>
+                <button type="button" className="grid h-9 w-9 place-items-center rounded-lg bg-cream-2 text-inv-primary disabled:opacity-40" onClick={() => set('guests', Math.min(20, form.guests + 1))} disabled={form.guests >= 20} aria-label={t.moreGuests}><Plus className="h-4 w-4" /></button>
               </span>
             </div>
           </div>
 
           {events.length > 0 && (
             <fieldset>
-              <legend className="label">Which functions?</legend>
+              <legend className="label">{t.whichFunctions}</legend>
               <div className="flex flex-wrap gap-2">
                 {events.map((ev) => {
                   const on = form.events.includes(ev);
@@ -199,35 +208,35 @@ function RsvpFields({ slug, events, initial, preview = false, isUpdate = false, 
           )}
 
           <div>
-            <label htmlFor="rsvp-diet" className="label">Dietary needs <span className="normal-case tracking-normal opacity-70">(optional)</span></label>
-            <input id="rsvp-diet" className="input" value={form.dietary} onChange={(e) => set('dietary', e.target.value)} placeholder="e.g. Jain food for 1 guest" />
+            <label htmlFor="rsvp-diet" className="label">{t.dietary} <span className="normal-case tracking-normal opacity-70">{t.optional}</span></label>
+            <input id="rsvp-diet" className="input" value={form.dietary} onChange={(e) => set('dietary', e.target.value)} placeholder={t.dietaryPlaceholder} />
           </div>
         </>
       )}
 
       <div>
-        <label htmlFor="rsvp-phone" className="label">Phone <span className="normal-case tracking-normal opacity-70">(optional)</span></label>
-        <input id="rsvp-phone" className="input" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} aria-invalid={!!errors.phone} placeholder="+91 98xxxxxx10" />
+        <label htmlFor="rsvp-phone" className="label">{t.phone} <span className="normal-case tracking-normal opacity-70">{t.optional}</span></label>
+        <input id="rsvp-phone" className="input" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} aria-invalid={!!errors.phone} placeholder="+91 98xxxxxx10" dir="ltr" />
         {errors.phone && <p className="mt-1 text-xs text-red-700">{errors.phone}</p>}
       </div>
 
       <div>
-        <label htmlFor="rsvp-msg" className="label">Message for the couple <span className="normal-case tracking-normal opacity-70">(optional)</span></label>
-        <textarea id="rsvp-msg" rows={2} className="input resize-none" value={form.message} onChange={(e) => set('message', e.target.value)} placeholder="Wishing you a lifetime of happiness!" />
+        <label htmlFor="rsvp-msg" className="label">{t.messageForCouple} <span className="normal-case tracking-normal opacity-70">{t.optional}</span></label>
+        <textarea id="rsvp-msg" rows={2} className="input resize-none" value={form.message} onChange={(e) => set('message', e.target.value)} placeholder={t.messagePlaceholder} />
       </div>
 
       {/* Honeypot for bots: hidden from people and screen readers */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={form.website} onChange={(e) => set('website', e.target.value)} />
 
       {mutation.isError && !Object.keys(errors).length && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{mutation.error.message}</p>
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{t.errSend}</p>
       )}
 
       <button type="submit" disabled={mutation.isPending || preview} className="btn w-full bg-inv-primary py-3.5 text-[15px] text-white shadow-lg">
-        {mutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : isUpdate ? 'Update my reply' : 'Send my reply 💌'}
+        {mutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> {t.sending}</> : isUpdate ? t.updateReply : t.sendReply}
       </button>
-      {onCancel && <button type="button" onClick={onCancel} className="btn btn-ghost w-full">Cancel</button>}
-      {preview && <p className="text-center text-xs text-muted">Preview: guests fill this in on your invite link.</p>}
+      {onCancel && <button type="button" onClick={onCancel} className="btn btn-ghost w-full">{t.cancel}</button>}
+      {preview && <p className="text-center text-xs text-muted">{t.replyPreview}</p>}
     </form>
   );
 }

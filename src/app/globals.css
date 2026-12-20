@@ -276,3 +276,13 @@
 @keyframes lf-seal-break { to { transform: translate(-50%, -50%) scale(1.5) rotate(-12deg); opacity: 0; } }
 @keyframes lf-flap-open { to { transform: rotateX(180deg); } }
 @keyframes lf-card-in { to { opacity: 1; transform: none; } }
+
+/*
+ * Letter spacing breaks joined scripts (Devanagari's top line, Urdu, Bengali,
+ * Tamil…). Guest-facing text in those languages turns it off, overriding the
+ * tracking utilities (which live in a cascade layer, so this unlayered rule wins).
+ */
+:lang(hi), :lang(bho), :lang(mr), :lang(bn), :lang(as), :lang(pa), :lang(gu), :lang(or),
+:lang(ta), :lang(te), :lang(kn), :lang(ml), :lang(ur), :lang(ar) {
+  letter-spacing: normal;
+}

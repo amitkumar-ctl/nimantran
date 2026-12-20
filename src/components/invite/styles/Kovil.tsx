@@ -1,6 +1,6 @@
-import { formatLongDate, formatShortDate, formatTime } from '@/lib/format';
+import { formatTime } from '@/lib/format';
 import { Countdown } from '../Countdown';
-import { colorsOf, EventActions, fit, mainEventId, NativeLine, nameTier, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
+import { Say, colorsOf, EventActions, fit, mainEventId, NativeLine, nameTier, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
 
 /*
  * Kovil: South Indian temple wedding. A rice-flour kolam border, a golden
@@ -56,7 +56,7 @@ function Lamp({ gold, className = '' }: { gold: string; className?: string }) {
   );
 }
 
-function Hero({ invite, design, framed, H1 }: StyleProps) {
+function Hero({ invite, design, framed, H1, t }: StyleProps) {
   const c = colorsOf(design);
   const tier = nameTier(invite.partner1, invite.partner2);
   const size = (framed ? ['text-[44px]', 'text-[38px]', 'text-[32px]', 'text-[26px]'] : ['text-[44px] sm:text-[64px]', 'text-[38px] sm:text-[54px]', 'text-[32px] sm:text-[46px]', 'text-[26px] sm:text-[38px]'])[tier];
@@ -73,12 +73,12 @@ function Hero({ invite, design, framed, H1 }: StyleProps) {
         {invite.message && <p className="mt-3 max-w-xs font-marcellus text-[15px] leading-relaxed opacity-85">{invite.message}</p>}
         <H1 className={`mt-4 font-marcellus leading-[1.05] tracking-[0.02em] ${size}`}>
           <span className="block break-words">{invite.partner1}</span>
-          <span className="my-2 block text-xl text-inv-accent">weds</span>
+          <span className="my-2 block text-xl text-inv-accent"><Say text={t.weds} lang={t.lang} /></span>
           <span className="block break-words">{invite.partner2}</span>
         </H1>
         <p className="mt-5 font-marcellus text-[17px] leading-relaxed">
-          <time dateTime={invite.weddingDate} className="text-inv-accent">{formatLongDate(invite.weddingDate)}</time>
-          {invite.weddingTime && <><br />Muhurtham {formatTime(invite.weddingTime)}</>}
+          <time dateTime={invite.weddingDate} className="text-inv-accent"><Say text={t.longDate(invite.weddingDate)} lang={t.lang} /></time>
+          {invite.weddingTime && <><br />{t.lang === 'en' && 'Muhurtham '}{formatTime(invite.weddingTime)}</>}
         </p>
         <Countdown date={invite.weddingDate} time={invite.weddingTime} compact={framed} className="mt-5 max-w-[280px]" />
       </div>
@@ -102,7 +102,7 @@ function Bell({ gold }: { gold: string }) {
   );
 }
 
-function Events({ invite, design, framed, link, H2, H3 }: StyleProps) {
+function Events({ invite, design, framed, link, H2, H3, t }: StyleProps) {
   const c = colorsOf(design);
   const main = mainEventId(invite.events);
   const bell = design.id.includes('-turmeric') ? '#b8860b' : c.deep;
@@ -112,9 +112,9 @@ function Events({ invite, design, framed, link, H2, H3 }: StyleProps) {
         <g fill={c.heroVia}>{Array.from({ length: 6 }, (_, i) => Array.from({ length: i + 1 }, (_, j) => <circle key={`${i}-${j}`} cx={132 - j * 20} cy={8 + (i - j) * 20} r="2.5" />))}</g>
       </svg>
       <div className="relative mx-auto max-w-xl">
-        <H2 className="font-marcellus text-[34px] leading-tight text-inv-heading">Wedding<br />celebrations</H2>
-        <NativeLine design={design} kind="events" className="mt-1 text-lg" />
-        <SaveAll invite={invite} link={link} framed={framed} align="start" className="mt-4" />
+        <H2 className="font-marcellus text-[34px] leading-tight text-inv-heading">{t.lang === 'en' ? <>Wedding<br />celebrations</> : <Say text={t.weddingCelebrations} lang={t.lang} />}</H2>
+        <NativeLine t={t} design={design} kind="events" className="mt-1 text-lg" />
+        <SaveAll invite={invite} link={link} framed={framed} t={t} align="start" className="mt-4" />
         <ol className="relative mt-8 pl-11">
           <span className="absolute top-2 bottom-2 left-[15px] w-0.5" style={{ background: `repeating-linear-gradient(${bell} 0 6px, transparent 6px 12px)` }} aria-hidden="true" />
           {invite.events.map((ev) => {
@@ -124,13 +124,13 @@ function Events({ invite, design, framed, link, H2, H3 }: StyleProps) {
                 <span className={`absolute top-0 ${on ? '-left-8' : '-left-11'}`}><Bell gold={bell} /></span>
                 <div className="min-w-0 flex-1">
                   <p className={`font-marcellus text-[13px] tracking-[0.06em] uppercase ${on ? 'text-inv-accent' : ''}`} style={on ? undefined : { color: c.alt }}>
-                    <time dateTime={ev.date}>{formatShortDate(ev.date)}</time>{ev.time && <> · {ev.time}</>}
+                    <time dateTime={ev.date}><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>{ev.time && <> · {ev.time}</>}
                   </p>
                   <H3 className={`mt-1 font-marcellus leading-tight ${on ? 'text-[30px]' : 'text-[24px] text-inv-heading'}`}>{ev.name}</H3>
                   {ev.venue && <p className={`font-marcellus text-sm ${on ? 'opacity-85' : 'text-ink/65'}`}>{ev.venue}</p>}
                   {ev.note && <p className={`font-marcellus text-xs ${on ? 'text-inv-accent' : 'text-inv-primary'}`}>{ev.note}</p>}
                 </div>
-                <EventActions ev={ev} invite={invite} link={link} framed={framed} vertical />
+                <EventActions ev={ev} invite={invite} link={link} framed={framed} t={t} vertical />
               </li>
             );
           })}
@@ -165,5 +165,5 @@ function Swatch({ design, names: [a, b], blessing, size }: SwatchProps) {
 
 export const kovil: StyleView = {
   Hero, Events, Swatch,
-  rsvp: { section: 'bg-inv-surface px-6 py-16 sm:py-20 border-t-[14px]', style: { borderImage: 'repeating-linear-gradient(90deg, var(--color-inv-deep) 0 18px, var(--color-inv-alt) 18px 22px) 14' }, title: 'Will you join us?', titleClass: 'font-marcellus text-[32px] text-inv-heading', subClass: 'font-marcellus text-muted' },
+  rsvp: { section: 'bg-inv-surface px-6 py-16 sm:py-20 border-t-[14px]', style: { borderImage: 'repeating-linear-gradient(90deg, var(--color-inv-deep) 0 18px, var(--color-inv-alt) 18px 22px) 14' }, title: (t) => t.willYouJoin, titleClass: 'font-marcellus text-[32px] text-inv-heading', subClass: 'font-marcellus text-muted' },
 };

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DEFAULT_THEME, isTheme, type Theme } from './themes';
+import { isLangCode, isTradition } from './templates/languages';
 
 // Shared by the API (server-side validation) and the forms (client-side).
 
@@ -35,6 +36,10 @@ export const inviteContentSchema = z.object({
   /** Show the reply (RSVP) form. Off = an invitation card only. */
   rsvpEnabled: z.boolean().default(true),
   blessingsEnabled: z.boolean().default(true),
+  /** Language of the words guests see around the invite (buttons, forms, dates). '' = the invite's own language. */
+  guestLang: z.union([z.literal(''), z.string().refine(isLangCode, 'Pick a language')]).default(''),
+  /** The wedding's tradition, for words like Shagun / Salami / Gifts. '' = what the design implies. */
+  tradition: z.union([z.literal(''), z.string().refine(isTradition, 'Pick a tradition')]).default(''),
 });
 
 export const createInviteSchema = inviteContentSchema.pick({ partner1: true, partner2: true, weddingDate: true, theme: true });
