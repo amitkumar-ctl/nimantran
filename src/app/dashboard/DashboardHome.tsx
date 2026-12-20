@@ -77,7 +77,7 @@ export function DashboardHome() {
                 </div>
                 {/* One row: Edit · replies/Guests · View, and delete on the right. */}
                 <div className="flex flex-wrap items-center gap-2 [&>.btn]:whitespace-nowrap">
-                  <PageLink href={`/dashboard/invites/${inv.id}`} className="btn btn-outline btn-sm"><Pencil className="h-3.5 w-3.5" /> Edit</PageLink>
+                  <PageLink href={`/dashboard/invites/${inv.id}/edit`} className="btn btn-outline btn-sm"><Pencil className="h-3.5 w-3.5" /> Edit</PageLink>
                   {/* Replies only come in once guests can open it. */}
                   {!(plan?.enabled && !canShareWith(inv, plan)) && (
                     <PageLink href={`/dashboard/invites/${inv.id}/guests`} className="btn btn-outline btn-sm"><Users className="h-3.5 w-3.5" /> {inv.rsvpEnabled || inv.rsvpCount ? `${inv.rsvpCount} ${inv.rsvpCount === 1 ? 'reply' : 'replies'}` : 'Guests'}</PageLink>

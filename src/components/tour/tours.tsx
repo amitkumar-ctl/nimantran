@@ -32,6 +32,7 @@ export const EDITOR_TOUR: TourStep[] = [
   { target: 'ed-calendar', tab: 'preview', title: 'Guests can save your dates', body: <>Every function has a <b>Calendar</b> button, plus <b>Save all dates</b>. Guests add your functions to Google Calendar, iPhone or Outlook, with a reminder the day before.</> },
   { target: 'ed-save', title: 'Save your draft', body: <>Saves your changes without publishing, so you can come back anytime.</> },
   { target: 'ed-publish', title: 'Publish when you’re ready', body: <>Publishing makes your link live for guests (with a one-time Premium payment, when payments are on). Until then, only you can see it.</> },
+  { target: 'ed-done', title: 'Done editing?', body: <>This saves your changes and takes you back to <b>My invite</b>, where you see the invite the way guests will.</> },
   { target: 'nav-share', title: 'Share it from here', body: <>Your link for WhatsApp, and a <b>QR code</b> for printed cards.</> },
   { target: 'nav-cards', title: 'A card for every family', body: <>Add the families you’re inviting. Each gets a card with their name and a personal link that greets them by name, ready to send on WhatsApp.</> },
   { target: 'nav-guests', title: 'Who’s coming', body: <>Every reply, the headcount for each function, and food preferences.</> },
