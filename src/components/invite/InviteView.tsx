@@ -65,7 +65,7 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
     const view = STYLE_VIEWS[design.layout];
     const props = { invite, design, framed, link, H1, H2, H3, t } as const;
     return (
-      <div style={themeVars(theme)} className="bg-inv-surface text-ink">
+      <div style={themeVars(theme)} className="@container bg-inv-surface text-ink">
         {/* The envelope look addresses the family on the envelope itself. */}
         {design.layout !== 'lifafa' && <ForFamily lang={t.lang} />}
         <view.Hero {...props} />
@@ -103,7 +103,7 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
     ? framed ? ['text-[40px]', 'text-[34px]', 'text-[28px]', 'text-[24px]'] : ['text-[40px] sm:text-[64px]', 'text-[34px] sm:text-[56px]', 'text-[28px] sm:text-[46px]', 'text-[24px] sm:text-[38px]']
     : framed ? ['text-[54px]', 'text-[46px]', 'text-[38px]', 'text-[32px]'] : ['text-[54px] sm:text-[84px]', 'text-[46px] sm:text-[76px]', 'text-[38px] sm:text-[64px]', 'text-[32px] sm:text-[54px]'])[tier];
   return (
-    <div style={themeVars(theme)} className="bg-inv-surface text-ink">
+    <div style={themeVars(theme)} className="@container bg-inv-surface text-ink">
       <ForFamily lang={t.lang} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <header
