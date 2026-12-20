@@ -1,21 +1,18 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect } from 'react';
 import { sharePath } from '@/lib/links';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarHeart, Compass, Crown, ExternalLink, Loader2, Pencil, Users } from 'lucide-react';
+import { CalendarHeart, Crown, ExternalLink, Loader2, Pencil, Users } from 'lucide-react';
 import { PriceLine, UpgradeButton, usePlan } from '@/components/premium/Upgrade';
 import { canShareWith, rupees } from '@/lib/payments/plan';
-import { api, ApiError, queryKeys } from '@/lib/api-client';
-import { createInviteSchema, fieldErrors } from '@/lib/validation';
-import { DEFAULT_THEME, isTheme, type Theme } from '@/lib/themes';
-import { TemplateBrowser } from '@/components/templates/TemplateBrowser';
+import { api, queryKeys } from '@/lib/api-client';
+import { isTheme, type Theme } from '@/lib/themes';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
-import { formatLongDate, pastDateErrors, todayIST } from '@/lib/format';
-import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
+import { formatLongDate } from '@/lib/format';
 import { DeleteInvite } from '@/components/invite/DeleteInvite';
-import { DASHBOARD_TOUR } from '@/components/tour/tours';
+import { StartInvite } from './StartInvite';
 import { goToPage, PageLink } from '@/components/ui/PageLink';
 
 export function DashboardHome() {
@@ -34,22 +31,8 @@ export function DashboardHome() {
   if (isPending || only) return <div className="container-page py-8 sm:py-12"><div className="card h-96 animate-pulse" /></div>;
   if (isError) return <div className="container-page py-8 sm:py-12"><p className="card p-6 text-red-800" role="alert">{error.message}</p></div>;
 
-  // No invite yet: start one.
-  if (count === 0) {
-    return (
-      <div className="container-page py-8 sm:py-12">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="font-display text-4xl font-semibold text-maroon-900">Start your invite</h1>
-            <p className="text-muted">Just the basics. You can change everything later.</p>
-          </div>
-          <TourButton id="dashboard"><Compass className="h-4 w-4" /> Tour</TourButton>
-        </div>
-        <GuidedTour id="dashboard" steps={DASHBOARD_TOUR} />
-        <CreateInviteCard key={template ?? 'default'} initialTheme={template ?? DEFAULT_THEME} />
-      </div>
-    );
-  }
+  // No invite yet: a few questions, then names, date and design.
+  if (count === 0) return <StartInvite template={template} />;
 
   // Already has an invite and picked a design on the Designs page: offer it for that invite.
   if (template) return <UseDesignOnMyInvite invites={invites!} theme={template} />;
@@ -143,72 +126,5 @@ function UseDesignOnMyInvite({ invites, theme }: { invites: { id: string; partne
         </div>
       </div>
     </div>
-  );
-}
-
-function CreateInviteCard({ initialTheme, onCancel }: { initialTheme: Theme; onCancel?: () => void }) {
-  const qc = useQueryClient();
-  const plan = usePlan();
-  const [form, setForm] = useState({ partner1: '', partner2: '', weddingDate: '', theme: initialTheme });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const create = useMutation({
-    mutationFn: api.createInvite,
-    onSuccess: (invite) => {
-      qc.invalidateQueries({ queryKey: queryKeys.invites });
-      qc.setQueryData(queryKeys.invite(invite.id), invite);
-      goToPage(`/dashboard/invites/${invite.id}`); // full load: see PageLink
-    },
-    onError: (err) => setErrors(err instanceof ApiError && err.fields ? err.fields : {}),
-  });
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    const parsed = createInviteSchema.safeParse(form);
-    if (!parsed.success) return setErrors(fieldErrors(parsed.error));
-    const past = pastDateErrors({ weddingDate: parsed.data.weddingDate });
-    if (past.weddingDate) return setErrors(past);
-    setErrors({});
-    create.mutate(parsed.data);
-  }
-
-  return (
-    <form onSubmit={onSubmit} className="card p-5 sm:p-8" noValidate>
-      <h2 className="font-display text-3xl font-semibold text-maroon-900">Start your invitation ✨</h2>
-      <p className="mb-6 text-sm text-muted">Just the basics. You can add every function, venue and your UPI shagun next.{plan?.enabled ? ' Designing and previewing is free; you pay only when you publish it for guests.' : ''}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {(['partner1', 'partner2'] as const).map((k, i) => (
-          <div key={k} data-tour={i === 0 ? 'create-names' : undefined}>
-            <label htmlFor={k} className="label">{i === 0 ? "Groom's / partner's name" : "Bride's / partner's name"}</label>
-            <input id={k} className="input" value={form[k]} placeholder={i === 0 ? 'Aarav' : 'Meera'} aria-invalid={!!errors[k]}
-              onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))} />
-            {errors[k] && <p className="mt-1 text-xs text-red-700">{errors[k]}</p>}
-          </div>
-        ))}
-        <div data-tour="create-date">
-          <label htmlFor="weddingDate" className="label">Wedding date</label>
-          <input id="weddingDate" type="date" className="input" min={todayIST()} value={form.weddingDate} aria-invalid={!!errors.weddingDate}
-            onChange={(e) => setForm((f) => ({ ...f, weddingDate: e.target.value }))} />
-          {errors.weddingDate && <p className="mt-1 text-xs text-red-700">{errors.weddingDate}</p>}
-        </div>
-      </div>
-
-      <fieldset className="mt-6" data-tour="create-design">
-        <legend className="label">Choose a design</legend>
-        <TemplateBrowser
-          mode="pick" className="mt-1" selected={form.theme}
-          onSelect={(theme) => setForm((f) => ({ ...f, theme }))}
-          names={form.partner1 && form.partner2 ? [form.partner1, form.partner2] : undefined}
-        />
-      </fieldset>
-
-      {create.isError && !Object.keys(errors).length && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{create.error.message}</p>}
-      <div className="mt-6 flex flex-wrap gap-3">
-        <button type="submit" data-tour="create-submit" className="btn btn-primary" disabled={create.isPending}>
-          {create.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Create invite
-        </button>
-        {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
-      </div>
-    </form>
   );
 }
