@@ -4,6 +4,8 @@ import { Invite } from '@/lib/models/Invite';
 import { Rsvp } from '@/lib/models/Rsvp';
 import { Shagun } from '@/lib/models/Shagun';
 import { PersonalInvite } from '@/lib/models/PersonalInvite';
+import { Blessing } from '@/lib/models/Blessing';
+import { removeBlessing } from '@/lib/blessings';
 import { error, json, parseBody, requireUser, sentKeysOnly, validId } from '@/lib/api-helpers';
 import { inviteTag, toInviteData } from '@/lib/invites';
 import { updateInviteSchema } from '@/lib/validation';
@@ -57,6 +59,9 @@ export async function DELETE(_req: Request, ctx: Ctx) {
   await Rsvp.deleteMany({ invite: invite._id });
   await Shagun.deleteMany({ invite: invite._id });
   await PersonalInvite.deleteMany({ invite: invite._id });
+  // Voice and video blessings, with their recordings in storage.
+  const blessings = await Blessing.find({ invite: invite._id }, { url: 1 }).lean();
+  await Promise.all(blessings.map((b) => removeBlessing(b)));
   await invite.deleteOne();
   revalidateTag(inviteTag(invite.slug), { expire: 0 });
   return json({ ok: true });
