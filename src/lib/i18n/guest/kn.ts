@@ -194,6 +194,11 @@ export const kn: GuestDict = {
   createYourOwn: 'ನಿಮ್ಮ ಆಹ್ವಾನ ರಚಿಸಿ',
   footerFeatures: (designs) => `ಅತಿಥಿಗಳ ಉತ್ತರ · ಸ್ಥಳದ ನಕ್ಷೆ · ಕೌಂಟ್‌ಡೌನ್ · UPI ಉಡುಗೊರೆ · ${designs}+ ವಿನ್ಯಾಸಗಳು`,
 
+  shareMessage: (couple, link) => `${couple} ಶುಭ ವಿವಾಹಕ್ಕೆ ತಮಗೆ ಆದರದ ಆಹ್ವಾನ 💍\n${link}`,
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
+    `${salutation} ${family},\nಸಂತೋಷದಿಂದ ${couple} ಶುಭ ವಿವಾಹಕ್ಕೆ (${date}${city ? `, ${city}` : ''}) ತಮ್ಮನ್ನು ಸಕುಟುಂಬ ಆಹ್ವಾನಿಸುತ್ತೇವೆ.\n${reply ? 'ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ನೋಡಿ, ಬರುತ್ತೀರಾ ಎಂದು ತಿಳಿಸಿ' : 'ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮ ಮತ್ತು ಸ್ಥಳಗಳನ್ನು ನೋಡಿ'}:\n${link}`,
+
+  scanToSee: (reply) => (reply ? 'ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮ ನೋಡಲು ಮತ್ತು ಉತ್ತರಿಸಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ' : 'ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮ ಮತ್ತು ಸ್ಥಳ ನೋಡಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ'),
   metaTitle: (couple) => `${couple} — ಮದುವೆ ಆಹ್ವಾನ`,
   metaShareTitle: (couple) => `${couple} ಶುಭ ವಿವಾಹ 💍`,
   metaDescription: (couple, date, city) => `${couple} ಶುಭ ವಿವಾಹಕ್ಕೆ (${date}${city ? `, ${city}` : ''}) ತಮಗೆ ಸಕುಟುಂಬ ಆದರದ ಆಹ್ವಾನ. ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮ ಮತ್ತು ಸ್ಥಳಗಳನ್ನು ನೋಡಿ, ಬರುತ್ತೀರಾ ಎಂದು ತಿಳಿಸಿ.`,

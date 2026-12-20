@@ -172,6 +172,17 @@
 "footerPitch","Planning a wedding? Design an invitation website like this one, free, in about 5 minutes.","شادی کی تیاری ہے؟ ایسا ہی دعوت نامہ مفت، تقریباً 5 منٹ میں بنائیں۔","",""
 "createYourOwn","Create your own invite","اپنا دعوت نامہ بنائیں","",""
 "footerFeatures","Guest replies · Venue maps · Countdown · UPI gifts · {n}+ designs","مہمانوں کے جواب · جگہوں کے نقشے · کاؤنٹ ڈاؤن · UPI تحفہ · {n}+ ڈیزائن","",""
+"shareMessage","You're invited to the wedding of {couple} 💍
+{link}","{couple} کی شادی میں آپ مدعو ہیں 💍
+{link}","WhatsApp message from the Share page, before the link",""
+"familyMessage","{Respected} {family},
+With joy, we invite you and your family to the wedding of {couple} on {date} in {city}.
+See all the functions and let us know if you can come:
+{link}","{Respected} {family}،
+بڑی خوشی کے ساتھ ہم آپ کو مع اہل خانہ {couple} کی شادی ({date}، {city}) میں مدعو کرتے ہیں۔
+تمام تقریبات دیکھیں اور بتائیں کہ آپ آ رہے ہیں یا نہیں:
+{link}","WhatsApp message to one family ({Respected} is the salutation, e.g. आदरणीय)",""
+"scanToSee","Scan to see all functions and reply","تمام تقریبات دیکھنے اور جواب دینے کے لیے اسکین کریں","Under the QR code on a family card (version with replies on)",""
 "metaTitle","{couple} — Wedding Invitation","{couple} — شادی کا دعوت نامہ","",""
 "metaShareTitle","{couple} are getting married 💍","{couple} کی شادی 💍","Title of the WhatsApp link preview",""
 "metaDescription","You’re invited to the wedding of {couple} on {date} in {city}. See all functions and venues, and let them know if you’re coming.","{couple} کی شادی ({date}، {city}) میں آپ مع اہل خانہ مدعو ہیں۔ تمام تقریبات اور جگہیں دیکھیں، اور بتائیں کہ آپ آ رہے ہیں یا نہیں۔","Text of the WhatsApp link preview",""

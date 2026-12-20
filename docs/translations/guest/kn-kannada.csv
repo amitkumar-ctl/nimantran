@@ -172,6 +172,17 @@
 "footerPitch","Planning a wedding? Design an invitation website like this one, free, in about 5 minutes.","ಮದುವೆ ಸಿದ್ಧತೆಯಲ್ಲಿದ್ದೀರಾ? ಇಂತಹ ಆಹ್ವಾನವನ್ನು ಉಚಿತವಾಗಿ, ಸುಮಾರು 5 ನಿಮಿಷದಲ್ಲಿ ರಚಿಸಿ.","",""
 "createYourOwn","Create your own invite","ನಿಮ್ಮ ಆಹ್ವಾನ ರಚಿಸಿ","",""
 "footerFeatures","Guest replies · Venue maps · Countdown · UPI gifts · {n}+ designs","ಅತಿಥಿಗಳ ಉತ್ತರ · ಸ್ಥಳದ ನಕ್ಷೆ · ಕೌಂಟ್‌ಡೌನ್ · UPI ಉಡುಗೊರೆ · {n}+ ವಿನ್ಯಾಸಗಳು","",""
+"shareMessage","You're invited to the wedding of {couple} 💍
+{link}","{couple} ಶುಭ ವಿವಾಹಕ್ಕೆ ತಮಗೆ ಆದರದ ಆಹ್ವಾನ 💍
+{link}","WhatsApp message from the Share page, before the link",""
+"familyMessage","{Respected} {family},
+With joy, we invite you and your family to the wedding of {couple} on {date} in {city}.
+See all the functions and let us know if you can come:
+{link}","{Respected} {family},
+ಸಂತೋಷದಿಂದ {couple} ಶುಭ ವಿವಾಹಕ್ಕೆ ({date}, {city}) ತಮ್ಮನ್ನು ಸಕುಟುಂಬ ಆಹ್ವಾನಿಸುತ್ತೇವೆ.
+ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ನೋಡಿ, ಬರುತ್ತೀರಾ ಎಂದು ತಿಳಿಸಿ:
+{link}","WhatsApp message to one family ({Respected} is the salutation, e.g. आदरणीय)",""
+"scanToSee","Scan to see all functions and reply","ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮ ನೋಡಲು ಮತ್ತು ಉತ್ತರಿಸಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ","Under the QR code on a family card (version with replies on)",""
 "metaTitle","{couple} — Wedding Invitation","{couple} — ಮದುವೆ ಆಹ್ವಾನ","",""
 "metaShareTitle","{couple} are getting married 💍","{couple} ಶುಭ ವಿವಾಹ 💍","Title of the WhatsApp link preview",""
 "metaDescription","You’re invited to the wedding of {couple} on {date} in {city}. See all functions and venues, and let them know if you’re coming.","{couple} ಶುಭ ವಿವಾಹಕ್ಕೆ ({date}, {city}) ತಮಗೆ ಸಕುಟುಂಬ ಆದರದ ಆಹ್ವಾನ. ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮ ಮತ್ತು ಸ್ಥಳಗಳನ್ನು ನೋಡಿ, ಬರುತ್ತೀರಾ ಎಂದು ತಿಳಿಸಿ.","Text of the WhatsApp link preview",""

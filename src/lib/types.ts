@@ -31,7 +31,7 @@ export type RsvpData = {
 };
 
 /** A family invited personally (their link and card carry their name). */
-export type PersonalInviteData = { id: string; name: string; phone: string; sent: boolean; createdAt: string };
+export type PersonalInviteData = { id: string; name: string; phone: string; lang: string; sent: boolean; createdAt: string };
 
 export type SessionUser = { id: string; name: string; email: string; avatarUrl?: string };
 

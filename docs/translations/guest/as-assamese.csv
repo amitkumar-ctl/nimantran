@@ -172,6 +172,17 @@
 "footerPitch","Planning a wedding? Design an invitation website like this one, free, in about 5 minutes.","বিয়াৰ প্ৰস্তুতি চলিছে নেকি? এনেকুৱা নিমন্ত্ৰণ বিনামূলীয়াকৈ প্ৰায় ৫ মিনিটত সাজক।","",""
 "createYourOwn","Create your own invite","নিজৰ নিমন্ত্ৰণ সাজক","",""
 "footerFeatures","Guest replies · Venue maps · Countdown · UPI gifts · {n}+ designs","অতিথিৰ উত্তৰ · ঠাইৰ মানচিত্ৰ · কাউণ্টডাউন · UPI উপহাৰ · {n}+ ডিজাইন","",""
+"shareMessage","You're invited to the wedding of {couple} 💍
+{link}","{couple}ৰ শুভ বিবাহলৈ আপোনাক সাদৰ নিমন্ত্ৰণ 💍
+{link}","WhatsApp message from the Share page, before the link",""
+"familyMessage","{Respected} {family},
+With joy, we invite you and your family to the wedding of {couple} on {date} in {city}.
+See all the functions and let us know if you can come:
+{link}","{Respected} {family},
+আনন্দেৰে আমি আপোনালোকক সপৰিয়ালে {couple}ৰ শুভ বিবাহলৈ ({date}, {city}) নিমন্ত্ৰণ জনাইছোঁ।
+সকলো অনুষ্ঠান চাওক আৰু আহিব নে নাই জনাওক:
+{link}","WhatsApp message to one family ({Respected} is the salutation, e.g. आदरणीय)",""
+"scanToSee","Scan to see all functions and reply","সকলো অনুষ্ঠান চাবলৈ আৰু উত্তৰ দিবলৈ স্কেন কৰক","Under the QR code on a family card (version with replies on)",""
 "metaTitle","{couple} — Wedding Invitation","{couple} — বিয়াৰ নিমন্ত্ৰণ","",""
 "metaShareTitle","{couple} are getting married 💍","{couple}ৰ শুভ বিবাহ 💍","Title of the WhatsApp link preview",""
 "metaDescription","You’re invited to the wedding of {couple} on {date} in {city}. See all functions and venues, and let them know if you’re coming.","{couple}ৰ শুভ বিবাহলৈ ({date}, {city}) আপোনালোকক সপৰিয়ালে সাদৰ নিমন্ত্ৰণ। সকলো অনুষ্ঠান আৰু ঠাই চাওক, আৰু আহিব নে নাই জনাওক।","Text of the WhatsApp link preview",""

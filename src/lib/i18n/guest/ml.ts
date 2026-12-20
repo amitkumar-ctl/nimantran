@@ -194,6 +194,11 @@ export const ml: GuestDict = {
   createYourOwn: 'നിങ്ങളുടെ ക്ഷണക്കത്ത് ഉണ്ടാക്കൂ',
   footerFeatures: (designs) => `അതിഥി മറുപടികൾ · സ്ഥല മാപ്പുകൾ · കൗണ്ട്ഡൗൺ · UPI സമ്മാനം · ${designs}+ ഡിസൈനുകൾ`,
 
+  shareMessage: (couple, link) => `${couple} വിവാഹത്തിന് താങ്കളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു 💍\n${link}`,
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
+    `${salutation} ${family},\nസന്തോഷത്തോടെ ${couple} വിവാഹത്തിന് (${date}${city ? `, ${city}` : ''}) താങ്കളെയും കുടുംബത്തെയും ക്ഷണിക്കുന്നു.\n${reply ? 'എല്ലാ ചടങ്ങുകളും കണ്ട്, വരുമോ എന്ന് അറിയിക്കുക' : 'എല്ലാ ചടങ്ങുകളും സ്ഥലങ്ങളും കാണുക'}:\n${link}`,
+
+  scanToSee: (reply) => (reply ? 'എല്ലാ ചടങ്ങുകളും കാണാനും മറുപടി നൽകാനും സ്കാൻ ചെയ്യുക' : 'എല്ലാ ചടങ്ങുകളും സ്ഥലങ്ങളും കാണാൻ സ്കാൻ ചെയ്യുക'),
   metaTitle: (couple) => `${couple} — വിവാഹ ക്ഷണം`,
   metaShareTitle: (couple) => `${couple} വിവാഹം 💍`,
   metaDescription: (couple, date, city) => `${couple} വിവാഹത്തിന് (${date}${city ? `, ${city}` : ''}) താങ്കളെയും കുടുംബത്തെയും സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു. എല്ലാ ചടങ്ങുകളും സ്ഥലങ്ങളും കാണുക, വരുമോ എന്ന് അറിയിക്കുക.`,

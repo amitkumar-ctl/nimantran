@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { LOGGED_IN_COOKIE, SESSION_COOKIE, verifySessionToken } from '@/lib/auth/token';
 import { shortLinkTarget } from '@/lib/short-link';
+import { isLangCode } from '@/lib/templates/languages';
 
 // Runs before /dashboard, /login and /signup render.
 // - Logged out (or expired session) on /dashboard → send to /login.
@@ -8,14 +9,17 @@ import { shortLinkTarget } from '@/lib/short-link';
 // The session is verified here, so an expired cookie can never cause a
 // redirect loop; every API route still checks the session itself.
 // Also: getnimantran.com/<name> (a Premium short link) → /i/<name>, keeping
-// ?to=Family. A temporary redirect, so renaming the link is never stuck in caches.
+// ?to=Family, and /<name>/<lang> → /i/<name>/<lang>. A temporary redirect, so
+// renaming the link is never stuck in caches.
 export async function proxy(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
   if (!pathname.startsWith('/dashboard') && pathname !== '/login' && pathname !== '/signup') {
-    const target = await shortLinkTarget(pathname.slice(1)).catch(() => null);
+    const [name, lang, ...rest] = pathname.slice(1).split('/');
+    if (rest.length || (lang !== undefined && !isLangCode(lang))) return NextResponse.next();
+    const target = await shortLinkTarget(name).catch(() => null);
     if (!target) return NextResponse.next(); // a normal page, or the 404 page
-    const url = new URL(target, req.url);
+    const url = new URL(lang ? `${target}/${lang}` : target, req.url);
     url.search = req.nextUrl.search;
     return NextResponse.redirect(url, 307);
   }
@@ -47,5 +51,6 @@ function clearSession(res: NextResponse) {
   res.cookies.delete(LOGGED_IN_COOKIE);
 }
 
-// '/:short' matches one path segment only (never '/', '/i/…' or files deeper down).
-export const config = { matcher: ['/dashboard/:path*', '/login', '/signup', '/:short'] };
+// '/:short' and '/:short/:lang' match one or two path segments ('/i/…' is never a
+// short link: 'i' is reserved, so shortLinkTarget finds nothing for it).
+export const config = { matcher: ['/dashboard/:path*', '/login', '/signup', '/:short', '/:short/:lang'] };

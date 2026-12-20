@@ -194,6 +194,11 @@ export const gu: GuestDict = {
   createYourOwn: 'આપનું આમંત્રણ બનાવો',
   footerFeatures: (designs) => `મહેમાનોના જવાબ · સ્થળના નકશા · કાઉન્ટડાઉન · UPI ચાંદલો · ${designs}+ ડિઝાઇન`,
 
+  shareMessage: (couple, link) => `${couple}ના શુભ લગ્નમાં આપ સાદર આમંત્રિત છો 💍\n${link}`,
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
+    `${salutation} ${family},\nઆનંદ સાથે અમે આપને સહકુટુંબ ${couple}ના શુભ લગ્ન (${date}${city ? `, ${city}` : ''})માં આમંત્રિત કરીએ છીએ.\n${reply ? 'બધા પ્રસંગો જુઓ અને જણાવો કે આપ આવો છો' : 'બધા પ્રસંગો અને સ્થળો જુઓ'}:\n${link}`,
+
+  scanToSee: (reply) => (reply ? 'બધા પ્રસંગો જોવા અને જવાબ આપવા સ્કૅન કરો' : 'બધા પ્રસંગો અને સ્થળો જોવા સ્કૅન કરો'),
   metaTitle: (couple) => `${couple} — લગ્નનું આમંત્રણ`,
   metaShareTitle: (couple) => `${couple}ના શુભ લગ્ન 💍`,
   metaDescription: (couple, date, city) => `${couple}ના શુભ લગ્ન (${date}${city ? `, ${city}` : ''})માં આપ સહકુટુંબ આમંત્રિત છો. બધા પ્રસંગો અને સ્થળો જુઓ, અને જણાવો કે આપ આવો છો.`,

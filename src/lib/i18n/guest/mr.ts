@@ -194,6 +194,11 @@ export const mr: GuestDict = {
   createYourOwn: 'आपले निमंत्रण बनवा',
   footerFeatures: (designs) => `पाहुण्यांची उत्तरे · ठिकाणांचे नकाशे · काउंटडाउन · UPI आहेर · ${designs}+ डिझाइन`,
 
+  shareMessage: (couple, link) => `${couple} यांच्या शुभविवाहास आपण सादर आमंत्रित आहात 💍\n${link}`,
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
+    `${salutation} ${family},\nमोठ्या आनंदाने आम्ही आपणास सहकुटुंब ${couple} यांच्या शुभविवाहास (${date}${city ? `, ${city}` : ''}) आमंत्रित करतो.\n${reply ? 'सर्व कार्यक्रम पाहा आणि आपण येत आहात का ते कळवा' : 'सर्व कार्यक्रम आणि ठिकाणे पाहा'}:\n${link}`,
+
+  scanToSee: (reply) => (reply ? 'सर्व कार्यक्रम पाहण्यासाठी आणि उत्तर देण्यासाठी स्कॅन करा' : 'सर्व कार्यक्रम आणि ठिकाणे पाहण्यासाठी स्कॅन करा'),
   metaTitle: (couple) => `${couple} — लग्नाचे निमंत्रण`,
   metaShareTitle: (couple) => `${couple} यांचा शुभविवाह 💍`,
   metaDescription: (couple, date, city) => `${couple} यांच्या शुभविवाहास (${date}${city ? `, ${city}` : ''}) आपण सहकुटुंब आमंत्रित आहात. सर्व कार्यक्रम आणि ठिकाणे पाहा, आणि आपण येत आहात का ते कळवा.`,

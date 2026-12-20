@@ -172,6 +172,17 @@
 "footerPitch","Planning a wedding? Design an invitation website like this one, free, in about 5 minutes.","बियाह के तइयारी बा? अइसने नेवता, मुफत में, लगभग 5 मिनट में बनाईं।","",""
 "createYourOwn","Create your own invite","आपन नेवता बनाईं","",""
 "footerFeatures","Guest replies · Venue maps · Countdown · UPI gifts · {n}+ designs","मेहमान के जवाब · जगह के नक्सा · उलटी गिनती · UPI सगुन · {n}+ डिजाइन","",""
+"shareMessage","You're invited to the wedding of {couple} 💍
+{link}","{couple} के बियाह में रउआ सादर नेवतल बानी 💍
+{link}","WhatsApp message from the Share page, before the link",""
+"familyMessage","{Respected} {family},
+With joy, we invite you and your family to the wedding of {couple} on {date} in {city}.
+See all the functions and let us know if you can come:
+{link}","{Respected} {family},
+बड़ा खुसी से रउआ के सपरिवार {couple} के बियाह ({date}, {city}) में नेवता दिहल जात बा।
+सगरी कार्यक्रम देखीं आ बताईं कि रउआ आवत बानी कि ना:
+{link}","WhatsApp message to one family ({Respected} is the salutation, e.g. आदरणीय)",""
+"scanToSee","Scan to see all functions and reply","सगरी कार्यक्रम देखे आ जवाब देबे खातिर स्कैन करीं","Under the QR code on a family card (version with replies on)",""
 "metaTitle","{couple} — Wedding Invitation","{couple} — बियाह के नेवता","",""
 "metaShareTitle","{couple} are getting married 💍","{couple} के सुभ बियाह 💍","Title of the WhatsApp link preview",""
 "metaDescription","You’re invited to the wedding of {couple} on {date} in {city}. See all functions and venues, and let them know if you’re coming.","{couple} के सुभ बियाह ({date}, {city}) में रउआ सादर नेवतल बानी। सब कार्यक्रम आ जगह देखीं, आ बताईं कि रउआ आवत बानी।","Text of the WhatsApp link preview",""

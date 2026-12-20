@@ -172,6 +172,17 @@
 "footerPitch","Planning a wedding? Design an invitation website like this one, free, in about 5 minutes.","शादी की तैयारी है? ऐसा ही निमंत्रण, मुफ़्त में, लगभग 5 मिनट में बनाएँ।","",""
 "createYourOwn","Create your own invite","अपना निमंत्रण बनाएँ","",""
 "footerFeatures","Guest replies · Venue maps · Countdown · UPI gifts · {n}+ designs","मेहमानों के उत्तर · स्थान के नक्शे · उलटी गिनती · UPI शगुन · {n}+ डिज़ाइन","",""
+"shareMessage","You're invited to the wedding of {couple} 💍
+{link}","{couple} के शुभ विवाह में आप सादर आमंत्रित हैं 💍
+{link}","WhatsApp message from the Share page, before the link",""
+"familyMessage","{Respected} {family},
+With joy, we invite you and your family to the wedding of {couple} on {date} in {city}.
+See all the functions and let us know if you can come:
+{link}","{Respected} {family},
+हर्ष के साथ हम आपको सपरिवार {couple} के शुभ विवाह ({date}, {city}) में आमंत्रित करते हैं।
+सभी कार्यक्रम देखें और बताएँ कि आप आ रहे हैं:
+{link}","WhatsApp message to one family ({Respected} is the salutation, e.g. आदरणीय)",""
+"scanToSee","Scan to see all functions and reply","सभी कार्यक्रम देखने और जवाब देने के लिए स्कैन करें","Under the QR code on a family card (version with replies on)",""
 "metaTitle","{couple} — Wedding Invitation","{couple} — विवाह निमंत्रण","",""
 "metaShareTitle","{couple} are getting married 💍","{couple} का शुभ विवाह 💍","Title of the WhatsApp link preview",""
 "metaDescription","You’re invited to the wedding of {couple} on {date} in {city}. See all functions and venues, and let them know if you’re coming.","{couple} के शुभ विवाह ({date}, {city}) में आप सादर आमंत्रित हैं। सभी कार्यक्रम और स्थान देखें, और बताएँ कि आप आ रहे हैं।","Text of the WhatsApp link preview",""

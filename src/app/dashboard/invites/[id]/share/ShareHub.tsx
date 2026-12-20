@@ -9,7 +9,10 @@ import { QrCodeButton } from '@/components/invite/QrCodeButton';
 import { LinkSection } from '@/components/premium/LinkSection';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
 import { getTemplate } from '@/lib/themes';
-import { sharePath } from '@/lib/links';
+import { langSharePath } from '@/lib/links';
+import { guestLangOf, guestText } from '@/lib/i18n/guest';
+import { getLanguage } from '@/lib/templates/languages';
+import { GuestLangSelect } from '@/components/invite/GuestLangSelect';
 import { rupees } from '@/lib/payments/plan';
 import { useEditorStore } from '@/stores/editor-store';
 
@@ -24,6 +27,7 @@ export function ShareHub({ id }: { id: string }) {
   const { data: inv, isPending, isError, error } = useQuery({ queryKey: queryKeys.invite(id), queryFn: () => api.getInvite(id) });
   const shareable = useCanShare(inv);
   const [copied, setCopied] = useState(false);
+  const [lang, setLang] = useState('');
   const publish = useMutation({
     mutationFn: () => api.updateInvite(id, { published: true }),
     onSuccess: (updated) => {
@@ -37,8 +41,10 @@ export function ShareHub({ id }: { id: string }) {
   if (isError) return <div className="container-page py-10"><p className="card p-6 text-red-700" role="alert">{error.message}</p></div>;
 
   const couple = `${inv.partner1} & ${inv.partner2}`;
-  const link = `${origin}${sharePath(inv)}`;
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(`You're invited to the wedding of ${couple} 💍\n${link}`)}`;
+  const inviteLang = guestLangOf(inv, getTemplate(inv.theme));
+  const link = `${origin}${langSharePath(inv, lang)}`;
+  // The WhatsApp message is in the same language as the link.
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(guestText(getLanguage(lang || inviteLang).code).shareMessage(couple, link))}`;
   const copy = async () => { await navigator.clipboard.writeText(link).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1800); };
 
   return (
@@ -67,6 +73,15 @@ export function ShareHub({ id }: { id: string }) {
           <section className="card mt-6 p-5 sm:p-6" aria-labelledby="link-title" data-tour="sh-link">
             <h2 id="link-title" className="font-display text-2xl font-semibold text-maroon-900">One link for everyone</h2>
             <p className="mt-1 text-sm text-muted">WhatsApp shows a preview card with your names and date. Edit your invite anytime; the link stays the same.</p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5" data-tour="sh-lang">
+              <label htmlFor="share-lang" className="text-sm font-semibold text-ink">Guests read</label>
+              <GuestLangSelect id="share-lang" value={lang} onChange={(l) => { setLang(l); setCopied(false); }} inviteLang={inviteLang} className="input w-auto py-2" />
+              <p className="w-full text-xs text-muted">
+                {lang
+                  ? <>This link shows buttons, the reply form and dates in {getLanguage(lang).name}. Your names and everything you wrote stay as they are.</>
+                  : <>Sending to guests who read another language? Pick it for a link in that language.</>}
+              </p>
+            </div>
             <div className="mt-4 flex items-center gap-2 rounded-xl bg-cream px-3.5 py-3">
               <span className="min-w-0 flex-1 truncate font-semibold text-ink">{link.replace(/^https?:\/\//, '')}</span>
               <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm px-2" aria-label="Open your invite"><ExternalLink className="h-4 w-4" /></a>

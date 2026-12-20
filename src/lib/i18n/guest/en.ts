@@ -238,6 +238,14 @@ export const en = {
   footerFeatures: (designs: string) => `Guest replies · Venue maps · Countdown · UPI gifts · ${designs}+ designs`,
 
   // ── Link previews (WhatsApp, Google) ──
+  /** WhatsApp text from the Share page. */
+  shareMessage: (couple: string, link: string) => `You're invited to the wedding of ${couple} 💍\n${link}`,
+  /** WhatsApp text for one family (salutation from the language, e.g. "Respected"). */
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }: { salutation: string; family: string; couple: string; date: string; city: string; reply: boolean; link: string }) =>
+    `${salutation} ${family},\nWith joy, we invite you and your family to the wedding of ${couple} on ${date}${city ? ` in ${city}` : ''}.\n${reply ? 'See all the functions and let us know if you can come' : 'See all the functions and venues'}:\n${link}`,
+
+  /** Under the QR code on a family's card. */
+  scanToSee: (reply: boolean): string => (reply ? 'Scan to see all functions and reply' : 'Scan to see all functions and venues'),
   metaTitle: (couple: string) => `${couple} — Wedding Invitation`,
   metaShareTitle: (couple: string) => `${couple} are getting married 💍`,
   metaDescription: (couple: string, date: string, city: string) =>

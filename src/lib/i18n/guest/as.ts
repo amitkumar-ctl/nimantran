@@ -194,6 +194,11 @@ export const as: GuestDict = {
   createYourOwn: 'নিজৰ নিমন্ত্ৰণ সাজক',
   footerFeatures: (designs) => `অতিথিৰ উত্তৰ · ঠাইৰ মানচিত্ৰ · কাউণ্টডাউন · UPI উপহাৰ · ${designs}+ ডিজাইন`,
 
+  shareMessage: (couple, link) => `${couple}ৰ শুভ বিবাহলৈ আপোনাক সাদৰ নিমন্ত্ৰণ 💍\n${link}`,
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
+    `${salutation} ${family},\nআনন্দেৰে আমি আপোনালোকক সপৰিয়ালে ${couple}ৰ শুভ বিবাহলৈ (${date}${city ? `, ${city}` : ''}) নিমন্ত্ৰণ জনাইছোঁ।\n${reply ? 'সকলো অনুষ্ঠান চাওক আৰু আহিব নে নাই জনাওক' : 'সকলো অনুষ্ঠান আৰু ঠাই চাওক'}:\n${link}`,
+
+  scanToSee: (reply) => (reply ? 'সকলো অনুষ্ঠান চাবলৈ আৰু উত্তৰ দিবলৈ স্কেন কৰক' : 'সকলো অনুষ্ঠান আৰু ঠাই চাবলৈ স্কেন কৰক'),
   metaTitle: (couple) => `${couple} — বিয়াৰ নিমন্ত্ৰণ`,
   metaShareTitle: (couple) => `${couple}ৰ শুভ বিবাহ 💍`,
   metaDescription: (couple, date, city) => `${couple}ৰ শুভ বিবাহলৈ (${date}${city ? `, ${city}` : ''}) আপোনালোকক সপৰিয়ালে সাদৰ নিমন্ত্ৰণ। সকলো অনুষ্ঠান আৰু ঠাই চাওক, আৰু আহিব নে নাই জনাওক।`,

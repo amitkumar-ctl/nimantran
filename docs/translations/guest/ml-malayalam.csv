@@ -172,6 +172,17 @@
 "footerPitch","Planning a wedding? Design an invitation website like this one, free, in about 5 minutes.","വിവാഹ ഒരുക്കത്തിലാണോ? ഇതുപോലൊരു ക്ഷണക്കത്ത് സൗജന്യമായി, ഏകദേശം 5 മിനിറ്റിൽ ഉണ്ടാക്കൂ.","",""
 "createYourOwn","Create your own invite","നിങ്ങളുടെ ക്ഷണക്കത്ത് ഉണ്ടാക്കൂ","",""
 "footerFeatures","Guest replies · Venue maps · Countdown · UPI gifts · {n}+ designs","അതിഥി മറുപടികൾ · സ്ഥല മാപ്പുകൾ · കൗണ്ട്ഡൗൺ · UPI സമ്മാനം · {n}+ ഡിസൈനുകൾ","",""
+"shareMessage","You're invited to the wedding of {couple} 💍
+{link}","{couple} വിവാഹത്തിന് താങ്കളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു 💍
+{link}","WhatsApp message from the Share page, before the link",""
+"familyMessage","{Respected} {family},
+With joy, we invite you and your family to the wedding of {couple} on {date} in {city}.
+See all the functions and let us know if you can come:
+{link}","{Respected} {family},
+സന്തോഷത്തോടെ {couple} വിവാഹത്തിന് ({date}, {city}) താങ്കളെയും കുടുംബത്തെയും ക്ഷണിക്കുന്നു.
+എല്ലാ ചടങ്ങുകളും കണ്ട്, വരുമോ എന്ന് അറിയിക്കുക:
+{link}","WhatsApp message to one family ({Respected} is the salutation, e.g. आदरणीय)",""
+"scanToSee","Scan to see all functions and reply","എല്ലാ ചടങ്ങുകളും കാണാനും മറുപടി നൽകാനും സ്കാൻ ചെയ്യുക","Under the QR code on a family card (version with replies on)",""
 "metaTitle","{couple} — Wedding Invitation","{couple} — വിവാഹ ക്ഷണം","",""
 "metaShareTitle","{couple} are getting married 💍","{couple} വിവാഹം 💍","Title of the WhatsApp link preview",""
 "metaDescription","You’re invited to the wedding of {couple} on {date} in {city}. See all functions and venues, and let them know if you’re coming.","{couple} വിവാഹത്തിന് ({date}, {city}) താങ്കളെയും കുടുംബത്തെയും സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു. എല്ലാ ചടങ്ങുകളും സ്ഥലങ്ങളും കാണുക, വരുമോ എന്ന് അറിയിക്കുക.","Text of the WhatsApp link preview",""
