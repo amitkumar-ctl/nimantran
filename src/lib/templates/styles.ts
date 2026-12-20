@@ -187,7 +187,7 @@ export const styledId = (style: string, culture: string, palette: string) => `s-
 
 /** Rebuild a styled design from its id, or null if it isn't a valid one. */
 export function buildStyled(id: string): TemplateInfo | null {
-  const m = /^s-([a-z]+)-([a-z]+)-([a-z]+)$/.exec(id);
+  const m = /^s-([a-z]+)-([a-z]+(?:-[a-z]+)*)-([a-z]+)$/.exec(id);
   if (!m) return null;
   const style = getStyle(m[1]);
   const culture = getCulture(m[2]);

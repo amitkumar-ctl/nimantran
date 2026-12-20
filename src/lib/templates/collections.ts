@@ -45,6 +45,7 @@ const tradition = (slug: string, culture: string, title: string, h1: string, int
 // Every language, every look and the traditions not covered above.
 COLLECTIONS.push(
   lang('hindi', 'hi', 'Hindi', 'हिन्दी', 'Designs that open with “॥ शुभ विवाह ॥” or “॥ श्री गणेशाय नमः ॥” in Devanagari, with headings in Hindi and English.'),
+  lang('bhojpuri', 'bho', 'Bhojpuri', 'भोजपुरी', 'Bhojpuri invitations that open with “॥ शुभ बियाह ॥”, with Haldi, Mehndi, Sangeet and the wedding ready to fill in, and a warm “रउआ सपरिवार सादर नेवतल बानी” for each family.'),
   lang('marathi', 'mr', 'Marathi', 'मराठी', 'Marathi invitations that open with “॥ शुभमंगल सावधान ॥”, with Sakharpuda, Haldi and Lagna ready to fill in.'),
   lang('gujarati', 'gu', 'Gujarati', 'ગુજરાતી', 'Gujarati invitations with “શુભ લગ્ન”, and Mandvo, Pithi, Garba night and Lagna already listed.'),
   lang('punjabi', 'pa', 'Punjabi', 'ਪੰਜਾਬੀ', 'Gurmukhi invitations opening with “ੴ ਸਤਿ ਨਾਮੁ” or “ਅਨੰਦ ਕਾਰਜ”, with Chunni, Jaggo and Anand Karaj included.'),

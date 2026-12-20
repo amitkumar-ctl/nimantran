@@ -1,6 +1,5 @@
-import { formatLongDate, formatShortDate } from '@/lib/format';
 import { Countdown } from '../Countdown';
-import { colorsOf, EventActions, fit, mainEventId, NativeLine, nameTier, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
+import { Say, colorsOf, EventActions, fit, mainEventId, NativeLine, nameTier, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
 
 /*
  * Filmy: a Bollywood poster. Sun-rays, marquee bulbs, a cheerful illustrated
@@ -48,7 +47,7 @@ export function Couple({ className = '' }: { className?: string }) {
   );
 }
 
-function Hero({ invite, framed, H1 }: StyleProps) {
+function Hero({ invite, framed, H1, t }: StyleProps) {
   const tier = nameTier(invite.partner1, invite.partner2);
   const size = (framed
     ? ['text-[52px]', 'text-[42px]', 'text-[34px]', 'text-[28px]']
@@ -62,46 +61,46 @@ function Hero({ invite, framed, H1 }: StyleProps) {
         )}
         <Couple className="mt-4 w-[min(78%,300px)]" />
         <H1 className={`-mt-2 font-baloo leading-[0.92] font-extrabold tracking-[-0.01em] -rotate-3 ${size}`}>
-          <span className="block font-baloo text-[0.42em] text-inv-accent [text-shadow:3px_3px_0_var(--color-inv-deep)]">presenting</span>
+          <span className="block font-baloo text-[0.42em] text-inv-accent [text-shadow:3px_3px_0_var(--color-inv-deep)]"><Say text={t.presenting} lang={t.lang} /></span>
           <span className="fm-title block break-words">{invite.partner1}</span>
           <span className="fm-title block text-[0.6em]">&amp;</span>
           <span className="fm-title block break-words">{invite.partner2}</span>
         </H1>
         <p className="mt-6 rotate-2 rounded-2xl border-[3px] border-white bg-inv-alt px-5 py-2.5 font-baloo text-lg font-extrabold whitespace-nowrap text-white shadow-[4px_4px_0_var(--color-inv-deep)]">
-          Releasing <time dateTime={invite.weddingDate}>{formatLongDate(invite.weddingDate).replace(/^\w+, /, '')}</time>
+          {t.lang === 'en' ? 'Releasing ' : ''}<time dateTime={invite.weddingDate}><Say text={t.longDate(invite.weddingDate).replace(/^[^,،]+[,،] /, '')} lang={t.lang} /></time>
         </p>
-        {(invite.venue || invite.city) && <p className="mt-4 font-baloo text-base font-medium opacity-90">Grand premiere at {invite.venue || invite.city}</p>}
+        {(invite.venue || invite.city) && <p className="mt-4 font-baloo text-base font-medium opacity-90">{t.lang === 'en' && 'Grand premiere at '}{invite.venue || invite.city}</p>}
         {invite.message && <p className="mt-2 max-w-xs font-baloo text-sm opacity-80">{invite.message}</p>}
         <Countdown date={invite.weddingDate} time={invite.weddingTime} compact={framed} className="mt-5 max-w-[280px]" />
         <a href="#celebrations" className="mt-6 rounded-full bg-inv-accent px-6 py-3 font-baloo text-base font-extrabold text-inv-deep shadow-[3px_3px_0_var(--color-inv-deep)] transition hover:-translate-y-0.5">
-          See the show timings
+          {t.lang === 'en' ? 'See the show timings' : <Say text={t.celebrations} lang={t.lang} />}
         </a>
       </div>
     </header>
   );
 }
 
-function Events({ invite, design, framed, link, H2, H3 }: StyleProps) {
+function Events({ invite, design, framed, link, H2, H3, t }: StyleProps) {
   const main = mainEventId(invite.events);
   const tints = ['#ffe066', '#c9f0d6', '#ffd3e6', '#ffe8c4', '#d6e4ff', '#e7d6ff'];
   return (
     <section id="celebrations" className="bg-inv-alt px-4 py-16 sm:py-20">
       <div className="mx-auto max-w-xl">
-        <H2 className="-rotate-2 text-center font-baloo text-[44px] leading-none font-extrabold text-white [text-shadow:4px_4px_0_rgba(0,0,0,.25)]">Now Showing</H2>
-        <NativeLine design={design} kind="events" className="mt-2 text-center text-lg text-inv-accent [text-shadow:1px_1px_0_rgba(0,0,0,.3)]" />
-        <SaveAll invite={invite} link={link} framed={framed} className="mt-4 mb-6" />
+        <H2 className="-rotate-2 text-center font-baloo text-[44px] leading-none font-extrabold text-white [text-shadow:4px_4px_0_rgba(0,0,0,.25)]"><Say text={t.nowShowing} lang={t.lang} /></H2>
+        <NativeLine t={t} design={design} kind="events" className="mt-2 text-center text-lg text-inv-accent [text-shadow:1px_1px_0_rgba(0,0,0,.3)]" />
+        <SaveAll invite={invite} link={link} framed={framed} t={t} className="mt-4 mb-6" />
         <ol className="fm-strip relative rounded-xl bg-[#1d1a18] px-8 py-4">
           {invite.events.map((ev, i) => (
             <li key={ev.id} className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md bg-white p-3 last:mb-0">
               <span className="grid h-14 w-14 flex-none place-items-center rounded-xl text-[26px]" style={{ background: tints[i % tints.length] }} aria-hidden="true">{ev.emoji}</span>
               <div className="min-w-0 flex-1">
-                <span className="mb-0.5 inline-block rounded-md bg-[#ffe2ef] px-2 py-0.5 font-baloo text-[11px] font-extrabold text-[#e2267b]">{ev.id === main ? 'THE BIG DAY' : `SCENE ${i + 1}`}</span>
+                <span className="mb-0.5 inline-block rounded-md bg-[#ffe2ef] px-2 py-0.5 font-baloo text-[11px] font-extrabold text-[#e2267b]">{ev.id === main ? <Say text={t.lang === 'en' ? 'THE BIG DAY' : t.theBigDay} lang={t.lang} /> : t.lang === 'en' ? `SCENE ${i + 1}` : i + 1}</span>
                 <H3 className="font-baloo text-[22px] leading-tight font-extrabold text-[#1d1a18]">{ev.name}</H3>
-                <p className="font-baloo text-sm text-[#6b6058]"><time dateTime={ev.date} className="whitespace-nowrap">{formatShortDate(ev.date)}</time>{ev.time && <> · <span className="whitespace-nowrap">{ev.time}</span></>}</p>
+                <p className="font-baloo text-sm text-[#6b6058]"><time dateTime={ev.date} className="whitespace-nowrap"><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>{ev.time && <> · <span className="whitespace-nowrap">{ev.time}</span></>}</p>
                 {ev.venue && <p className="truncate font-baloo text-sm text-[#6b6058]">{ev.venue}</p>}
                 {ev.note && <p className="font-baloo text-xs font-medium text-[#c41c69]">{ev.note}</p>}
               </div>
-              <EventActions ev={ev} invite={invite} link={link} framed={framed} className="w-full pl-[68px]" />
+              <EventActions ev={ev} invite={invite} link={link} framed={framed} t={t} className="w-full pl-[68px]" />
             </li>
           ))}
         </ol>
@@ -138,5 +137,5 @@ function Swatch({ design, names: [a, b], blessing, size }: SwatchProps) {
 
 export const filmy: StyleView = {
   Hero, Events, Swatch,
-  rsvp: { section: 'bg-inv-surface px-5 py-16 sm:py-20', title: 'Book your seats!', titleClass: 'font-baloo text-[40px] leading-tight font-extrabold text-inv-heading', subClass: 'font-baloo text-muted' },
+  rsvp: { section: 'bg-inv-surface px-5 py-16 sm:py-20', title: (t) => t.bookSeats, titleClass: 'font-baloo text-[40px] leading-tight font-extrabold text-inv-heading', subClass: 'font-baloo text-muted' },
 };

@@ -1,9 +1,8 @@
-import { formatLongDate, formatShortDate, mapsSearchUrl } from '@/lib/format';
+import { mapsSearchUrl } from '@/lib/format';
 import { Countdown } from '../Countdown';
 import { initialsOf } from '../Ornaments';
 import { EnvelopeAddress } from './GuestName';
-import { inviteLanguage } from '@/lib/templates/languages';
-import { colorsOf, EventActions, fit, NativeLine, nameTier, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
+import { Say, colorsOf, EventActions, fit, NativeLine, nameTier, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
 
 /*
  * Lifafa: the invite arrives as a sealed velvet envelope addressed to the
@@ -41,7 +40,7 @@ function Envelope({ initials, deep, seal }: { initials: string; deep: string; se
   );
 }
 
-function Hero({ invite, design, framed, H1 }: StyleProps) {
+function Hero({ invite, design, framed, H1, t }: StyleProps) {
   const c = colorsOf(design);
   const id = `lf-${invite.slug}-${framed ? 'p' : 'm'}`;
   const tier = nameTier(invite.partner1, invite.partner2);
@@ -50,7 +49,7 @@ function Hero({ invite, design, framed, H1 }: StyleProps) {
   const bg = { background: 'radial-gradient(120% 80% at 50% 30%, var(--color-inv-hero-from), var(--color-inv-hero-to))' };
   return (
     <header className={`lf relative flex flex-col items-center justify-start overflow-hidden text-inv-hero-text ${framed ? 'lf-auto min-h-[640px]' : 'min-h-dvh'}`} style={bg}>
-      <input type="checkbox" id={id} className="lf-toggle peer sr-only" aria-label="Open the invitation" />
+      <input type="checkbox" id={id} className="lf-toggle peer sr-only" aria-label={t.openInvitation} />
 
       {/* Envelope back, behind the card */}
       <div className="absolute inset-x-4 bottom-8 mx-auto h-[30%] max-w-[440px] rounded-[10px]" style={{ background: `linear-gradient(160deg, ${c.deep}, color-mix(in srgb, ${c.deep} 70%, #000))`, boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${c.alt} 55%, transparent)` }} aria-hidden="true" />
@@ -58,54 +57,54 @@ function Hero({ invite, design, framed, H1 }: StyleProps) {
       {/* The card */}
       <div className={`lf-card relative z-10 mx-6 mt-10 mb-20 w-[calc(100%-48px)] max-w-[400px] rounded bg-[#fffaf3] px-6 pt-10 pb-8 text-center shadow-[0_20px_40px_-18px_rgba(60,10,20,.5)] ${framed ? '' : 'sm:mt-16'}`}>
         <div className="pointer-events-none absolute inset-3 border" style={{ borderColor: c.alt }} aria-hidden="true" />
-        <label htmlFor={id} className="absolute top-4 right-5 z-10 cursor-pointer font-marcellus text-[11px] opacity-50 hover:opacity-90">Seal again</label>
+        <label htmlFor={id} className="absolute top-4 right-5 z-10 cursor-pointer font-marcellus text-[11px] opacity-50 hover:opacity-90"><Say text={t.sealAgain} lang={t.lang} /></label>
         {invite.blessing && <ScriptText text={invite.blessing} className="relative text-[17px] text-inv-accent" latinClass="font-marcellus tracking-[0.14em]" />}
         {invite.message && <p className="relative mt-4 font-marcellus text-[15px] leading-relaxed opacity-80">{invite.message}</p>}
         <H1 className={`relative mt-3 font-script leading-none text-inv-accent ${size}`}>
           <span className="block break-words">{invite.partner1}</span>
-          <span className="my-1 block font-italiana text-lg tracking-[0.3em]">AND</span>
+          <span className="my-1 block font-italiana text-lg tracking-[0.3em]"><Say text={t.and.toUpperCase()} lang={t.lang} /></span>
           <span className="block break-words">{invite.partner2}</span>
         </H1>
         <p className="relative mt-5 font-italiana text-[21px] tracking-[0.22em] whitespace-nowrap"><time dateTime={invite.weddingDate}>{invite.weddingDate.split('-').reverse().join(' . ')}</time></p>
-        <p className="relative mt-1 font-marcellus text-sm opacity-80">{formatLongDate(invite.weddingDate).split(',')[0]}{place && <><br />{place}</>}</p>
+        <p className="relative mt-1 font-marcellus text-sm opacity-80"><Say text={t.longDate(invite.weddingDate).split(/[,،]/)[0]} lang={t.lang} />{place && <><br />{place}</>}</p>
         <Countdown date={invite.weddingDate} time={invite.weddingTime} variant="text" className="relative mt-2 font-marcellus text-xs tracking-wider opacity-60" />
         <div className="relative mt-6 flex flex-wrap justify-center gap-2 font-marcellus text-[13px]">
-          {invite.rsvpEnabled !== false && <a href="#rsvp" className="rounded-full bg-inv-accent px-4 py-2.5 text-white">Reply</a>}
-          <a href="#celebrations" className="rounded-full border border-inv-accent px-4 py-2.5 text-inv-accent">Functions</a>
-          {place && <a href={mapsSearchUrl([place, invite.city].filter(Boolean).join(', '))} target="_blank" rel="noopener noreferrer" className="rounded-full border border-inv-accent px-4 py-2.5 text-inv-accent">Map</a>}
+          {invite.rsvpEnabled !== false && <a href="#rsvp" className="rounded-full bg-inv-accent px-4 py-2.5 text-white"><Say text={t.navReply} lang={t.lang} /></a>}
+          <a href="#celebrations" className="rounded-full border border-inv-accent px-4 py-2.5 text-inv-accent"><Say text={t.navFunctions} lang={t.lang} /></a>
+          {place && <a href={mapsSearchUrl([place, invite.city].filter(Boolean).join(', '))} target="_blank" rel="noopener noreferrer" className="rounded-full border border-inv-accent px-4 py-2.5 text-inv-accent"><Say text={t.map} lang={t.lang} /></a>}
         </div>
       </div>
 
       {/* The sealed envelope, on top until opened */}
       <label htmlFor={id} className="lf-cover absolute inset-0 z-20 flex cursor-pointer flex-col items-center justify-center px-6 text-center" style={bg}>
-        <EnvelopeAddress lang={inviteLanguage(invite.blessing, design.lang)} kickerClass="font-italiana text-sm tracking-[0.3em] opacity-70"
+        <EnvelopeAddress lang={t.lang} kickerClass="font-italiana text-sm tracking-[0.3em] opacity-70"
           nameClass="mt-2 mb-12 block max-w-full font-script text-[38px] leading-tight text-inv-accent sm:text-[46px]" />
         <Envelope initials={initialsOf(invite.partner1, invite.partner2)} deep={c.deep} seal={c.alt} />
-        <span className="mt-12 font-italiana text-lg tracking-[0.26em] text-inv-accent">TAP TO OPEN</span>
-        <span className="mt-3 font-marcellus text-sm opacity-75">{invite.partner1} &amp; {invite.partner2} have an invitation for you</span>
-        <span className="absolute bottom-10 font-marcellus text-sm opacity-70">{formatLongDate(invite.weddingDate).replace(/^\w+, /, '')}{invite.city && <><br />{invite.city}</>}</span>
+        <span className="mt-12 font-italiana text-lg tracking-[0.26em] text-inv-accent"><Say text={t.tapToOpen.toUpperCase()} lang={t.lang} /></span>
+        <span className="mt-3 font-marcellus text-sm opacity-75">{invite.partner1} &amp; {invite.partner2}{t.lang === 'en' && ' have an invitation for you'}</span>
+        <span className="mt-6 font-marcellus text-sm opacity-70"><Say text={t.longDate(invite.weddingDate).replace(/^[^,،]+[,،] /, '')} lang={t.lang} />{invite.city && <><br />{invite.city}</>}</span>
       </label>
     </header>
   );
 }
 
-function Events({ invite, design, framed, link, H2, H3 }: StyleProps) {
+function Events({ invite, design, framed, link, H2, H3, t }: StyleProps) {
   const c = colorsOf(design);
   return (
     <section id="celebrations" className="px-5 py-16 sm:py-20" style={{ background: 'linear-gradient(180deg, var(--color-inv-hero-to), var(--color-inv-surface) 30%)' }}>
       <div className="mx-auto max-w-md">
-        <H2 className="text-center font-italiana text-[30px] tracking-[0.2em] text-inv-heading uppercase">The Celebrations</H2>
-        <NativeLine design={design} kind="events" className="mt-1 text-center text-lg text-inv-accent" />
-        <SaveAll invite={invite} link={link} framed={framed} className="mt-4 mb-8" />
+        <H2 className="text-center font-italiana text-[30px] tracking-[0.2em] text-inv-heading uppercase"><Say text={t.lang === 'en' ? 'The Celebrations' : t.celebrations} lang={t.lang} /></H2>
+        <NativeLine t={t} design={design} kind="events" className="mt-1 text-center text-lg text-inv-accent" />
+        <SaveAll invite={invite} link={link} framed={framed} t={t} className="mt-4 mb-8" />
         <ol className="space-y-4">
           {invite.events.map((ev) => (
             <li key={ev.id} className="relative rounded bg-[#fffaf3] px-6 py-6 text-center shadow-[0_12px_28px_-18px_rgba(60,10,20,.5)]">
               <div className="pointer-events-none absolute inset-2.5 border" style={{ borderColor: `color-mix(in srgb, ${c.alt} 70%, transparent)` }} aria-hidden="true" />
               <H3 className="relative font-script text-[38px] leading-none text-inv-accent">{ev.name}</H3>
-              <p className="relative mt-2 font-italiana text-[15px] tracking-[0.18em] uppercase"><time dateTime={ev.date}>{formatShortDate(ev.date)}</time>{ev.time && <> · {ev.time}</>}</p>
+              <p className="relative mt-2 font-italiana text-[15px] tracking-[0.18em] uppercase"><time dateTime={ev.date}><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>{ev.time && <> · {ev.time}</>}</p>
               {ev.venue && <p className="relative font-marcellus text-sm opacity-75">{ev.venue}</p>}
               {ev.note && <p className="relative mt-1 font-marcellus text-xs text-inv-accent italic">{ev.note}</p>}
-              <EventActions ev={ev} invite={invite} link={link} framed={framed} className="relative mt-3 justify-center" />
+              <EventActions ev={ev} invite={invite} link={link} framed={framed} t={t} className="relative mt-3 justify-center" />
             </li>
           ))}
         </ol>
@@ -134,5 +133,5 @@ function Swatch({ design, names: [a, b], blessing, size }: SwatchProps) {
 
 export const lifafa: StyleView = {
   Hero, Events, Swatch,
-  rsvp: { section: 'bg-inv-surface px-5 py-16 sm:py-20', title: 'Will you join us?', titleClass: 'font-italiana text-[32px] tracking-[0.12em] text-inv-heading', subClass: 'font-marcellus text-muted' },
+  rsvp: { section: 'bg-inv-surface px-5 py-16 sm:py-20', title: (t) => t.willYouJoin, titleClass: 'font-italiana text-[32px] tracking-[0.12em] text-inv-heading', subClass: 'font-marcellus text-muted' },
 };

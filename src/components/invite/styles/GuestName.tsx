@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from 'react';
 import { getLanguage, scriptProps } from '@/lib/templates/languages';
+import { useGuestText } from '@/lib/i18n/guest/context';
+import { Say } from '../Say';
 
 /*
  * The family an invite link is addressed to: /i/aarav-weds-meera?to=Sharma%20Parivar
@@ -26,8 +28,9 @@ export function useGuestName() {
  */
 export function EnvelopeAddress({ lang, kickerClass, nameClass }: { lang: string; kickerClass: string; nameClass: string }) {
   const to = useSyncExternalStore(subscribe, read, server);
+  const t = useGuestText();
   if (!to) {
-    return <><span className={kickerClass}>WITH LOVE, FOR</span><span className={nameClass}>You &amp; your family</span></>;
+    return <><span className={kickerClass}><Say text={t.withLoveFor.toUpperCase()} lang={t.lang} /></span><span className={nameClass}><Say text={t.youAndFamily} lang={t.lang} /></span></>;
   }
   const sal = scriptProps(getLanguage(lang).salutation, lang);
   const who = scriptProps(to, lang);

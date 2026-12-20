@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { sharePath } from '@/lib/links';
 import { MapPin } from 'lucide-react';
 import type { InviteData } from '@/lib/types';
-import { formatHeroDate, formatLongDate, formatShortDate, mapsSearchUrl } from '@/lib/format';
+import { mapsSearchUrl } from '@/lib/format';
 import { Countdown } from './Countdown';
 import { AddToCalendar } from './AddToCalendar';
 import { absoluteUrl } from '@/config/site';
@@ -11,8 +11,10 @@ import { Crest, HeroFrame, initialsOf, nameClass } from './Ornaments';
 import { getTemplate, themeVars } from '@/lib/themes';
 import { STYLE_VIEWS } from './styles';
 import { ForFamily } from './ForFamily';
-import { inviteLanguage } from '@/lib/templates/languages';
+import { guestTextFor } from '@/lib/i18n/guest';
+import { GuestTextProvider } from '@/lib/i18n/guest/context';
 import { NativeLine, ScriptText } from './styles/common';
+import { Say } from './Say';
 
 const EVENT_TINTS = ['#fdf1c7', '#e3f2df', '#f6e1ec', '#f9dede', '#e4e6f7', '#e6f3f7', '#f3eadf'];
 
@@ -31,7 +33,18 @@ type Props = {
  * Presentational invite, shared by the public page (server-rendered, so
  * crawlers and WhatsApp previews see real HTML) and the editor's live preview.
  */
-export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = false }: Props) {
+export function InviteView(props: Props) {
+  const design = getTemplate(props.invite.theme);
+  const t = guestTextFor(props.invite, design);
+  // Client parts (reply form, shagun, countdown, blessings) read the same words from context.
+  return (
+    <GuestTextProvider lang={t.lang} tradition={t.tradition}>
+      <InviteBody {...props} />
+    </GuestTextProvider>
+  );
+}
+
+function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = false }: Props) {
   const hero = framed ? 'min-h-[640px]' : 'min-h-dvh';
   const link = absoluteUrl(sharePath(invite));
   // Previews (editor, marketing mock-ups) use neutral tags so the host page
@@ -40,6 +53,7 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed
   const H2 = framed ? 'p' : 'h2';
   const H3 = framed ? 'p' : 'h3';
   const design = getTemplate(invite.theme);
+  const t = guestTextFor(invite, design);
   const theme = design.id;
   // Replies can be switched off (an invitation card only); shagun shows when a UPI ID is set.
   const replies = invite.rsvpEnabled !== false ? rsvpSlot : null;
@@ -49,19 +63,19 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed
   // Styled looks (palace, envelope, temple…) draw their own hero and functions.
   if (design.layout !== 'classic') {
     const view = STYLE_VIEWS[design.layout];
-    const props = { invite, design, framed, link, H1, H2, H3 } as const;
+    const props = { invite, design, framed, link, H1, H2, H3, t } as const;
     return (
       <div style={themeVars(theme)} className="bg-inv-surface text-ink">
         {/* The envelope look addresses the family on the envelope itself. */}
-        {design.layout !== 'lifafa' && <ForFamily lang={inviteLanguage(invite.blessing, design.lang)} />}
+        {design.layout !== 'lifafa' && <ForFamily lang={t.lang} />}
         <view.Hero {...props} />
         {invite.events.length > 0 && <view.Events {...props} />}
         {(replies || shagun) && (
           <section id="rsvp" className={view.rsvp.section} style={view.rsvp.style}>
             <div className="mx-auto max-w-md">
-              <H2 className={`text-center ${view.rsvp.titleClass}`}>{replies ? view.rsvp.title : 'With your blessings'}</H2>
-              <NativeLine design={design} kind="welcome" className="mt-1 text-center text-lg text-inv-primary" />
-              {replies && invite.rsvpDeadline && <p className={`mt-1 mb-6 text-center ${view.rsvp.subClass}`}>Please reply by {formatLongDate(invite.rsvpDeadline)}</p>}
+              <H2 className={`text-center ${view.rsvp.titleClass}`}><Say text={replies ? view.rsvp.title(t) : t.f.withBlessings} lang={t.lang} /></H2>
+              <NativeLine t={t} design={design} kind="welcome" className="mt-1 text-center text-lg text-inv-primary" />
+              {replies && invite.rsvpDeadline && <p className={`mt-1 mb-6 text-center ${view.rsvp.subClass}`}><Say text={t.replyBy(t.longDate(invite.rsvpDeadline))} lang={t.lang} /></p>}
               {!(replies && invite.rsvpDeadline) && <div className="mb-6" />}
               {replies}
               {shagun}
@@ -71,7 +85,7 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed
         {blessings && (
           <section id="blessings" className={view.rsvp.section} style={view.rsvp.style}>
             <div className="mx-auto max-w-md">
-              <H2 className={`mb-6 text-center ${view.rsvp.titleClass}`}>Aashirwad</H2>
+              <H2 className={`mb-6 text-center ${view.rsvp.titleClass}`}><Say text={t.f.blessingsTitle} lang={t.lang} /></H2>
               {blessings}
             </div>
           </section>
@@ -90,7 +104,7 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed
     : framed ? ['text-[54px]', 'text-[46px]', 'text-[38px]', 'text-[32px]'] : ['text-[54px] sm:text-[84px]', 'text-[46px] sm:text-[76px]', 'text-[38px] sm:text-[64px]', 'text-[32px] sm:text-[54px]'])[tier];
   return (
     <div style={themeVars(theme)} className="bg-inv-surface text-ink">
-      <ForFamily lang={inviteLanguage(invite.blessing, design.lang)} />
+      <ForFamily lang={t.lang} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <header
         className={`relative flex ${hero} flex-col items-center justify-center overflow-hidden ${framed ? 'px-12' : 'px-10 sm:px-16'} text-center text-inv-hero-text ${design.frame === 'arch' || design.frame === 'toran' ? 'pt-24 pb-12 sm:pt-28' : 'py-12 sm:py-16'}`}
@@ -119,7 +133,7 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed
         </H1>
 
         <p className={`relative mt-3 whitespace-nowrap font-display font-semibold uppercase ${framed ? 'text-base tracking-[0.14em]' : 'text-base tracking-[0.14em] sm:text-xl sm:tracking-[0.18em]'}`}>
-          <time dateTime={invite.weddingDate}>{formatHeroDate(invite.weddingDate)}</time>
+          <time dateTime={invite.weddingDate}><Say text={t.heroDate(invite.weddingDate)} lang={t.lang} /></time>
         </p>
         {(invite.venue || invite.city) && (
           <p className="mt-1 font-display text-lg opacity-85">{invite.venue || invite.city}</p>
@@ -127,21 +141,21 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed
 
         <Countdown date={invite.weddingDate} time={invite.weddingTime} compact={framed} />
         <a href="#celebrations" className="absolute bottom-9 text-xs tracking-[0.2em] opacity-70 transition hover:opacity-100">
-          SCROLL ↓
+          <Say text={t.scroll.toUpperCase()} lang={t.lang} /> ↓
         </a>
       </header>
 
       {/* ── Functions ─────────────────────────────────────────────────── */}
       {invite.events.length > 0 && (
         <section id="celebrations" className="mx-auto max-w-2xl px-5 py-16 sm:px-6 sm:py-20">
-          <H2 className="text-center font-display text-4xl font-semibold text-inv-heading">The Celebrations</H2>
+          <H2 className="text-center font-display text-4xl font-semibold text-inv-heading"><Say text={t.lang === 'en' ? 'The Celebrations' : t.celebrations} lang={t.lang} /></H2>
           <p className="mt-1 mb-5 text-center font-display text-lg italic text-muted">
-            {formatLongDate(invite.events[0].date)}
-            {invite.events.length > 1 && <> – {formatLongDate(invite.events[invite.events.length - 1].date)}</>}
+            <Say text={t.longDate(invite.events[0].date)} lang={t.lang} />
+            {invite.events.length > 1 && <> – <Say text={t.longDate(invite.events[invite.events.length - 1].date)} lang={t.lang} /></>}
           </p>
           <Divider />
           <div className="mb-4 flex justify-center">
-            <AddToCalendar invite={invite} link={link} disabled={framed} label="Save all dates" />
+            <AddToCalendar invite={invite} link={link} disabled={framed} t={t} label={t.saveAllDates} />
           </div>
           <ol className="space-y-3">
             {invite.events.map((ev, i) => {
@@ -156,7 +170,7 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed
                   <div className="min-w-0 flex-1">
                     <H3 className="font-display text-[22px] font-semibold leading-tight text-inv-heading">{ev.name}</H3>
                     <p className="text-[13px] text-muted">
-                      <time dateTime={ev.date} className="whitespace-nowrap">{formatShortDate(ev.date)}</time>
+                      <time dateTime={ev.date} className="whitespace-nowrap"><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>
                       {ev.time && <> · <span className="whitespace-nowrap">{ev.time}</span></>}
                     </p>
                     {ev.venue && <p className="truncate text-[13px] text-muted">{ev.venue}</p>}
@@ -164,11 +178,11 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed
                   </div>
                   <div className="flex flex-none flex-col items-stretch gap-1.5">
                     {map && (
-                      <a href={map} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm rounded-full text-inv-primary" aria-label={`Open ${ev.name} venue in Google Maps`}>
-                        <MapPin className="h-3.5 w-3.5" /> Map
+                      <a href={map} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm rounded-full text-inv-primary" aria-label={t.openMap(ev.name)}>
+                        <MapPin className="h-3.5 w-3.5" /> <Say text={t.map} lang={t.lang} />
                       </a>
                     )}
-                    <AddToCalendar invite={invite} event={ev} link={link} disabled={framed} />
+                    <AddToCalendar invite={invite} event={ev} link={link} disabled={framed} t={t} />
                   </div>
                 </li>
               );
@@ -181,9 +195,9 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed
       {(replies || shagun) && (
         <section id="rsvp" className="bg-gradient-to-b from-inv-surface to-cream-2/70 px-5 py-16 sm:py-20">
           <div className="mx-auto max-w-md">
-            <H2 className="text-center font-display text-4xl font-semibold text-inv-heading">{replies ? 'Will you join us?' : 'With your blessings'}</H2>
+            <H2 className="text-center font-display text-4xl font-semibold text-inv-heading"><Say text={replies ? t.willYouJoin : t.f.withBlessings} lang={t.lang} /></H2>
             {replies && invite.rsvpDeadline && (
-              <p className="mt-1 mb-6 text-center font-display text-lg italic text-muted">Please reply by {formatLongDate(invite.rsvpDeadline)}</p>
+              <p className="mt-1 mb-6 text-center font-display text-lg italic text-muted"><Say text={t.replyBy(t.longDate(invite.rsvpDeadline))} lang={t.lang} /></p>
             )}
             {replies}
             {shagun}
@@ -195,7 +209,7 @@ export function InviteView({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed
       {blessings && (
         <section id="blessings" className="bg-inv-surface px-5 py-16 sm:py-20">
           <div className="mx-auto max-w-md">
-            <H2 className="mb-6 text-center font-display text-4xl font-semibold text-inv-heading">Aashirwad</H2>
+            <H2 className="mb-6 text-center font-display text-4xl font-semibold text-inv-heading"><Say text={t.f.blessingsTitle} lang={t.lang} /></H2>
             {blessings}
           </div>
         </section>

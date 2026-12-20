@@ -5,6 +5,7 @@ import { Heart, Mic, Video } from 'lucide-react';
 import { Recorder } from './Recorder';
 import { useGuestName } from '@/components/invite/styles/GuestName';
 import type { BlessingData } from '@/lib/blessings-shared';
+import { useGuestText } from '@/lib/i18n/guest/context';
 
 /*
  * On the invite: blessings the couple chose to share (often an elder's), and
@@ -12,6 +13,7 @@ import type { BlessingData } from '@/lib/blessings-shared';
  */
 export function BlessingsOnInvite({ slug, couple, preview = false }: { slug: string; couple: string; preview?: boolean }) {
   const guest = useGuestName();
+  const t = useGuestText();
   const [shared, setShared] = useState<BlessingData[]>([]);
   const [open, setOpen] = useState(false);
 
@@ -26,7 +28,7 @@ export function BlessingsOnInvite({ slug, couple, preview = false }: { slug: str
   }, [slug, preview]);
 
   return (
-    <div>
+    <div lang={t.lang} dir={t.dir}>
       {shared.length > 0 && (
         <ul className="mb-6 space-y-3">
           {shared.map((b) => (
@@ -44,13 +46,13 @@ export function BlessingsOnInvite({ slug, couple, preview = false }: { slug: str
       {!open ? (
         <div className="text-center">
           <button type="button" className="btn btn-primary" disabled={preview} onClick={() => setOpen(true)}>
-            <Heart className="h-4 w-4" /> Send your blessing
+            <Heart className="h-4 w-4" /> {t.f.sendBlessing}
           </button>
-          <p className="mt-2 text-sm opacity-75">{preview ? 'Guests record a voice or video blessing here.' : `A few words in your own voice, or a short video, for ${couple}.`}</p>
+          <p className="mt-2 text-sm opacity-75">{preview ? t.blessingPreview : t.blessingInvite(couple)}</p>
         </div>
       ) : (
         <Recorder saveUrl={`/api/public/invites/${encodeURIComponent(slug)}/blessings`}
-          defaultName={guest ?? ''} sentText={`Thank you! ${couple} will hear your blessing.`} />
+          defaultName={guest ?? ''} sentText={t.f.thanksBlessing(couple)} />
       )}
     </div>
   );

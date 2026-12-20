@@ -1,6 +1,5 @@
-import { formatLongDate, formatShortDate } from '@/lib/format';
 import { Countdown } from '../Countdown';
-import { colorsOf, EventActions, fit, NativeLine, nameTier, r2, SaveAll, ScriptText, seeded, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
+import { Say, colorsOf, EventActions, fit, NativeLine, nameTier, r2, SaveAll, ScriptText, seeded, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
 
 /*
  * Rajwada: an illustrated palace under a dusk sky, fireworks overhead,
@@ -72,7 +71,7 @@ function Palace({ deep, glow, className = '' }: { deep: string; glow: string; cl
   );
 }
 
-function Hero({ invite, design, framed, H1 }: StyleProps) {
+function Hero({ invite, design, framed, H1, t }: StyleProps) {
   const c = colorsOf(design);
   const tier = nameTier(invite.partner1, invite.partner2);
   const size = (framed
@@ -96,7 +95,7 @@ function Hero({ invite, design, framed, H1 }: StyleProps) {
         {(invite.venue || invite.city) && <p className="mt-1 font-display text-lg italic opacity-90">{invite.venue || invite.city}</p>}
         <Countdown date={invite.weddingDate} time={invite.weddingTime} compact={framed} className="mt-5 max-w-[280px]" />
         <a href="#celebrations" className="mt-6 rounded-full px-6 py-3.5 font-cinzel text-xs tracking-[0.2em] text-[#2a1206] shadow-[0_8px_24px_rgba(242,184,75,.35)] transition hover:brightness-105" style={{ background: 'linear-gradient(#f9d98a, #e3a73c)' }}>
-          ENTER THE CELEBRATION
+          {t.lang === 'en' ? 'ENTER THE CELEBRATION' : <Say text={t.celebrations} lang={t.lang} />}
         </a>
       </div>
       {/* Night scene: fireworks above the palace roofline, palace on the bottom edge */}
@@ -113,31 +112,31 @@ function Hero({ invite, design, framed, H1 }: StyleProps) {
   );
 }
 
-function Events({ invite, design, framed, link, H2, H3 }: StyleProps) {
-  const native = design.lang !== 'en';
+function Events({ invite, design, framed, link, H2, H3, t }: StyleProps) {
+  const native = design.lang !== 'en' && t.lang === 'en';
   return (
     <section id="celebrations" className="px-5 py-16 sm:py-20" style={{ background: 'radial-gradient(circle at 20% 10%, rgba(255,255,255,.55), transparent 40%), radial-gradient(circle at 80% 90%, rgba(150,90,30,.15), transparent 45%), var(--color-inv-surface)' }}>
       <div className="mx-auto max-w-xl">
         {native
-          ? <NativeLine design={design} kind="events" className="text-center text-[34px] text-inv-heading" />
-          : <H2 className="text-center font-cinzel text-[32px] font-semibold text-inv-heading">The Celebrations</H2>}
+          ? <NativeLine t={t} design={design} kind="events" className="text-center text-[34px] text-inv-heading" />
+          : <H2 className="text-center font-cinzel text-[32px] font-semibold text-inv-heading"><Say text={t.lang === 'en' ? 'The Celebrations' : t.celebrations} lang={t.lang} /></H2>}
         {native && <H2 className="mt-1 text-center font-cinzel text-sm tracking-[0.3em] text-inv-primary uppercase">The Celebrations</H2>}
         <p className="mt-2 text-center font-display text-lg text-muted italic">
-          {formatLongDate(invite.events[0].date)}{invite.events.length > 1 && <> – {formatLongDate(invite.events[invite.events.length - 1].date)}</>}
+          <Say text={t.longDate(invite.events[0].date)} lang={t.lang} />{invite.events.length > 1 && <> – <Say text={t.longDate(invite.events[invite.events.length - 1].date)} lang={t.lang} /></>}
         </p>
-        <SaveAll invite={invite} link={link} framed={framed} className="mt-4 mb-8" />
+        <SaveAll invite={invite} link={link} framed={framed} t={t} className="mt-4 mb-8" />
         <ol className="space-y-5">
           {invite.events.map((ev) => (
             <li key={ev.id} className="rj-scroll flex items-center gap-3 px-6 py-4">
               <div className="min-w-0 flex-1">
                 <p className="font-cinzel text-[11px] tracking-[0.2em] text-inv-primary uppercase">
-                  <time dateTime={ev.date}>{formatShortDate(ev.date)}</time>{ev.time && <> · {ev.time}</>}
+                  <time dateTime={ev.date}><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>{ev.time && <> · {ev.time}</>}
                 </p>
                 <H3 className="mt-1 font-cinzel text-[22px] leading-tight font-semibold text-inv-heading">{ev.name}</H3>
                 {ev.venue && <p className="font-display text-[15px] text-ink/75 italic">{ev.venue}</p>}
                 {ev.note && <p className="mt-0.5 font-display text-sm text-inv-primary italic">{ev.note}</p>}
               </div>
-              <EventActions ev={ev} invite={invite} link={link} framed={framed} vertical />
+              <EventActions ev={ev} invite={invite} link={link} framed={framed} t={t} vertical />
             </li>
           ))}
         </ol>
@@ -183,6 +182,6 @@ export const rajwada: StyleView = {
   Hero, Events, Swatch,
   rsvp: {
     section: 'px-5 py-16 sm:py-20', style: { background: 'linear-gradient(180deg, var(--color-inv-surface), #fff8ec)' },
-    title: 'Will you join us?', titleClass: 'font-cinzel text-[30px] font-semibold text-inv-heading', subClass: 'font-display text-lg italic text-muted',
+    title: (t) => t.willYouJoin, titleClass: 'font-cinzel text-[30px] font-semibold text-inv-heading', subClass: 'font-display text-lg italic text-muted',
   },
 };

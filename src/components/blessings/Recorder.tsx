@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Check, Loader2, Mic, RotateCcw, Send, Square, Upload, Video } from 'lucide-react';
+import { useGuestText } from '@/lib/i18n/guest/context';
 import { AUDIO_BITRATE, BLESSING_MAX_BYTES, BLESSING_MAX_SECONDS, BLESSING_TYPES, VIDEO_BITRATE, baseType, type BlessingKind } from '@/lib/blessings-shared';
 
 /*
@@ -52,7 +53,7 @@ function sendForm(url: string, form: FormData, onProgress: (pct: number) => void
   });
 }
 
-export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', onSent, sentText }: {
+export function Recorder({ saveUrl, defaultName = '', nameLabel, onSent, sentText }: {
   /** Route that stores the recording with the sender's name. */
   saveUrl: string;
   defaultName?: string;
@@ -60,6 +61,7 @@ export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', o
   onSent?: () => void;
   sentText?: string;
 }) {
+  const t = useGuestText();
   const [kind, setKind] = useState<BlessingKind>('audio');
   const [stage, setStage] = useState<Stage>('pick');
   const [take, setTake] = useState<Take | null>(null);
@@ -80,7 +82,7 @@ export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', o
   async function start() {
     setErr('');
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      setErr('This browser can’t record. Choose a recording from your phone instead.');
+      setErr(t.cantRecord);
       return;
     }
     try {
@@ -88,7 +90,7 @@ export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', o
         ? { audio: { echoCancellation: true, noiseSuppression: true }, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } } }
         : { audio: { echoCancellation: true, noiseSuppression: true } });
     } catch {
-      setErr(`Please allow the ${kind === 'video' ? 'camera and microphone' : 'microphone'} for this page (in your browser’s settings), or choose a recording from your phone.`);
+      setErr(kind === 'video' ? t.allowCamera : t.allowMic);
       return;
     }
     const type = pickType(kind);
@@ -122,11 +124,11 @@ export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', o
     setErr('');
     const type = baseType(file.type);
     const k: BlessingKind | null = BLESSING_TYPES.audio.includes(type) ? 'audio' : BLESSING_TYPES.video.includes(type) ? 'video' : null;
-    if (!k) return setErr('Please choose a voice note or a video.');
-    if (file.size > BLESSING_MAX_BYTES[k]) return setErr(`That file is too large. Please keep it under ${BLESSING_MAX_BYTES[k] / 1024 / 1024} MB (about a minute).`);
+    if (!k) return setErr(t.chooseVoiceOrVideo);
+    if (file.size > BLESSING_MAX_BYTES[k]) return setErr(t.fileTooLarge);
     const url = URL.createObjectURL(file);
     const secs = await mediaDuration(url, k);
-    if (secs > BLESSING_MAX_SECONDS + 2) { URL.revokeObjectURL(url); return setErr(`Please choose something up to ${BLESSING_MAX_SECONDS} seconds long.`); }
+    if (secs > BLESSING_MAX_SECONDS + 2) { URL.revokeObjectURL(url); return setErr(t.tooLong(BLESSING_MAX_SECONDS)); }
     setKind(k);
     setTake({ blob: file, url, kind: k, seconds: Math.round(secs) });
     setStage('review');
@@ -134,7 +136,7 @@ export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', o
 
   async function send() {
     if (!take) return;
-    if (name.trim().length < 2) return setErr('Please write your name, so the couple knows who blessed them.');
+    if (name.trim().length < 2) return setErr(t.blessingNameNeeded);
     setErr('');
     setStage('sending');
     setProgress(0);
@@ -146,14 +148,14 @@ export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', o
       form.append('duration', String(take.seconds));
       form.append('file', new Blob([take.blob], { type }), `${take.kind}.${type.split('/')[1] ?? 'bin'}`);
       const res = await sendForm(saveUrl, form, setProgress);
-      if (res.status === 413) throw new Error('That recording is too large. Please record a shorter one, or choose a smaller file.');
-      if (res.status < 200 || res.status >= 300) throw new Error(res.body.message ?? 'Could not send. Please try again.');
+      if (res.status === 413) throw new Error(t.recordingTooLarge);
+      if (res.status < 200 || res.status >= 300) throw new Error(t.lang === 'en' && res.body.message ? res.body.message : t.sendFailed);
       setStage('sent');
       onSent?.();
     } catch (e) {
       setStage('review');
       const msg = e instanceof Error ? e.message : '';
-      setErr(msg && msg !== 'network' ? msg : 'Could not send. Check your internet and try again.');
+      setErr(msg && msg !== 'network' ? msg : t.sendFailed);
     }
   }
 
@@ -168,7 +170,7 @@ export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', o
       <div className="rounded-2xl bg-white/80 p-5 text-center text-ink" role="status">
         <Check className="mx-auto h-8 w-8 text-green-700" />
         <p className="mt-2 font-display text-2xl font-semibold text-maroon-900">{sentText ?? 'Thank you for your blessing!'}</p>
-        <button type="button" className="btn btn-ghost btn-sm mt-2" onClick={again}>Send another</button>
+        <button type="button" className="btn btn-ghost btn-sm mt-2" onClick={again}>{t.sendAnother}</button>
       </div>
     );
   }
@@ -177,21 +179,21 @@ export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', o
     <div className="rounded-2xl bg-white/90 p-4 text-left text-ink shadow-sm sm:p-5">
       {stage === 'pick' && (
         <>
-          <div className="mb-4 grid grid-cols-2 gap-1 rounded-full border border-line bg-cream p-1" role="radiogroup" aria-label="Voice or video">
+          <div className="mb-4 grid grid-cols-2 gap-1 rounded-full border border-line bg-cream p-1" role="radiogroup" aria-label={`${t.voice} / ${t.video}`}>
             {(['audio', 'video'] as const).map((k) => (
               <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
                 className={`flex items-center justify-center gap-1.5 rounded-full py-2 text-sm font-semibold ${kind === k ? 'bg-maroon text-white' : 'text-muted'}`}>
-                {k === 'audio' ? <Mic className="h-4 w-4" /> : <Video className="h-4 w-4" />} {k === 'audio' ? 'Voice' : 'Video'}
+                {k === 'audio' ? <Mic className="h-4 w-4" /> : <Video className="h-4 w-4" />} {k === 'audio' ? t.voice : t.video}
               </button>
             ))}
           </div>
-          <button type="button" onClick={start} className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#c0262d] text-white shadow-[0_0_0_10px_rgba(192,38,45,0.12)] transition hover:brightness-110" aria-label={`Start recording ${kind === 'video' ? 'a video' : 'your voice'}`}>
+          <button type="button" onClick={start} className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#c0262d] text-white shadow-[0_0_0_10px_rgba(192,38,45,0.12)] transition hover:brightness-110" aria-label={kind === 'video' ? t.startVideo : t.startVoice}>
             {kind === 'audio' ? <Mic className="h-8 w-8" /> : <Video className="h-8 w-8" />}
           </button>
-          <p className="mt-3 text-center text-sm text-muted">Tap to record, up to {BLESSING_MAX_SECONDS} seconds</p>
+          <p className="mt-3 text-center text-sm text-muted">{t.tapToRecord(BLESSING_MAX_SECONDS)}</p>
           <div className="mt-3 text-center">
             <button type="button" className="text-sm font-semibold text-maroon underline underline-offset-2" onClick={() => fileRef.current?.click()}>
-              <Upload className="mr-1 inline h-4 w-4" />Or choose a voice note or video from your phone
+              <Upload className="mr-1 inline h-4 w-4" />{t.chooseFile}
             </button>
             <input ref={fileRef} type="file" accept="audio/*,video/*" className="sr-only" onChange={(e) => { void chooseFile(e.target.files?.[0]); e.target.value = ''; }} />
           </div>
@@ -203,9 +205,9 @@ export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', o
 
       {stage === 'recording' && (
         <div className="text-center">
-          <p className="font-semibold text-[#c0262d]" aria-live="polite"><span className="mr-1 inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-[#c0262d]" /> Recording {mmss(seconds)} / {mmss(BLESSING_MAX_SECONDS)}</p>
+          <p className="font-semibold text-[#c0262d]" aria-live="polite"><span className="mr-1 inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-[#c0262d]" /> {t.recording} {mmss(seconds)} / {mmss(BLESSING_MAX_SECONDS)}</p>
           <div className="mx-auto mt-2 h-1.5 max-w-xs overflow-hidden rounded-full bg-line"><div className="h-full bg-[#c0262d] transition-[width]" style={{ width: `${Math.min(100, (seconds / BLESSING_MAX_SECONDS) * 100)}%` }} /></div>
-          <button type="button" onClick={stop} className="btn btn-primary mt-4"><Square className="h-4 w-4" /> Stop</button>
+          <button type="button" onClick={stop} className="btn btn-primary mt-4"><Square className="h-4 w-4" /> {t.stop}</button>
         </div>
       )}
 
@@ -214,12 +216,12 @@ export function Recorder({ saveUrl, defaultName = '', nameLabel = 'Your name', o
           {take.kind === 'video'
             ? <video src={take.url} controls playsInline className="aspect-[4/3] w-full rounded-xl bg-black object-contain" />
             : <audio src={take.url} controls className="w-full" />}
-          <label htmlFor="bl-name" className="label mt-4">{nameLabel}</label>
-          <input id="bl-name" className="input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Sharma Parivar, Kota" autoComplete="name" disabled={stage === 'sending'} />
+          <label htmlFor="bl-name" className="label mt-4">{nameLabel ?? t.blessingNameLabel}</label>
+          <input id="bl-name" className="input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder={t.blessingNamePlaceholder} autoComplete="name" disabled={stage === 'sending'} />
           <div className="mt-3 flex gap-2">
-            <button type="button" className="btn btn-outline flex-1" onClick={again} disabled={stage === 'sending'}><RotateCcw className="h-4 w-4" /> Record again</button>
+            <button type="button" className="btn btn-outline flex-1" onClick={again} disabled={stage === 'sending'}><RotateCcw className="h-4 w-4" /> {t.recordAgain}</button>
             <button type="button" className="btn btn-primary flex-1" onClick={send} disabled={stage === 'sending'}>
-              {stage === 'sending' ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending {progress}%</> : <><Send className="h-4 w-4" /> Send blessing</>}
+              {stage === 'sending' ? <><Loader2 className="h-4 w-4 animate-spin" /> {t.sendingPercent(progress)}</> : <><Send className="h-4 w-4" /> {t.sendBlessingButton}</>}
             </button>
           </div>
         </>
