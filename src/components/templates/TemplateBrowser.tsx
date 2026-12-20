@@ -9,12 +9,12 @@ import {
   type TemplateFilters, type TemplateInfo, type Theme,
 } from '@/lib/themes';
 import { ORNAMENTS } from '@/lib/templates/parts';
-import { LANGUAGES, scriptProps } from '@/lib/templates/languages';
+import { getCulture, LANGUAGES, scriptProps } from '@/lib/templates/languages';
 import { LAYOUTS } from '@/lib/templates/styles';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 
 type BrowseProps = { mode?: 'browse'; initialQuery?: string; syncUrl?: boolean };
-type PickProps = { mode: 'pick'; selected: Theme; onSelect: (id: Theme) => void; names?: [string, string] };
+type PickProps = { mode: 'pick'; selected: Theme; onSelect: (id: Theme) => void; names?: [string, string]; initialFilters?: TemplateFilters; cultureLabel?: string };
 type Props = (BrowseProps | PickProps) & { pageSize?: number; className?: string };
 
 const SUGGESTIONS = ['envelope', 'bollywood', 'palace', 'tamil', 'bengali', 'nikah', 'punjabi', 'art deco', 'watercolour', 'red', 'pastel', 'haldi'];
@@ -24,7 +24,7 @@ export function TemplateBrowser(props: Props) {
   const picking = props.mode === 'pick';
   const pageSize = props.pageSize ?? (picking ? 12 : 24);
   const [query, setQuery] = useState(props.mode !== 'pick' ? props.initialQuery ?? '' : '');
-  const [filters, setFilters] = useState<TemplateFilters>({});
+  const [filters, setFilters] = useState<TemplateFilters>(props.mode === 'pick' ? props.initialFilters ?? {} : {});
   const [showFilters, setShowFilters] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const selectedId = props.mode === 'pick' ? props.selected : null;
@@ -126,8 +126,9 @@ export function TemplateBrowser(props: Props) {
 
       <p className="mt-4 mb-3 text-sm text-muted" aria-live="polite">
         {results.length ? `${results.length.toLocaleString('en-IN')} design${results.length === 1 ? '' : 's'}` : 'No designs match.'}
+        {filters.culture && <> for {(props.mode === 'pick' && props.cultureLabel) || getCulture(filters.culture)?.name} weddings</>}
         {filters.lang && <> in {LANGUAGES.find((l) => l.code === filters.lang)?.name}</>}
-        {(query || anyFilter) && results.length > 0 && <> · <button type="button" className="underline" onClick={() => { changeQuery(''); setFilters({}); }}>show all</button></>}
+        {(query || anyFilter) && results.length > 0 && <> · <button type="button" className="underline" onClick={() => { changeQuery(''); setFilters({}); }}>show all designs</button></>}
       </p>
 
       {results.length === 0 ? (

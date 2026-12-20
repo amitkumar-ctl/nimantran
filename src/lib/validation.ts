@@ -42,7 +42,10 @@ export const inviteContentSchema = z.object({
   tradition: z.union([z.literal(''), z.string().refine(isTradition, 'Pick a tradition')]).default(''),
 });
 
-export const createInviteSchema = inviteContentSchema.pick({ partner1: true, partner2: true, weddingDate: true, theme: true });
+/** Names, date and design, plus what the start questions chose (language, tradition, top line); the rest is pre-filled. */
+export const createInviteSchema = inviteContentSchema
+  .pick({ partner1: true, partner2: true, weddingDate: true, theme: true, guestLang: true, tradition: true })
+  .extend({ blessing: trimmed(60).optional() }); // no default: the design's own top line is used unless one is sent
 export const updateInviteSchema = inviteContentSchema.partial().extend({ published: z.boolean().optional() });
 
 export type InviteEvent = z.infer<typeof eventSchema>;

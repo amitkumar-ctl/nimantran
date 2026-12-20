@@ -7,6 +7,8 @@ import { error, json, parseBody, requireUser } from '@/lib/api-helpers';
 import { makeSlug, toInviteData } from '@/lib/invites';
 import { createInviteSchema } from '@/lib/validation';
 import { sampleInvite } from '@/lib/sample';
+import { getTemplate } from '@/lib/themes';
+import { guestLangOf, traditionOf } from '@/lib/i18n/guest';
 import type { InviteSummary } from '@/lib/types';
 
 // GET /api/invites: the logged-in couple's invites with RSVP counts
@@ -59,11 +61,20 @@ export async function POST(req: Request) {
     return day < today ? today : day;
   };
 
+  // Keep the start answers only where they differ from what the design implies,
+  // so a later design change still updates the guest language and tradition.
+  const blessing = body.data.blessing || sample.blessing;
+  const design = getTemplate(theme);
+  const auto = { blessing, guestLang: '', tradition: '' };
+  const guestLang = body.data.guestLang && body.data.guestLang !== guestLangOf(auto, design) ? body.data.guestLang : '';
+  const tradition = body.data.tradition && body.data.tradition !== traditionOf(auto, design) ? body.data.tradition : '';
+
   const invite = await Invite.create({
     owner: new Types.ObjectId(auth.userId),
     slug: makeSlug(partner1, partner2),
     theme, partner1, partner2, weddingDate,
-    blessing: sample.blessing, // design-appropriate default (e.g. "Nikah Mubarak")
+    blessing, // the community's or design's default (e.g. "Nikah Mubarak")
+    guestLang, tradition,
     message: sample.message,
     // Ceremonies typical for the design's tradition (Nikah/Walima, Muhurtham…)
     events: sample.events.map((e) => ({ ...e, date: shift(e.date), venue: '', note: '' })),
