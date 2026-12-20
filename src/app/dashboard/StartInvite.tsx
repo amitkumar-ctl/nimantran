@@ -228,7 +228,7 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
     onSuccess: (invite) => {
       qc.invalidateQueries({ queryKey: queryKeys.invites });
       qc.setQueryData(queryKeys.invite(invite.id), invite);
-      goToPage(`/dashboard/invites/${invite.id}`); // full load: see PageLink
+      goToPage(`/dashboard/invites/${invite.id}/edit`); // a new invite goes straight to filling it in; full load: see PageLink
     },
     onError: (err) => setErrors(err instanceof ApiError && err.fields ? err.fields : {}),
   });
