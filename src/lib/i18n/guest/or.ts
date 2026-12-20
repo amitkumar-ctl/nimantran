@@ -194,6 +194,11 @@ export const or: GuestDict = {
   createYourOwn: 'ନିଜ ନିମନ୍ତ୍ରଣ ତିଆରି କରନ୍ତୁ',
   footerFeatures: (designs) => `ଅତିଥିଙ୍କ ଉତ୍ତର · ସ୍ଥାନର ମାନଚିତ୍ର · କାଉଣ୍ଟଡାଉନ · UPI ଉପହାର · ${designs}+ ଡିଜାଇନ`,
 
+  shareMessage: (couple, link) => `${couple}ଙ୍କ ଶୁଭ ବିବାହରେ ଆପଣଙ୍କୁ ସାଦର ନିମନ୍ତ୍ରଣ 💍\n${link}`,
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
+    `${salutation} ${family},\nଆନନ୍ଦର ସହ ଆମେ ଆପଣଙ୍କୁ ସପରିବାର ${couple}ଙ୍କ ଶୁଭ ବିବାହରେ (${date}${city ? `, ${city}` : ''}) ନିମନ୍ତ୍ରଣ କରୁଛୁ।\n${reply ? 'ସବୁ କାର୍ଯ୍ୟକ୍ରମ ଦେଖନ୍ତୁ ଏବଂ ଆପଣ ଆସୁଛନ୍ତି କି ନାହିଁ ଜଣାନ୍ତୁ' : 'ସବୁ କାର୍ଯ୍ୟକ୍ରମ ଓ ସ୍ଥାନ ଦେଖନ୍ତୁ'}:\n${link}`,
+
+  scanToSee: (reply) => (reply ? 'ସବୁ କାର୍ଯ୍ୟକ୍ରମ ଦେଖିବା ଓ ଉତ୍ତର ଦେବା ପାଇଁ ସ୍କାନ କରନ୍ତୁ' : 'ସବୁ କାର୍ଯ୍ୟକ୍ରମ ଓ ସ୍ଥାନ ଦେଖିବା ପାଇଁ ସ୍କାନ କରନ୍ତୁ'),
   metaTitle: (couple) => `${couple} — ବିବାହ ନିମନ୍ତ୍ରଣ`,
   metaShareTitle: (couple) => `${couple}ଙ୍କ ଶୁଭ ବିବାହ 💍`,
   metaDescription: (couple, date, city) => `${couple}ଙ୍କ ଶୁଭ ବିବାହରେ (${date}${city ? `, ${city}` : ''}) ଆପଣଙ୍କୁ ସପରିବାର ସାଦର ନିମନ୍ତ୍ରଣ। ସବୁ କାର୍ଯ୍ୟକ୍ରମ ଓ ସ୍ଥାନ ଦେଖନ୍ତୁ, ଏବଂ ଆପଣ ଆସୁଛନ୍ତି କି ନାହିଁ ଜଣାନ୍ତୁ।`,

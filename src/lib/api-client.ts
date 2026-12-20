@@ -76,7 +76,7 @@ export const api = {
   listPersonal: (id: string) => request<{ families: PersonalInviteData[] }>(`/api/invites/${id}/personal`).then((r) => r.families),
   addPersonal: (id: string, entries: PersonalEntry[]) =>
     request<{ added: PersonalInviteData[]; skipped: number }>(`/api/invites/${id}/personal`, { method: 'POST', body: JSON.stringify({ entries }) }),
-  updatePersonal: (id: string, pid: string, data: { name?: string; phone?: string; sent?: boolean }) =>
+  updatePersonal: (id: string, pid: string, data: { name?: string; phone?: string; lang?: string; sent?: boolean }) =>
     request<{ family: PersonalInviteData }>(`/api/invites/${id}/personal/${pid}`, { method: 'PATCH', body: JSON.stringify(data) }).then((r) => r.family),
   deletePersonal: (id: string, pid: string) => request<{ ok: true }>(`/api/invites/${id}/personal/${pid}`, { method: 'DELETE' }),
   plan: () => request<PlanInfo>('/api/payments/plan'),

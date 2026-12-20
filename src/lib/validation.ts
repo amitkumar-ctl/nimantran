@@ -156,10 +156,12 @@ export type ContactInput = z.infer<typeof contactSchema>;
 /* --------------------------- personal invites --------------------------- */
 
 const familyPhone = z.union([z.literal(''), z.string().trim().regex(/^[+\d][\d\s-]{6,18}$/, 'Enter a valid phone number')]).default('');
-export const personalEntrySchema = z.object({ name: trimmed(40).min(2, 'Enter a name'), phone: familyPhone });
+/** Language this family reads, for their link, card and message ('' = the invite's own). */
+const familyLang = z.union([z.literal(''), z.string().refine(isLangCode, 'Pick a language')]);
+export const personalEntrySchema = z.object({ name: trimmed(40).min(2, 'Enter a name'), phone: familyPhone, lang: familyLang.default('') });
 export const personalAddSchema = z.object({ entries: z.array(personalEntrySchema).min(1).max(200) });
-export const personalUpdateSchema = z.object({ name: trimmed(40).min(2, 'Enter a name').optional(), phone: familyPhone.optional(), sent: z.boolean().optional() });
-export type PersonalEntry = z.infer<typeof personalEntrySchema>;
+export const personalUpdateSchema = z.object({ name: trimmed(40).min(2, 'Enter a name').optional(), phone: familyPhone.optional(), lang: familyLang.optional(), sent: z.boolean().optional() });
+export type PersonalEntry = z.input<typeof personalEntrySchema>;
 
 // ---- Payments (Premium) ----
 const rzpId = (prefix: string) => z.string().trim().regex(new RegExp(`^${prefix}_[A-Za-z0-9]{6,40}$`), 'Invalid payment reference');

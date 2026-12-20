@@ -13,7 +13,9 @@ export type CardInput = {
   family: string; partner1: string; partner2: string; blessing: string;
   /** Respectful address and invitation line, in the invite's language. */
   salutation: string; invited: string; english: boolean;
-  dateLabel: string; place: string; link: string; replies: boolean;
+  dateLabel: string; place: string; link: string;
+  /** Line under the QR code, in the family's language. */
+  scanLine: string;
   colors: Colors; nameStyle: 'script' | 'serif'; fonts: CardFonts;
   /** Unpaid invite: stamp SAMPLE across it and leave out the QR code (the link doesn't open yet). */
   sample?: boolean;
@@ -106,7 +108,8 @@ export async function drawFamilyCard(c: CardInput): Promise<HTMLCanvasElement> {
     fitSize(g, c.partner2.toUpperCase(), (px) => `600 ${px}px ${f.display}`, 86, inner); text(c.partner2.toUpperCase(), 785, k.accent);
   }
 
-  fitSize(g, c.dateLabel, (px) => `600 ${px}px ${f.display}`, 42, inner); text(c.dateLabel, 890, k.heroText);
+  // A date in another language ("शनिवार, 12 दिसंबर 2026") needs that script's font.
+  fitSize(g, c.dateLabel, (px) => (c.english ? `600 ${px}px ${f.display}` : `600 ${px}px ${f.lang}`), 42, inner); text(c.dateLabel, 890, k.heroText);
   if (c.place) { fitSize(g, c.place, (px) => `${px}px ${f.display}`, 34, inner); text(c.place, 942, withAlpha(k.heroText, 0.9)); }
 
   if (c.sample) {
@@ -132,8 +135,8 @@ export async function drawFamilyCard(c: CardInput): Promise<HTMLCanvasElement> {
   g.beginPath(); g.roundRect(tx, ty, tile, tile, 22); g.fill();
   g.drawImage(qr, tx + (tile - 196) / 2, ty + (tile - 196) / 2);
 
-  g.font = `500 26px ${f.body}`;
-  text(c.replies ? 'Scan to see all functions and reply' : 'Scan to see all functions and venues', 1272, k.heroText);
+  fitSize(g, c.scanLine, (px) => (c.english ? `500 ${px}px ${f.body}` : `${px}px ${f.lang}`), 26, inner, 16);
+  text(c.scanLine, 1272, k.heroText);
   fitSize(g, c.link.replace(/^https?:\/\//, '').split('?')[0], (px) => `${px}px ${f.body}`, 20, inner, 12);
   text(c.link.replace(/^https?:\/\//, '').split('?')[0], 1306, withAlpha(k.heroText, 0.7));
   return canvas;

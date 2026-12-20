@@ -194,6 +194,11 @@ export const pa: GuestDict = {
   createYourOwn: 'ਆਪਣਾ ਸੱਦਾ ਬਣਾਓ',
   footerFeatures: (designs) => `ਮਹਿਮਾਨਾਂ ਦੇ ਜਵਾਬ · ਥਾਵਾਂ ਦੇ ਨਕਸ਼ੇ · ਕਾਊਂਟਡਾਊਨ · UPI ਸ਼ਗਨ · ${designs}+ ਡਿਜ਼ਾਈਨ`,
 
+  shareMessage: (couple, link) => `${couple} ਦੇ ਵਿਆਹ ਵਿੱਚ ਆਪ ਜੀ ਨੂੰ ਸਨਿਮਰ ਸੱਦਾ ਹੈ 💍\n${link}`,
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
+    `${salutation} ${family},\nਖ਼ੁਸ਼ੀ ਨਾਲ ਅਸੀਂ ਆਪ ਜੀ ਨੂੰ ਪਰਿਵਾਰ ਸਮੇਤ ${couple} ਦੇ ਵਿਆਹ (${date}${city ? `, ${city}` : ''}) ਵਿੱਚ ਸੱਦਾ ਦਿੰਦੇ ਹਾਂ।\n${reply ? 'ਸਾਰੇ ਸਮਾਗਮ ਵੇਖੋ ਅਤੇ ਦੱਸੋ ਕਿ ਆਪ ਜੀ ਆ ਰਹੇ ਹੋ' : 'ਸਾਰੇ ਸਮਾਗਮ ਅਤੇ ਥਾਵਾਂ ਵੇਖੋ'}:\n${link}`,
+
+  scanToSee: (reply) => (reply ? 'ਸਾਰੇ ਸਮਾਗਮ ਵੇਖਣ ਅਤੇ ਜਵਾਬ ਦੇਣ ਲਈ ਸਕੈਨ ਕਰੋ' : 'ਸਾਰੇ ਸਮਾਗਮ ਅਤੇ ਥਾਵਾਂ ਵੇਖਣ ਲਈ ਸਕੈਨ ਕਰੋ'),
   metaTitle: (couple) => `${couple} — ਵਿਆਹ ਦਾ ਸੱਦਾ`,
   metaShareTitle: (couple) => `${couple} ਦਾ ਵਿਆਹ 💍`,
   metaDescription: (couple, date, city) => `${couple} ਦੇ ਵਿਆਹ (${date}${city ? `, ${city}` : ''}) ਵਿੱਚ ਆਪ ਜੀ ਨੂੰ ਪਰਿਵਾਰ ਸਮੇਤ ਸਨਿਮਰ ਸੱਦਾ ਹੈ। ਸਾਰੇ ਸਮਾਗਮ ਅਤੇ ਥਾਵਾਂ ਵੇਖੋ, ਅਤੇ ਦੱਸੋ ਕਿ ਆਪ ਜੀ ਆ ਰਹੇ ਹੋ।`,

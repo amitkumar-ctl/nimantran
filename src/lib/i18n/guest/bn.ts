@@ -194,6 +194,11 @@ export const bn: GuestDict = {
   createYourOwn: 'নিজের আমন্ত্রণ তৈরি করুন',
   footerFeatures: (designs) => `অতিথিদের উত্তর · জায়গার ম্যাপ · কাউন্টডাউন · UPI উপহার · ${designs}+ ডিজাইন`,
 
+  shareMessage: (couple, link) => `${couple}-এর শুভ বিবাহে আপনাকে সাদর আমন্ত্রণ 💍\n${link}`,
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
+    `${salutation} ${family},\nসানন্দে আমরা আপনাদের সপরিবারে ${couple}-এর শুভ বিবাহে (${date}${city ? `, ${city}` : ''}) আমন্ত্রণ জানাই।\n${reply ? 'সব অনুষ্ঠান দেখুন এবং জানান আপনি আসছেন কি না' : 'সব অনুষ্ঠান ও জায়গা দেখুন'}:\n${link}`,
+
+  scanToSee: (reply) => (reply ? 'সব অনুষ্ঠান দেখতে ও উত্তর দিতে স্ক্যান করুন' : 'সব অনুষ্ঠান ও জায়গা দেখতে স্ক্যান করুন'),
   metaTitle: (couple) => `${couple} — বিয়ের আমন্ত্রণ`,
   metaShareTitle: (couple) => `${couple}-এর শুভ বিবাহ 💍`,
   metaDescription: (couple, date, city) => `${couple}-এর শুভ বিবাহে (${date}${city ? `, ${city}` : ''}) আপনাদের সপরিবারে সাদর আমন্ত্রণ। সব অনুষ্ঠান ও জায়গা দেখুন, এবং জানান আপনি আসছেন কি না।`,

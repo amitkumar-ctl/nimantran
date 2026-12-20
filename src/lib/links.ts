@@ -32,3 +32,9 @@ export const sharePath = (inv: Linkable) => (inv.premium && inv.customSlug ? `/$
 
 /** Where the invite page itself lives (the short link redirects here). */
 export const pagePath = (inv: Linkable) => `/i/${inv.premium && inv.customSlug ? inv.customSlug : inv.slug}`;
+
+/**
+ * The share link in a given guest language: /amit-nikita/ta or /i/<slug>/ta.
+ * '' gives the plain link (guests read the invite's own language).
+ */
+export const langSharePath = (inv: Linkable, lang?: string) => `${sharePath(inv)}${lang ? `/${lang}` : ''}`;

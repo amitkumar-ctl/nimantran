@@ -194,6 +194,11 @@ export const bho: GuestDict = {
   createYourOwn: 'आपन नेवता बनाईं',
   footerFeatures: (designs) => `मेहमान के जवाब · जगह के नक्सा · उलटी गिनती · UPI सगुन · ${designs}+ डिजाइन`,
 
+  shareMessage: (couple, link) => `${couple} के बियाह में रउआ सादर नेवतल बानी 💍\n${link}`,
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
+    `${salutation} ${family},\nबड़ा खुसी से रउआ के सपरिवार ${couple} के बियाह (${date}${city ? `, ${city}` : ''}) में नेवता दिहल जात बा।\n${reply ? 'सगरी कार्यक्रम देखीं आ बताईं कि रउआ आवत बानी कि ना' : 'सगरी कार्यक्रम आ जगह देखीं'}:\n${link}`,
+
+  scanToSee: (reply) => (reply ? 'सगरी कार्यक्रम देखे आ जवाब देबे खातिर स्कैन करीं' : 'सगरी कार्यक्रम आ जगह देखे खातिर स्कैन करीं'),
   metaTitle: (couple) => `${couple} — बियाह के नेवता`,
   metaShareTitle: (couple) => `${couple} के सुभ बियाह 💍`,
   metaDescription: (couple, date, city) => `${couple} के सुभ बियाह (${date}${city ? `, ${city}` : ''}) में रउआ सादर नेवतल बानी। सब कार्यक्रम आ जगह देखीं, आ बताईं कि रउआ आवत बानी।`,

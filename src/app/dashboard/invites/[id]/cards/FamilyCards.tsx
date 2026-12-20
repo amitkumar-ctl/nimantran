@@ -6,9 +6,12 @@ import { AlertTriangle, Check, Copy, Image as ImageIcon, Loader2, Pencil, Plus, 
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { FamilyCardDialog, familyMessage, whatsappUrl } from '@/components/invite/FamilyCardDialog';
+import { GuestLangSelect } from '@/components/invite/GuestLangSelect';
+import { getTemplate } from '@/lib/themes';
+import { guestLangOf } from '@/lib/i18n/guest';
 import type { PersonalEntry } from '@/lib/validation';
 import type { PersonalInviteData } from '@/lib/types';
-import { sharePath } from '@/lib/links';
+import { langSharePath } from '@/lib/links';
 import { ApiError } from '@/lib/api-client';
 import { PremiumOffer, UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
 import { rupees } from '@/lib/payments/plan';
@@ -36,6 +39,7 @@ export function FamilyCards({ id }: { id: string }) {
   const sample = shareable === false; // unpaid: one watermarked sample card, nothing to send
   const families = useQuery({ queryKey: queryKeys.personal(id), queryFn: () => api.listPersonal(id) });
   const [text, setText] = useState('');
+  const [addLang, setAddLang] = useState('');
   const [note, setNote] = useState('');
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -52,7 +56,7 @@ export function FamilyCards({ id }: { id: string }) {
       refresh();
     },
   });
-  const update = useMutation({ mutationFn: (v: { pid: string; data: { name?: string; phone?: string; sent?: boolean } }) => api.updatePersonal(id, v.pid, v.data), onSuccess: refresh });
+  const update = useMutation({ mutationFn: (v: { pid: string; data: { name?: string; phone?: string; lang?: string; sent?: boolean } }) => api.updatePersonal(id, v.pid, v.data), onSuccess: refresh });
   const remove = useMutation({ mutationFn: (pid: string) => api.deletePersonal(id, pid), onSuccess: refresh });
 
   const list = useMemo(() => families.data ?? [], [families.data]);
@@ -62,24 +66,25 @@ export function FamilyCards({ id }: { id: string }) {
 
   const inv = invite.data;
   if (!inv) return <div className="container-page py-10"><div className="card h-96 animate-pulse" /></div>;
-  const base = `${origin}${sharePath(inv)}`;
+  const inviteLang = guestLangOf(inv, getTemplate(inv.theme));
   // Unpaid invites get a sample card while payments are on; Premium is unlimited.
   const limit = sample && plan ? plan.freeFamilyCards : Infinity;
   const left = Math.max(0, limit - list.length);
   const needsPremium = add.isError && add.error instanceof ApiError && add.error.status === 402;
-  const linkFor = (name: string) => `${base}?to=${encodeURIComponent(name)}`;
+  // Each family's link opens the invite in their language and greets them by name.
+  const linkFor = (f: { name: string; lang: string }) => `${origin}${langSharePath(inv, f.lang)}?to=${encodeURIComponent(f.name)}`;
   const markSent = (f: PersonalInviteData) => !f.sent && update.mutate({ pid: f.id, data: { sent: true } });
   const entries = parseFamilies(text);
   const sentCount = list.filter((f) => f.sent).length;
   const copy = async (f: PersonalInviteData) => {
-    await navigator.clipboard.writeText(linkFor(f.name)).catch(() => {});
+    await navigator.clipboard.writeText(linkFor(f)).catch(() => {});
     setCopied(f.id); setTimeout(() => setCopied(''), 1600);
   };
 
   return (
     <div className="container-page py-8 sm:py-10">
       <h1 className="font-display text-4xl font-semibold text-maroon-900">Family cards</h1>
-      <p className="max-w-2xl text-muted">Invite each family personally. Their link opens your invite addressed to them by name (“Respected Sharma Parivar”, in your invite’s language), and you get a card with their name on it to send on WhatsApp.</p>
+      <p className="max-w-2xl text-muted">Invite each family personally. Their link opens your invite addressed to them by name (“Respected Sharma Parivar”), in the language you pick for them, and you get a card with their name on it to send on WhatsApp.</p>
 
       {sample && (
         <div className="mt-6 flex max-w-3xl flex-wrap items-center gap-4 rounded-2xl border-2 border-gold bg-white p-5">
@@ -103,9 +108,12 @@ export function FamilyCards({ id }: { id: string }) {
           <label htmlFor="families" className="mt-1 block text-sm text-muted">One per line. Add a WhatsApp number after a comma if you like.</label>
           <textarea id="families" rows={7} className="input mt-3 resize-y" value={text} onChange={(e) => { setText(e.target.value); setNote(''); }}
             placeholder={'Sharma Parivar\nVerma family, 98765 43210\nMr. & Mrs. Iyer'} />
+          <label htmlFor="add-lang" className="label mt-3">They read</label>
+          <GuestLangSelect id="add-lang" value={addLang} onChange={setAddLang} inviteLang={inviteLang} />
+          <p className="mt-1 text-xs text-muted">Their link, card and WhatsApp message will be in this language. You can change it per family below.</p>
           {add.isError && <p className="mt-2 text-sm text-red-700" role="alert">{add.error.message}</p>}
           {note && <p className="mt-2 text-sm text-green-700" role="status">{note}</p>}
-          <button type="button" className="btn btn-primary mt-3 w-full" disabled={!entries.length || add.isPending || left === 0} onClick={() => add.mutate(entries)}>
+          <button type="button" className="btn btn-primary mt-3 w-full" disabled={!entries.length || add.isPending || left === 0} onClick={() => add.mutate(entries.map((e) => ({ ...e, lang: addLang })))}>
             {add.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add {entries.length > 1 ? `${entries.length} families` : 'family'}
           </button>
           {limit !== Infinity && (
@@ -159,7 +167,12 @@ export function FamilyCards({ id }: { id: string }) {
                   ) : (
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{f.name}</p>
-                      <p className="text-xs text-muted">{f.phone || 'No number'}{f.sent ? ' · sent' : ''}</p>
+                      <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+                        <span>{f.phone || 'No number'}{f.sent ? ' · sent' : ''} ·</span>
+                        <GuestLangSelect value={f.lang} inviteLang={inviteLang} label={`Language for ${f.name}`}
+                          className="max-w-[11rem] truncate rounded-md border border-transparent bg-transparent py-0.5 text-xs text-maroon underline decoration-dotted underline-offset-2 hover:border-line"
+                          onChange={(lang) => update.mutate({ pid: f.id, data: { lang } })} />
+                      </p>
                     </div>
                   )}
                   {editing?.id !== f.id && (
@@ -167,7 +180,7 @@ export function FamilyCards({ id }: { id: string }) {
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => setCard(f)}><ImageIcon className="h-4 w-4" /> {sample ? 'Sample card' : 'Card'}</button>
                       {!sample && (
                         <>
-                          <a href={whatsappUrl(f.phone, familyMessage(inv, f.name, linkFor(f.name)))} target="_blank" rel="noopener noreferrer" onClick={() => markSent(f)}
+                          <a href={whatsappUrl(f.phone, familyMessage(inv, f.name, linkFor(f), f.lang))} target="_blank" rel="noopener noreferrer" onClick={() => markSent(f)}
                             className="btn btn-sm bg-[#25D366] text-white"><Share2 className="h-4 w-4" /> WhatsApp</a>
                           <button type="button" className="btn btn-ghost btn-sm px-2" onClick={() => copy(f)} aria-label={`Copy ${f.name}’s link`}>{copied === f.id ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}</button>
                         </>
@@ -186,7 +199,7 @@ export function FamilyCards({ id }: { id: string }) {
 
       )}
 
-      {card && <FamilyCardDialog invite={inv} family={card.name} link={linkFor(card.name)} sample={sample} onClose={() => setCard(null)} onSent={() => markSent(card)} />}
+      {card && <FamilyCardDialog invite={inv} family={card.name} link={linkFor(card)} lang={card.lang} sample={sample} onClose={() => setCard(null)} onSent={() => markSent(card)} />}
     </div>
   );
 }

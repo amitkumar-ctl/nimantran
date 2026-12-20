@@ -194,6 +194,11 @@ export const te: GuestDict = {
   createYourOwn: 'మీ ఆహ్వానం తయారు చేయండి',
   footerFeatures: (designs) => `అతిథుల జవాబులు · వేదిక మ్యాప్‌లు · కౌంట్‌డౌన్ · UPI కానుకలు · ${designs}+ డిజైన్లు`,
 
+  shareMessage: (couple, link) => `${couple} శుభ వివాహానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాం 💍\n${link}`,
+  familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
+    `${salutation} ${family},\nసంతోషంతో ${couple} శుభ వివాహానికి (${date}${city ? `, ${city}` : ''}) మిమ్మల్ని సకుటుంబంగా ఆహ్వానిస్తున్నాం.\n${reply ? 'అన్ని కార్యక్రమాలు చూసి, మీరు వస్తున్నారో లేదో తెలియజేయండి' : 'అన్ని కార్యక్రమాలు, వేదికలు చూడండి'}:\n${link}`,
+
+  scanToSee: (reply) => (reply ? 'అన్ని కార్యక్రమాలు చూసి జవాబు ఇవ్వడానికి స్కాన్ చేయండి' : 'అన్ని కార్యక్రమాలు, వేదికలు చూడటానికి స్కాన్ చేయండి'),
   metaTitle: (couple) => `${couple} — వివాహ ఆహ్వానం`,
   metaShareTitle: (couple) => `${couple} శుభ వివాహం 💍`,
   metaDescription: (couple, date, city) => `${couple} శుభ వివాహానికి (${date}${city ? `, ${city}` : ''}) మిమ్మల్ని సకుటుంబంగా ఆహ్వానిస్తున్నాం. అన్ని కార్యక్రమాలు, వేదికలు చూసి, మీరు వస్తున్నారో లేదో తెలియజేయండి.`,

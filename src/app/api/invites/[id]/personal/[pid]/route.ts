@@ -12,7 +12,7 @@ async function load(ctx: Ctx, userId: string) {
   return PersonalInvite.findOne({ _id: pid, invite: inviteId });
 }
 
-// PATCH: rename, change phone, or mark as sent / not sent
+// PATCH: rename, change phone or language, or mark as sent / not sent
 export async function PATCH(req: Request, ctx: Ctx) {
   const auth = await requireUser();
   if ('response' in auth) return auth.response;

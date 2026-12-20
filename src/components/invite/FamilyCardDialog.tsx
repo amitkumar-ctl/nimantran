@@ -6,15 +6,21 @@ import { rupees } from '@/lib/payments/plan';
 import { Download, Loader2, Share2, X } from 'lucide-react';
 import type { InviteData } from '@/lib/types';
 import { getTemplate } from '@/lib/themes';
-import { getLanguage, inviteLanguage, scriptProps } from '@/lib/templates/languages';
-import { formatLongDate } from '@/lib/format';
+import { getLanguage, scriptProps } from '@/lib/templates/languages';
+import { guestLangOf, guestText } from '@/lib/i18n/guest';
 import { cardFileName, drawFamilyCard } from '@/lib/family-card';
 
-/** The message sent with a family's card or link. */
-export function familyMessage(invite: InviteData, family: string, link: string) {
-  const when = formatLongDate(invite.weddingDate);
-  const sal = getLanguage(inviteLanguage(invite.blessing, getTemplate(invite.theme).lang)).salutation;
-  return `${sal} ${family},\nWith joy, we invite you and your family to the wedding of ${invite.partner1} & ${invite.partner2} on ${when}${invite.city ? ` in ${invite.city}` : ''}.\n${invite.rsvpEnabled !== false ? 'See all the functions and let us know if you can come' : 'See all the functions and venues'}:\n${link}`;
+/** The language a family reads: their own if set, else what the invite shows guests. */
+export const familyLang = (invite: InviteData, lang?: string) => getLanguage(lang || guestLangOf(invite, getTemplate(invite.theme))).code;
+
+/** The message sent with a family's card or link, in their language. */
+export function familyMessage(invite: InviteData, family: string, link: string, lang?: string) {
+  const code = familyLang(invite, lang);
+  const t = guestText(code);
+  return t.familyMessage({
+    salutation: getLanguage(code).salutation, family, couple: `${invite.partner1} & ${invite.partner2}`,
+    date: t.longDate(invite.weddingDate), city: invite.city, reply: invite.rsvpEnabled !== false, link,
+  });
 }
 
 /** wa.me link: to a number if we have one (10 digits = India), otherwise WhatsApp's contact picker. */
@@ -25,8 +31,10 @@ export function whatsappUrl(phone: string, text: string) {
 }
 
 /** Preview a family's card, then share it (phones) or download it. */
-export function FamilyCardDialog({ invite, family, link, onClose, onSent, sample = false }: {
+export function FamilyCardDialog({ invite, family, link, lang, onClose, onSent, sample = false }: {
   invite: InviteData; family: string; link: string; onClose: () => void; onSent?: () => void;
+  /** The family's language ('' = the invite's own). */
+  lang?: string;
   /** Unpaid invite: a watermarked preview with no way to send it. */
   sample?: boolean;
 }) {
@@ -35,7 +43,8 @@ export function FamilyCardDialog({ invite, family, link, onClose, onSent, sample
   const [error, setError] = useState('');
   const design = getTemplate(invite.theme);
   const blessingFont = scriptProps(invite.blessing).className || 'font-display';
-  const language = getLanguage(inviteLanguage(invite.blessing, design.lang));
+  const language = getLanguage(familyLang(invite, lang));
+  const t = guestText(language.code);
   const langFont = scriptProps(language.salutation, language.code).className || 'font-display';
   const plan = usePlan();
   const canShareFiles = typeof navigator !== 'undefined' && 'canShare' in navigator;
@@ -47,7 +56,7 @@ export function FamilyCardDialog({ invite, family, link, onClose, onSent, sample
     drawFamilyCard({
       family, partner1: invite.partner1, partner2: invite.partner2, blessing: invite.blessing,
       salutation: language.salutation, invited: language.invited, english: language.code === 'en',
-      dateLabel: formatLongDate(invite.weddingDate), place: invite.venue || invite.city, link, replies: invite.rsvpEnabled !== false,
+      dateLabel: t.longDate(invite.weddingDate), place: invite.venue || invite.city, link, scanLine: t.scanToSee(invite.rsvpEnabled !== false),
       colors: design.colors, nameStyle: design.nameStyle, sample,
       fonts: { script: font('script', 'cursive'), display: font('display', 'serif'), body: font('body', 'sans-serif'), blessing: font('blessing', 'serif'), lang: font('lang', 'serif') },
     })
@@ -55,7 +64,7 @@ export function FamilyCardDialog({ invite, family, link, onClose, onSent, sample
       .then((blob) => { if (alive) { made = URL.createObjectURL(blob); setPng({ url: made, blob }); } })
       .catch((e) => alive && setError((e as Error).message));
     return () => { alive = false; if (made) URL.revokeObjectURL(made); };
-  }, [family, invite, link, design.colors, design.nameStyle, language, sample]);
+  }, [family, invite, link, design.colors, design.nameStyle, language, t, sample]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -73,7 +82,7 @@ export function FamilyCardDialog({ invite, family, link, onClose, onSent, sample
   const share = async () => {
     if (!png) return;
     const file = new File([png.blob], name, { type: 'image/jpeg' });
-    const data = { files: [file], text: familyMessage(invite, family, link) };
+    const data = { files: [file], text: familyMessage(invite, family, link, lang) };
     if (navigator.canShare?.(data)) {
       try { await navigator.share(data); onSent?.(); } catch { /* closed the share sheet */ }
     } else download();
