@@ -29,7 +29,10 @@ export async function proxy(req: NextRequest) {
 
   if (userId && isAuthPage) {
     const next = searchParams.get('next');
-    const safe = next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/dashboard';
+    // "Start designing free" links to /signup: logged in, that means "I want a new invite",
+    // so the dashboard can explain the one-invite rule if they already have one.
+    const fallback = pathname === '/signup' ? '/dashboard?new=1' : '/dashboard';
+    const safe = next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : fallback;
     return NextResponse.redirect(new URL(safe, req.url));
   }
 
