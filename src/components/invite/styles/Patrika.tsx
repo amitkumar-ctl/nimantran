@@ -34,9 +34,11 @@ function Hero({ invite, framed, H1, t }: StyleProps) {
         </H1>
         {invite.message && <p className="mt-5 max-w-sm font-josefin text-sm leading-relaxed opacity-70">{invite.message}</p>}
         <div className="mt-auto pt-10">
-          <div className="flex items-end justify-between gap-3">
-            <p className="font-bodoni leading-[0.8] font-bold text-inv-accent text-[88px] sm:text-[120px]" aria-hidden="true">{d.dd}.{d.mm}</p>
-            <p className="pb-1 text-right font-josefin text-[13px] leading-snug sm:text-[15px]">
+          {/* The day and month in figures, with the weekday, month, year and time beside them.
+              Sized by the frame, not the window, in previews; wraps rather than overflowing for long words (सोमवार, ஞாயிறு…). */}
+          <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+            <p className={`min-w-0 font-bodoni leading-[0.8] font-bold text-inv-accent ${framed ? 'text-[80px]' : 'text-[80px] sm:text-[120px]'}`} aria-hidden="true">{d.dd}.{d.mm}</p>
+            <p className={`ml-auto flex-none pb-1 text-right font-josefin leading-snug ${framed ? 'text-[13px]' : 'text-[13px] sm:text-[15px]'}`}>
               <time dateTime={invite.weddingDate}><Say text={d.weekday} lang={t.lang} /><br /><Say text={d.month} lang={t.lang} /> {d.year}</time>
               {invite.weddingTime && <><br />{formatTime(invite.weddingTime).toLowerCase()}{t.lang === 'en' && ' onwards'}</>}
             </p>
