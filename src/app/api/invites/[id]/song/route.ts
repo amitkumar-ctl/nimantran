@@ -8,9 +8,9 @@ import { readFile, removeFile, SONG_MAX_BYTES, SONG_MAX_SECONDS, SONG_TYPES, sto
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny';
 
 /*
- * The couple's song: a 28-second clip they chose from their phone and that
- * the phone turned into a small AAC file. Plays in the video invite and on the
- * animated invite page.
+ * The couple's song: the part they chose (5 to 24 seconds) from a song on
+ * their phone, which the phone turned into a small AAC file. Loops in the
+ * video invite and on the animated invite page.
  *   GET    → the clip: to the couple always; to anyone once the invite is published
  *   POST   → multipart "file" (audio/mp4) and "name" (the song's title) → { invite }
  *   DELETE → { invite }
@@ -62,7 +62,7 @@ export async function POST(req: Request, ctx: Ctx) {
   if (!SONG_TYPES.includes(file.type)) return error('Please choose the song again.', 422);
   if (file.size > SONG_MAX_BYTES) return error('That clip is too large. Please choose the song again.', 413);
   const name = String(form?.get('name') ?? '').trim().slice(0, 80) || 'Our song';
-  // A real audio clip, under 30 seconds (the phone makes 28s clips).
+  // A real audio clip, under 30 seconds (the phone makes clips of up to 24s).
   const seconds = await clipSeconds(file);
   if (seconds === null) return error('That song couldn’t be read. Please choose it again.', 422);
   if (seconds > SONG_MAX_SECONDS) return error(`Please choose a part under ${SONG_MAX_SECONDS} seconds.`, 422);
@@ -70,7 +70,7 @@ export async function POST(req: Request, ctx: Ctx) {
   const stored = await storeFile(`songs/${o.invite._id}.m4a`, file, 'audio/mp4', 'song');
   if ('error' in stored) return error(stored.error, 502);
   const old = o.invite.song?.url;
-  o.invite.set('song', { ...stored, name });
+  o.invite.set('song', { ...stored, name, seconds: Math.round(seconds * 10) / 10 });
   await o.invite.save();
   await removeFile(old);
   return json({ invite: toInviteData(o.invite.toObject()) });

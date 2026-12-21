@@ -1,10 +1,14 @@
 /*
  * The couple's song, prepared on their phone: decode the file they chose, cut
- * the part they picked (CLIP_SECONDS from `start`), fade it in and out, and
- * encode it as a small AAC file (~0.7 MB) to upload. Only this clip is stored.
+ * the part they picked (from `start` to `end`), soften its edges so it loops
+ * smoothly, and encode it as a small AAC file (under 0.4 MB) to upload. Only
+ * this part is stored; it loops in the video and on the animated page.
  */
-/** Under 30 seconds: long enough for the video (24s) and to loop on the animated page. */
-export const CLIP_SECONDS = 28;
+import { VIDEO_SECONDS } from './scene';
+
+/** The part they choose: at least 5 seconds, at most the length of the video. */
+export const MIN_CLIP_SECONDS = 5;
+export const MAX_CLIP_SECONDS = VIDEO_SECONDS;
 const RATE = 44100;
 
 export async function decodeSong(file: File): Promise<AudioBuffer> {
@@ -16,15 +20,16 @@ export async function decodeSong(file: File): Promise<AudioBuffer> {
   }
 }
 
-export async function makeClip(song: AudioBuffer, start: number): Promise<Blob> {
-  const length = Math.max(1, Math.min(CLIP_SECONDS, song.duration - start));
+export async function makeClip(song: AudioBuffer, start: number, end: number): Promise<Blob> {
+  const length = Math.max(1, Math.min(MAX_CLIP_SECONDS, end - start, song.duration - start));
   const ctx = new OfflineAudioContext(2, Math.ceil(length * RATE), RATE);
   const src = ctx.createBufferSource();
   src.buffer = song;
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0, 0);
-  gain.gain.linearRampToValueAtTime(1, Math.min(0.5, length / 4));
-  gain.gain.setValueAtTime(1, Math.max(0.5, length - 2.5));
+  // Short fades, so each repeat joins softly without a click.
+  gain.gain.linearRampToValueAtTime(1, 0.25);
+  gain.gain.setValueAtTime(1, length - 0.6);
   gain.gain.linearRampToValueAtTime(0, length);
   src.connect(gain).connect(ctx.destination);
   src.start(0, start, length);
@@ -44,8 +49,8 @@ export async function makeClip(song: AudioBuffer, start: number): Promise<Blob> 
   return new Blob([output.target.buffer!], { type: 'audio/mp4' });
 }
 
-/** "1:05" */
-export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/** "1:05", to the nearest second. */
+export const mmss = (s: number) => { const r = Math.round(s); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; };
 
 /** A title from the file name: "Din Shagna Da (Lyrics) - 128kbps.mp3" → "Din Shagna Da". */
 export const songTitle = (fileName: string) =>
