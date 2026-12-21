@@ -12,8 +12,10 @@ export type InviteData = InviteContent & {
   premium: boolean;
   /** Premium short name: getnimantran.com/<customSlug>. '' when not chosen. */
   customSlug: string;
-  /** The couple's photos for the video invite: an owner-only URL, '' when none. */
-  photos: { bride: string; groom: string };
+  /** The couple's photos for the video invite (owner-only URLs), with the round crop they chose. */
+  photos: { bride: InvitePhoto; groom: InvitePhoto };
+  /** The couple's song clip, for the video and the animated page; null when none. */
+  song: { url: string; name: string } | null;
 };
 
 export type InviteSummary = Pick<InviteData, 'id' | 'slug' | 'published' | 'partner1' | 'partner2' | 'weddingDate' | 'theme' | 'updatedAt' | 'rsvpEnabled' | 'premium' | 'customSlug' | 'createdAt'> & {
@@ -51,3 +53,6 @@ export type ShagunData = {
   createdAt: string;
 };
 
+/** A square crop of a photo, as fractions of its width (x, w) and height (y, h). */
+export type PhotoCrop = { x: number; y: number; w: number; h: number };
+export type InvitePhoto = { url: string; crop: PhotoCrop } | null;

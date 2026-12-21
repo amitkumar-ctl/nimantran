@@ -122,7 +122,8 @@ function Events({ invite, design, framed, link, H2, H3, t }: StyleProps) {
             return (
               <li key={ev.id} className={`relative mb-6 flex flex-wrap items-center gap-3 ${on ? '-ml-3 rounded-xl bg-inv-hero-via py-3.5 pr-3.5 pl-3 text-inv-hero-text' : ''}`}>
                 <span className={`absolute top-0 ${on ? '-left-8' : '-left-11'}`}><Bell gold={bell} /></span>
-                <div className="min-w-0 flex-1">
+                {/* Room for the name first; on narrow phones the buttons go underneath. */}
+                <div className="min-w-[11rem] flex-1">
                   <p className={`font-marcellus text-[13px] tracking-[0.06em] uppercase ${on ? 'text-inv-accent' : ''}`} style={on ? undefined : { color: c.alt }}>
                     <time dateTime={ev.date}><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>{ev.time && <> · {ev.time}</>}
                   </p>

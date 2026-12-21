@@ -120,8 +120,8 @@ export function sampleInvite(theme: Theme = 'royal'): InviteData {
     guestLang: '',
     tradition: '',
     animated: true,
-    music: '',
-    photos: { bride: '', groom: '' },
+    song: null,
+    photos: { bride: null, groom: null },
     updatedAt: '2026-10-20T00:00:00.000Z',
   };
 }

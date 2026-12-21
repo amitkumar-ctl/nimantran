@@ -24,7 +24,7 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 
 export function InviteIntro({ partner1, partner2, blessing, music, opening = true }: {
   partner1: string; partner2: string; blessing: string;
-  /** Track URL, or null for no music. */
+  /** The couple's song clip, or null for no music. */
   music: string | null;
   opening?: boolean;
 }) {

@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { cacheLife, cacheTag } from 'next/cache';
 import { connectDB } from './db';
 import { Invite } from './models/Invite';
-import type { InviteData } from './types';
+import type { InviteData, InvitePhoto, PhotoCrop } from './types';
 import { canShare } from './payments/config';
 
 export const inviteTag = (slug: string) => `invite:${slug}`;
@@ -11,13 +11,19 @@ export const inviteTag = (slug: string) => `invite:${slug}`;
 type InviteLike = Record<string, unknown> & { _id: { toString(): string }; updatedAt?: Date; createdAt?: Date };
 
 /** Mongoose document/lean object → plain serialisable InviteData. */
-/** Owner-only route for a stored photo, versioned so a new photo isn't served from cache. */
-const photoUrl = (id: string, which: string, p?: { url?: string; at?: Date | string } | null) =>
-  p?.url ? `/api/invites/${id}/photos/${which}?v=${new Date(p.at ?? 0).getTime()}` : '';
+type StoredPhoto = { url?: string; at?: Date | string; crop?: Partial<PhotoCrop> | null } | null;
+const FULL: PhotoCrop = { x: 0, y: 0, w: 1, h: 1 };
+/** Owner-only route for a stored photo (versioned so a new photo isn't served from cache), and its crop. */
+const photoUrl = (id: string, which: string, p?: StoredPhoto): InvitePhoto =>
+  p?.url
+    ? {
+        url: `/api/invites/${id}/photos/${which}?v=${new Date(p.at ?? 0).getTime()}`,
+        crop: p.crop && typeof p.crop.w === 'number' ? { ...FULL, ...p.crop } as PhotoCrop : FULL,
+      }
+    : null;
 
 export function toInviteData(doc: InviteLike): InviteData {
-  type StoredPhoto = { url?: string; at?: Date | string } | null;
-  const d = doc as unknown as Omit<InviteData, 'photos'> & { _id: { toString(): string }; updatedAt?: Date; photos?: { bride?: StoredPhoto; groom?: StoredPhoto } };
+  const d = doc as unknown as Omit<InviteData, 'photos' | 'song'> & { song?: { url?: string; at?: Date | string; name?: string } | null; _id: { toString(): string }; updatedAt?: Date; photos?: { bride?: StoredPhoto; groom?: StoredPhoto } };
   return {
     id: doc._id.toString(),
     slug: d.slug,
@@ -43,7 +49,7 @@ export function toInviteData(doc: InviteLike): InviteData {
     guestLang: d.guestLang ?? '',
     tradition: d.tradition ?? '',
     animated: d.animated !== false,
-    music: d.music ?? '',
+    song: d.song?.url ? { url: `/api/invites/${d._id.toString()}/song?v=${new Date(d.song.at ?? 0).getTime()}`, name: d.song.name ?? '' } : null,
     photos: {
       bride: photoUrl(doc._id.toString(), 'bride', d.photos?.bride),
       groom: photoUrl(doc._id.toString(), 'groom', d.photos?.groom),

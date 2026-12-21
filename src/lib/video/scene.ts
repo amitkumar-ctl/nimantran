@@ -12,6 +12,7 @@
  * Petals fall throughout.
  */
 import type { Colors } from '@/lib/templates/types';
+import type { PhotoCrop } from '@/lib/types';
 import { scriptOf } from '@/lib/templates/languages';
 import { diamond, fitSize, withAlpha } from '@/lib/family-card';
 
@@ -19,6 +20,23 @@ export const VIDEO_W = 720;
 export const VIDEO_H = 1280;
 export const VIDEO_FPS = 30;
 export const VIDEO_SECONDS = 24;
+
+export type VideoPhoto = { img: CanvasImageSource & { width: number; height: number }; crop: PhotoCrop };
+
+/**
+ * The couple's invite exactly as guests see it on a phone, as one tall
+ * picture 720 video pixels wide. When present, the video is made from it, so
+ * it always matches the design they chose.
+ */
+export type VideoPage = {
+  img: CanvasImageSource & { width: number; height: number };
+  /** Picture pixels per video pixel. */
+  scale: number;
+  /** Where the functions section starts and ends, in video pixels from the top. */
+  eventsTop: number; eventsEnd: number;
+  /** A soft, blurred copy of the top of the invite, behind the couple and the closing. */
+  backdrop: CanvasImageSource;
+};
 
 export type VideoFonts = { script: string; display: string; body: string; blessing: string; lang: string };
 
@@ -35,8 +53,11 @@ export type VideoInput = {
   /** e.g. getnimantran.com/amit-nikita */
   link: string;
   colors: Colors;
-  photos: { groom?: CanvasImageSource & { width: number; height: number }; bride?: CanvasImageSource & { width: number; height: number } };
+  /** The couple's photos, with the round crop they chose (fractions of each photo). */
+  photos: { groom?: VideoPhoto; bride?: VideoPhoto };
   fonts: VideoFonts;
+  /** The invite itself; without it the video uses its own drawn style. */
+  page?: VideoPage;
   /** Unpaid: SAMPLE across every frame. */
   sample: boolean;
 };
@@ -168,17 +189,18 @@ function sparkles(g: Ctx, k: Colors, cx: number, cy: number, p: number) {
 /** A round photo (or initials) inside a gold ring that draws itself. */
 function portrait(g: Ctx, input: VideoInput, which: 'groom' | 'bride', cx: number, cy: number, r: number, t: number, appear: number) {
   const k = input.colors;
-  const img = input.photos[which];
+  const photo = input.photos[which];
   g.save();
   g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.closePath();
   g.fillStyle = withAlpha(k.heroTo, 0.6); g.fill();
   g.clip();
-  if (img) {
-    // Cover the circle, with a slow Ken Burns zoom.
-    const zoom = 1.04 + 0.08 * clamp01((t - 4) / 8);
-    const scale = (Math.max((2 * r) / img.width, (2 * r) / img.height)) * zoom;
-    const w = img.width * scale, h = img.height * scale;
-    g.drawImage(img, cx - w / 2, cy - h / 2 - r * 0.06, w, h);
+  if (photo) {
+    // The couple's crop fills the circle, with a slow Ken Burns zoom into its centre.
+    const { img, crop } = photo;
+    const zoom = 1 + 0.08 * clamp01((t - 4) / 8);
+    const sw = (crop.w * img.width) / zoom, sh = (crop.h * img.height) / zoom;
+    const sx = crop.x * img.width + (crop.w * img.width - sw) / 2, sy = crop.y * img.height + (crop.h * img.height - sh) / 2;
+    g.drawImage(img, sx, sy, sw, sh, cx - r, cy - r, 2 * r, 2 * r);
   } else {
     const name = which === 'groom' ? input.partner1 : input.partner2;
     g.fillStyle = withAlpha(k.accent, 0.18); g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
@@ -303,6 +325,80 @@ function sceneClosing(g: Ctx, input: VideoInput, t: number, a: number) {
   g.restore();
 }
 
+// ---------------------------------------------------------------- made from the invite page
+
+/** Draw the page with video row `y` at the top of the frame, zoomed in about the centre. */
+function pageAt(g: Ctx, p: VideoPage, y: number, zoom = 1) {
+  const s = p.scale, pageH = p.img.height / s;
+  const w = VIDEO_W / zoom, h = VIDEO_H / zoom;
+  const sy = Math.max(0, Math.min(y, pageH - h));
+  const sh = Math.min(h, pageH - sy);
+  g.drawImage(p.img, ((VIDEO_W - w) / 2) * s, sy * s, w * s, sh * s, 0, 0, VIDEO_W, sh * zoom);
+}
+
+/** Two panels in the design's colours that part to reveal the invite. */
+function doors(g: Ctx, k: Colors, t: number, open: number) {
+  if (open >= 1) return;
+  const half = VIDEO_W / 2, shift = half * easeInOut(open);
+  g.save();
+  for (const side of [-1, 1]) {
+    const x = side < 0 ? -shift : half + shift;
+    const grad = g.createLinearGradient(0, 0, 0, VIDEO_H);
+    grad.addColorStop(0, k.heroFrom); grad.addColorStop(0.5, k.heroVia); grad.addColorStop(1, k.heroTo);
+    g.fillStyle = grad; g.fillRect(x, 0, half, VIDEO_H);
+    g.strokeStyle = withAlpha(k.accent, 0.7); g.lineWidth = 3;
+    g.strokeRect(x + 26, 26, half - 52, VIDEO_H - 52);
+    // The meeting edge, in gold.
+    g.fillStyle = k.accent; g.fillRect(side < 0 ? x + half - 2 : x - 2, 0, 4, VIDEO_H);
+  }
+  mandala(g, k, half, VIDEO_H / 2, 150, 1, t, 1 - clamp01(open * 3));
+  g.restore();
+}
+
+/** The top of the invite, revealed by the doors, drifting down to the end of its first screen. */
+function sceneInviteTop(g: Ctx, input: VideoInput, p: VideoPage, t: number, a: number) {
+  if (a <= 0) return;
+  const travel = Math.max(0, Math.min(p.eventsTop, p.img.height / p.scale) - VIDEO_H);
+  g.save(); g.globalAlpha = a;
+  pageAt(g, p, travel * easeInOut(prog(t, 2, 3.4)), 1.06 - 0.06 * easeOut(prog(t, 0.6, 2.4)));
+  doors(g, input.colors, t, prog(t, 0.6, 1.4));
+  g.restore();
+}
+
+/** Scroll through the invite's own functions section. */
+function scenePageEvents(g: Ctx, p: VideoPage, t: number, a: number) {
+  if (a <= 0) return;
+  const h = p.eventsEnd - p.eventsTop;
+  const from = h <= VIDEO_H ? p.eventsTop - (VIDEO_H - h) / 2 : p.eventsTop;
+  const to = h <= VIDEO_H ? from : p.eventsEnd - VIDEO_H;
+  g.save(); g.globalAlpha = a;
+  pageAt(g, p, from + (to - from) * easeInOut(prog(t, 12.4, 7.4)));
+  g.restore();
+}
+
+/** The blurred invite behind the couple and the closing, tinted with the design's own colour. */
+function pageBackdrop(g: Ctx, k: Colors, p: VideoPage, a: number) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a;
+  g.drawImage(p.backdrop, 0, 0, VIDEO_W, VIDEO_H);
+  g.fillStyle = withAlpha(k.heroTo, 0.72); g.fillRect(0, 0, VIDEO_W, VIDEO_H);
+  g.restore();
+}
+
+function drawFromPage(g: Ctx, input: VideoInput, p: VideoPage, t: number) {
+  const k = input.colors;
+  const couple = windowAlpha(t, 5.4, 12.2), events = windowAlpha(t, 11.6, 20.6), closing = windowAlpha(t, 20.2, VIDEO_SECONDS + 1);
+  const behind = Math.max(couple, closing);
+  pageBackdrop(g, k, p, behind);
+  sceneInviteTop(g, input, p, t, windowAlpha(t, -1, 6));
+  scenePageEvents(g, p, t, events);
+  if (behind > 0) { g.save(); g.globalAlpha = behind; frame(g, k); g.restore(); }
+  petals(g, k, t);
+  // The couple's scene runs 1.4 s later than in the drawn style.
+  sceneCouple(g, input, t - 1.4, couple);
+  sceneClosing(g, input, t, closing);
+}
+
 function watermark(g: Ctx, f: VideoFonts) {
   g.save();
   g.translate(VIDEO_W / 2, VIDEO_H / 2); g.rotate(-Math.PI / 6);
@@ -322,13 +418,17 @@ export function drawVideoFrame(g: Ctx, input: VideoInput, t: number) {
   g.save();
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   background(g, input.colors, t);
-  frame(g, input.colors);
-  petals(g, input.colors, t);
-  sceneOpening(g, input, t, windowAlpha(t, -1, 4.6));
-  sceneCouple(g, input, t, windowAlpha(t, 4.0, 11.2));
-  sceneDate(g, input, t, windowAlpha(t, 10.6, 15.9));
-  sceneFunctions(g, input, t, windowAlpha(t, 15.3, 21.0));
-  sceneClosing(g, input, t, windowAlpha(t, 20.4, VIDEO_SECONDS + 1));
+  if (input.page) {
+    drawFromPage(g, input, input.page, t);
+  } else {
+    frame(g, input.colors);
+    petals(g, input.colors, t);
+    sceneOpening(g, input, t, windowAlpha(t, -1, 4.6));
+    sceneCouple(g, input, t, windowAlpha(t, 4.0, 11.2));
+    sceneDate(g, input, t, windowAlpha(t, 10.6, 15.9));
+    sceneFunctions(g, input, t, windowAlpha(t, 15.3, 21.0));
+    sceneClosing(g, input, t, windowAlpha(t, 20.4, VIDEO_SECONDS + 1));
+  }
   // Fade to the darkest colour at the very end.
   const out = prog(t, VIDEO_SECONDS - 0.8, 0.8);
   if (out > 0) { g.fillStyle = withAlpha(input.colors.heroTo, out); g.fillRect(0, 0, VIDEO_W, VIDEO_H); }

@@ -268,9 +268,13 @@
   .lf-auto .lf-toggle:not(:checked) ~ .lf-cover .lf-flap { animation: lf-flap-open 0.8s ease 1.7s forwards; }
   .lf-auto .lf-toggle:not(:checked) ~ .lf-card { animation: lf-card-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 2.7s forwards; }
   @media (prefers-reduced-motion: reduce) {
-    .lf-auto .lf-cover { display: none; }
+    .lf-auto .lf-cover { display: none !important; }
     .lf-auto .lf-card { opacity: 1; transform: none; }
   }
+  /* The video invite's picture of the invite: still, with the envelope already open */
+  .nm-capture, .nm-capture * { animation: none !important; transition: none !important; }
+  .nm-capture .lf-cover { display: none !important; }
+  .nm-capture .lf-card { opacity: 1; transform: none; }
 }
 @keyframes lf-cover-out { to { opacity: 0; visibility: hidden; } }
 @keyframes lf-seal-break { to { transform: translate(-50%, -50%) scale(1.5) rotate(-12deg); opacity: 0; } }

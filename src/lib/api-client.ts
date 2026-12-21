@@ -1,5 +1,5 @@
 import type { BlessingData } from './blessings-shared';
-import type { InviteData, InviteSummary, PersonalInviteData, RsvpData, SessionUser, ShagunData } from './types';
+import type { InviteData, InviteSummary, PersonalInviteData, RsvpData, SessionUser, ShagunData, PhotoCrop } from './types';
 import type { InviteContent, PersonalEntry, Theme } from './validation';
 import type { PlanInfo } from './payments/plan';
 
@@ -68,14 +68,26 @@ export const api = {
     request<{ invite: InviteData }>(`/api/invites/${id}`, { method: 'PATCH', body: JSON.stringify(data) }).then((r) => r.invite),
   deleteInvite: (id: string) => request<{ ok: true }>(`/api/invites/${id}`, { method: 'DELETE' }),
   /** The couple's photo for the video invite (already resized on the phone). */
-  uploadPhoto: async (id: string, which: 'bride' | 'groom', photo: Blob) => {
+  uploadPhoto: async (id: string, which: 'bride' | 'groom', crop: PhotoCrop, photo?: Blob) => {
     const form = new FormData();
-    form.append('file', photo, `${which}.jpg`);
+    if (photo) form.append('file', photo, `${which}.jpg`);
+    form.append('crop', JSON.stringify(crop));
     const res = await fetch(`/api/invites/${id}/photos/${which}`, { method: 'POST', body: form });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new ApiError(body.message ?? 'Could not save the photo', res.status);
     return (body as { invite: InviteData }).invite;
   },
+  /** The couple's song clip (made on the phone) and its title. */
+  uploadSong: async (id: string, clip: Blob, name: string) => {
+    const form = new FormData();
+    form.append('file', clip, 'song.m4a');
+    form.append('name', name);
+    const res = await fetch(`/api/invites/${id}/song`, { method: 'POST', body: form });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new ApiError(body.message ?? 'Could not save the song', res.status);
+    return (body as { invite: InviteData }).invite;
+  },
+  deleteSong: (id: string) => request<{ invite: InviteData }>(`/api/invites/${id}/song`, { method: 'DELETE' }).then((r) => r.invite),
   deletePhoto: (id: string, which: 'bride' | 'groom') =>
     request<{ invite: InviteData }>(`/api/invites/${id}/photos/${which}`, { method: 'DELETE' }).then((r) => r.invite),
   listRsvps: (id: string) => request<{ rsvps: RsvpData[] }>(`/api/invites/${id}/rsvps`).then((r) => r.rsvps),
