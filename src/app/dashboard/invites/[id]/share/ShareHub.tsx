@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Clapperboard, Copy, ExternalLink, Loader2, Rocket, Send, Share2 } from 'lucide-react';
+import { Check, Copy, ExternalLink, Loader2, Rocket, Send, Share2 } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { QrCodeButton } from '@/components/invite/QrCodeButton';
@@ -13,6 +13,7 @@ import { langSharePath } from '@/lib/links';
 import { guestLangOf, guestText } from '@/lib/i18n/guest';
 import { getLanguage } from '@/lib/templates/languages';
 import { GuestLangSelect } from '@/components/invite/GuestLangSelect';
+import { VideoFeatureCard } from '@/components/video/VideoFeatureCard';
 import { rupees } from '@/lib/payments/plan';
 import { useEditorStore } from '@/stores/editor-store';
 
@@ -97,15 +98,8 @@ export function ShareHub({ id }: { id: string }) {
         </>
       )}
 
-      {/* A video of the invite for WhatsApp chats and Status. */}
-      <section className="card mt-4 flex flex-wrap items-center gap-4 p-5 sm:p-6" aria-labelledby="video-title">
-        <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-cream text-maroon"><Clapperboard className="h-6 w-6" /></span>
-        <div className="min-w-0 flex-1">
-          <h2 id="video-title" className="font-display text-2xl font-semibold text-maroon-900">Video invite</h2>
-          <p className="text-sm text-muted">A 24-second video with your photos and music, for WhatsApp chats and your Status.</p>
-        </div>
-        <PageLink href={`/dashboard/invites/${id}/video`} className="btn btn-outline">Make your video</PageLink>
-      </section>
+      {/* A video of the invite for WhatsApp chats and Status: our special feature. */}
+      <div className="mt-4"><VideoFeatureCard inv={inv} from="share" /></div>
 
       {/* Premium: your own short link (or the offer, for invites shared free before payments). */}
       {inv.published && <div className="mt-4"><LinkSection invite={inv} /></div>}

@@ -6,101 +6,58 @@
  * The video is made in their browser (lib/video/export.ts); free invites get
  * a watermarked sample, Premium the full video.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Clapperboard, Download, ImagePlus, Loader2, Music, Pause, Play, RotateCcw, Share2, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, Clapperboard, Crop, Download, ImagePlus, Loader2, Pause, Play, RotateCcw, Share2, Trash2, X } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
+import { SongPicker } from '@/components/video/SongPicker';
+import { useSearchParams } from 'next/navigation';
+import { PageLink } from '@/components/ui/PageLink';
+import { Palette, Sparkles } from 'lucide-react';
 import { getTemplate } from '@/lib/themes';
-import { guestTextFor, traditionOf } from '@/lib/i18n/guest';
-import { getLanguage, scriptProps } from '@/lib/templates/languages';
-import { formatTime } from '@/lib/format';
-import { sharePath } from '@/lib/links';
-import { musicUrl, trackFor, TRACKS } from '@/lib/music';
-import { drawVideoFrame, VIDEO_H, VIDEO_SECONDS, VIDEO_W, type VideoFonts, type VideoInput } from '@/lib/video/scene';
-import { loadPhoto, shrinkPhoto } from '@/lib/video/photo';
+import { useVideoInput } from '@/components/video/useVideoInput';
+import { CLIP_SECONDS } from '@/lib/video/song';
+import { drawVideoFrame, VIDEO_H, VIDEO_SECONDS, VIDEO_W, type VideoInput } from '@/lib/video/scene';
+import { shrinkPhoto } from '@/lib/video/photo';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
 import { rupees } from '@/lib/payments/plan';
 import { useEditorStore } from '@/stores/editor-store';
-import type { InviteData } from '@/lib/types';
+import type { InviteData, PhotoCrop } from '@/lib/types';
+import { cropStyle, PhotoCropper } from '@/components/video/PhotoCropper';
 
-const noSubscribe = () => () => {};
-const useOrigin = () => useSyncExternalStore(noSubscribe, () => window.location.origin, () => '');
-type Photos = VideoInput['photos'];
 type Which = 'groom' | 'bride';
-
-/** Everything the scene draws, from the saved invite. */
-function videoInput(inv: InviteData, origin: string, fonts: VideoFonts, photos: Photos, sample: boolean): VideoInput {
-  const design = getTemplate(inv.theme);
-  const t = guestTextFor(inv, design);
-  const [y, m, d] = inv.weddingDate.split('-').map(Number);
-  const weekday = t.days[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-  return {
-    partner1: inv.partner1, partner2: inv.partner2, blessing: inv.blessing,
-    invited: getLanguage(t.lang).invited,
-    weekday, day: d, month: t.months[m - 1], year: y,
-    time: inv.weddingTime ? formatTime(inv.weddingTime) : '',
-    place: [inv.venue, inv.city].filter(Boolean).join(', '),
-    celebrations: t.celebrations,
-    closing: inv.rsvpEnabled !== false ? t.willYouJoin : t.f.withBlessings,
-    and: t.weds,
-    events: inv.events.map((e) => ({ name: e.name, when: [t.shortDate(e.date), e.time ? formatTime(e.time) : ''].filter(Boolean).join(' · ') })),
-    link: `${origin}${sharePath(inv)}`.replace(/^https?:\/\//, ''),
-    colors: design.colors, photos, fonts, sample,
-  };
-}
 
 export function VideoStudio({ id }: { id: string }) {
   const qc = useQueryClient();
-  const origin = useOrigin();
   const plan = usePlan();
   const { data: inv, isPending, isError, error } = useQuery({ queryKey: queryKeys.invite(id), queryFn: () => api.getInvite(id) });
   const shareable = useCanShare(inv);
   const sample = shareable === false;
 
-  // Fonts: read the families the page uses, then make sure they're loaded.
-  const fontRefs = useRef<Record<keyof VideoFonts, HTMLSpanElement | null>>({ script: null, display: null, body: null, blessing: null, lang: null });
-  const [fonts, setFonts] = useState<VideoFonts | null>(null);
-  const design = inv ? getTemplate(inv.theme) : null;
-  const t = inv && design ? guestTextFor(inv, design) : null;
-  const langNative = t ? getLanguage(t.lang).native : '';
-  useEffect(() => {
-    if (!inv || !t) return;
-    let alive = true;
-    const read = (k: keyof VideoFonts, fallback: string) => (fontRefs.current[k] ? getComputedStyle(fontRefs.current[k]!).fontFamily : fallback);
-    const f: VideoFonts = { script: read('script', 'cursive'), display: read('display', 'serif'), body: read('body', 'sans-serif'), blessing: read('blessing', 'serif'), lang: read('lang', 'serif') };
-    const sampleText = `${inv.partner1}${inv.partner2}${t.celebrations}${t.willYouJoin}${getLanguage(t.lang).invited}${t.months.join('')}${t.days.join('')}`;
-    Promise.all([
-      document.fonts.load(`96px ${f.script}`, sampleText), document.fonts.load(`600 60px ${f.display}`, sampleText),
-      document.fonts.load(`italic 40px ${f.display}`, 'Aa'), document.fonts.load(`600 30px ${f.body}`, sampleText),
-      document.fonts.load(`50px ${f.blessing}`, inv.blessing || 'Aa'), document.fonts.load(`40px ${f.lang}`, sampleText),
-    ]).catch(() => {}).then(() => alive && setFonts(f));
-    return () => { alive = false; };
-  }, [inv, t]);
-
-  // Photos as bitmaps for drawing (re-loaded when one changes).
-  const [photos, setPhotos] = useState<Photos>({});
-  const photoKey = `${inv?.photos.groom}|${inv?.photos.bride}`;
-  useEffect(() => {
-    if (!inv) return;
-    let alive = true;
-    Promise.all([loadPhoto(inv.photos.groom), loadPhoto(inv.photos.bride)]).then(([groom, bride]) => alive && setPhotos({ groom, bride }));
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when a photo URL changes
-  }, [photoKey]);
-
-  const input = useMemo(() => (inv && fonts ? videoInput(inv, origin, fonts, photos, sample) : null), [inv, fonts, photos, origin, sample]);
-  const track = inv && design ? trackFor(inv.music, traditionOf(inv, design)) : null;
+  const { input, probes } = useVideoInput(inv, sample);
+  // Back to where the couple came from.
+  const from = useSearchParams().get('from');
+  const back = from === 'share' ? { href: `/dashboard/invites/${id}/share`, label: 'Back to Share' }
+    : from === 'edit' ? { href: `/dashboard/invites/${id}/edit`, label: 'Back to editing' }
+    : { href: `/dashboard/invites/${id}`, label: 'Back to My invite' };
+  const music = inv?.song?.url ?? null;
 
   if (isPending) return <div className="container-page py-10"><div className="card h-96 animate-pulse" /></div>;
   if (isError) return <div className="container-page py-10"><p className="card p-6 text-red-800" role="alert">{error.message}</p></div>;
 
-  const blessingFont = scriptProps(inv.blessing).className || 'font-display';
-  const langFont = scriptProps(langNative, t?.lang).className || 'font-display';
-
   return (
     <div className="container-page py-8 sm:py-10">
-      <h1 className="flex items-center gap-2 font-display text-4xl font-semibold text-maroon-900"><Clapperboard className="h-7 w-7 text-gold" /> Video invite</h1>
-      <p className="mt-1 max-w-2xl text-muted">A {VIDEO_SECONDS}-second video of your invite, with your photos and music, to send on WhatsApp or post as your Status. Changes you make to your invite show up here.</p>
+      <PageLink href={back.href} className="btn btn-ghost btn-sm -ml-2 mb-3"><ArrowLeft className="h-4 w-4" /> {back.label}</PageLink>
+      <header className="relative overflow-hidden rounded-3xl border border-gold/40 bg-[radial-gradient(120%_120%_at_0%_0%,#5a1220_0%,#2c0710_55%,#1a050b_100%)] px-5 py-6 text-cream sm:px-8 sm:py-8">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-20 -right-10 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
+        <p className="relative inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-gold-200">
+          <Sparkles className="h-3.5 w-3.5" /> Nimantran special
+        </p>
+        <h1 className="relative mt-2 flex items-center gap-2.5 font-display text-4xl font-semibold text-gold-200 sm:text-5xl"><Clapperboard className="h-8 w-8" /> Video invite</h1>
+        <p className="relative mt-2 max-w-2xl text-cream/80">
+          Your invite as a {VIDEO_SECONDS}-second film, in the design you chose: your photos, your song and every function, ready for WhatsApp Status and chats. Changes you make to your invite show up here.
+        </p>
+      </header>
       {sample && plan && (
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-gold bg-[#fff8e8] p-4">
           <p className="min-w-0 flex-1 text-sm text-ink/85">Free invites get a <b>sample</b> with a watermark. Publish with Premium for the full video, without the watermark.</p>
@@ -109,23 +66,27 @@ export function VideoStudio({ id }: { id: string }) {
       )}
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-        {/* A new track starts a fresh preview (and stops the old music). */}
-        <Preview key={track?.id ?? 'none'} input={input} music={track ? musicUrl(track.id) : null} />
+        {/* A new song starts a fresh preview (and stops the old one). */}
+        <div>
+          <Preview key={music ?? 'none'} input={input} music={music} />
+          {/* The video is made from the invite itself, so its look comes from the invite's design. */}
+          <p className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm">
+            <span className="min-w-0 text-ink/80">Design: <b className="text-ink">{getTemplate(inv.theme).name}</b></span>
+            <PageLink href={`/dashboard/invites/${id}/edit?from=video#design`} className="inline-flex items-center gap-1.5 font-semibold text-maroon underline underline-offset-2">
+              <Palette className="h-4 w-4" /> Change design
+            </PageLink>
+          </p>
+        </div>
         <div className="space-y-5">
           <PhotosStep inv={inv} onSaved={(updated) => { qc.setQueryData(queryKeys.invite(id), updated); useEditorStore.getState().patchSaved({ photos: updated.photos }); }} />
-          <MusicStep inv={inv} current={track?.id ?? 'none'} onSaved={(updated) => { qc.setQueryData(queryKeys.invite(id), updated); useEditorStore.getState().patchSaved({ music: updated.music }); }} />
-          <ExportStep inv={inv} input={input} music={track ? musicUrl(track.id) : null} sample={sample} />
+          <Step n={2} title="Music" hint={`Optional. A song from your phone; you choose the ${CLIP_SECONDS} seconds to use. It also plays when guests open your animated invite.`}>
+            <SongPicker inv={inv} onSaved={(updated) => { qc.setQueryData(queryKeys.invite(id), updated); useEditorStore.getState().patchSaved({ song: updated.song }); }} />
+          </Step>
+          <ExportStep inv={inv} input={input} music={music} sample={sample} />
         </div>
       </div>
 
-      {/* Font probes: the video uses the same fonts as the invite. */}
-      <div aria-hidden="true" className="pointer-events-none absolute h-0 overflow-hidden opacity-0">
-        <span ref={(el) => { fontRefs.current.script = el; }} className="font-script">a</span>
-        <span ref={(el) => { fontRefs.current.display = el; }} className="font-display">a</span>
-        <span ref={(el) => { fontRefs.current.body = el; }} className="font-sans">a</span>
-        <span ref={(el) => { fontRefs.current.blessing = el; }} className={blessingFont}>a</span>
-        <span ref={(el) => { fontRefs.current.lang = el; }} className={langFont}>a</span>
-      </div>
+      {probes}
     </div>
   );
 }
@@ -224,55 +185,55 @@ function PhotosStep({ inv, onSaved }: { inv: InviteData; onSaved: (inv: InviteDa
 
 function PhotoSlot({ inv, which, name, onSaved }: { inv: InviteData; which: Which; name: string; onSaved: (inv: InviteData) => void }) {
   const input = useRef<HTMLInputElement>(null);
-  const url = inv.photos[which];
-  const upload = useMutation({
-    mutationFn: async (file: File) => api.uploadPhoto(inv.id, which, await shrinkPhoto(file)),
-    onSuccess: onSaved,
+  const photo = inv.photos[which];
+  // Choosing a photo opens the cropper; the photo is saved with its crop. "Adjust" re-crops the saved one.
+  const [cropping, setCropping] = useState<{ src: string; file?: Blob; initial?: PhotoCrop } | null>(null);
+  const [prepErr, setPrepErr] = useState('');
+  const close = () => { if (cropping?.file) URL.revokeObjectURL(cropping.src); setCropping(null); };
+  const save = useMutation({
+    mutationFn: (crop: PhotoCrop) => api.uploadPhoto(inv.id, which, crop, cropping?.file),
+    onSuccess: (updated) => { onSaved(updated); close(); },
   });
   const remove = useMutation({ mutationFn: () => api.deletePhoto(inv.id, which), onSuccess: onSaved });
-  const busy = upload.isPending || remove.isPending;
+  const choose = async (file: File) => {
+    setPrepErr('');
+    try {
+      const blob = await shrinkPhoto(file, 1600); // enough detail to zoom in on a face
+      setCropping({ src: URL.createObjectURL(blob), file: blob });
+    } catch (e) {
+      setPrepErr((e as Error).message);
+    }
+  };
+  const busy = save.isPending || remove.isPending;
   return (
     <div className="flex flex-col items-center text-center">
-      <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label={`${url ? 'Change' : 'Add'} ${name}’s photo`}
-        className="relative grid h-28 w-28 place-items-center overflow-hidden rounded-full border-2 border-dashed border-gold bg-cream text-maroon transition hover:border-maroon sm:h-32 sm:w-32">
-        {/* eslint-disable-next-line @next/next/no-img-element -- private, owner-only image */}
-        {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <ImagePlus className="h-8 w-8" />}
+      <button type="button" onClick={() => (photo ? setCropping({ src: photo.url, initial: photo.crop }) : input.current?.click())} disabled={busy}
+        aria-label={photo ? `Adjust ${name}’s photo` : `Add ${name}’s photo`}
+        className="relative grid h-28 w-28 place-items-center overflow-hidden rounded-full border-2 border-dashed border-gold bg-cream bg-no-repeat text-maroon transition hover:border-maroon sm:h-32 sm:w-32"
+        style={photo ? cropStyle(photo.url, photo.crop) : undefined}>
+        {!photo && <ImagePlus className="h-8 w-8" />}
         {busy && <span className="absolute inset-0 grid place-items-center bg-white/70"><Loader2 className="h-6 w-6 animate-spin" /></span>}
       </button>
       <p className="mt-2 font-semibold">{name}</p>
-      <div className="mt-1 flex gap-1">
-        <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => input.current?.click()}>{url ? 'Change' : 'Add photo'}</button>
-        {url && <button type="button" className="btn btn-ghost btn-sm px-2 text-red-700" disabled={busy} onClick={() => remove.mutate()} aria-label={`Remove ${name}’s photo`}><Trash2 className="h-4 w-4" /></button>}
+      <div className="mt-1 flex flex-wrap justify-center gap-1">
+        {photo ? (
+          <>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setCropping({ src: photo.url, initial: photo.crop })}><Crop className="h-3.5 w-3.5" /> Adjust</button>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => input.current?.click()}>Change</button>
+            <button type="button" className="btn btn-ghost btn-sm px-2 text-red-700" disabled={busy} onClick={() => remove.mutate()} aria-label={`Remove ${name}’s photo`}><Trash2 className="h-4 w-4" /></button>
+          </>
+        ) : (
+          <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => input.current?.click()}>Add photo</button>
+        )}
       </div>
-      {(upload.isError || remove.isError) && <p className="mt-1 text-xs text-red-700" role="alert">{(upload.error ?? remove.error)?.message}</p>}
+      {(prepErr || remove.isError) && <p className="mt-1 text-xs text-red-700" role="alert">{prepErr || remove.error?.message}</p>}
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/*" className="hidden"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ''; }} />
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) choose(f); e.target.value = ''; }} />
+      {cropping && (
+        <PhotoCropper src={cropping.src} name={name} initial={cropping.initial} busy={save.isPending} error={save.isError ? save.error.message : undefined}
+          onCancel={() => { if (!save.isPending) close(); }} onDone={(crop) => save.mutate(crop)} />
+      )}
     </div>
-  );
-}
-
-function MusicStep({ inv, current, onSaved }: { inv: InviteData; current: string; onSaved: (inv: InviteData) => void }) {
-  const save = useMutation({ mutationFn: (music: string) => api.updateInvite(inv.id, { music }), onSuccess: onSaved });
-  const options = [...TRACKS.map((t) => ({ id: t.id, name: t.name, note: t.note })), { id: 'none', name: 'No music', note: 'A silent video' }];
-  return (
-    <Step n={2} title="Music" hint="Original music made for Nimantran, free to post anywhere. Your animated invite page plays the same track.">
-      <div role="radiogroup" aria-label="Music" className="grid gap-2 sm:grid-cols-2">
-        {options.map((o) => {
-          const on = current === o.id;
-          return (
-            <button key={o.id} type="button" role="radio" aria-checked={on} disabled={save.isPending} onClick={() => !on && save.mutate(o.id)}
-              className={`flex items-start gap-3 rounded-xl border-2 bg-white p-3 text-left transition hover:border-gold ${on ? 'border-maroon' : 'border-line'}`}>
-              <span className={`mt-0.5 grid h-5 w-5 flex-none place-items-center rounded-full border-2 ${on ? 'border-maroon bg-maroon text-white' : 'border-line'}`}>{on && <Check className="h-3 w-3" />}</span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-1.5 font-semibold text-ink">{o.id !== 'none' && <Music className="h-3.5 w-3.5 text-gold" />}{o.name}</span>
-                <span className="block text-xs text-muted">{o.note}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      {save.isError && <p className="mt-2 text-sm text-red-700" role="alert">{save.error.message}</p>}
-    </Step>
   );
 }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
 import { Check, ChevronDown, ChevronUp, Compass, Eye, Loader2, Pencil, Plus, Rocket, Trash2 } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { useEditorStore } from '@/stores/editor-store';
@@ -18,7 +19,7 @@ import { DeleteInvite } from '@/components/invite/DeleteInvite';
 import { getTemplate } from '@/lib/themes';
 import { BLESSING_SUGGESTIONS, DEFAULT_BLESSINGS, getLanguage, LANGUAGES, TRADITIONS } from '@/lib/templates/languages';
 import { guestLangOf, traditionOf } from '@/lib/i18n/guest';
-import { TRACKS, trackFor } from '@/lib/music';
+import { SongPicker } from '@/components/video/SongPicker';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { EDITOR_TOUR } from '@/components/tour/tours';
 import { LinkSection } from '@/components/premium/LinkSection';
@@ -38,6 +39,8 @@ export function InviteEditor({ id }: { id: string }) {
   const { draft, dirty, load, markSaved } = useEditorStore();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<'edit' | 'preview'>('edit');
+  // From the Video invite page's "Change design": Done goes back there.
+  const fromVideo = useSearchParams().get('from') === 'video';
 
   // Load server data into the draft (only when switching invites, so a
   // background refetch never wipes unsaved typing).
@@ -53,6 +56,12 @@ export function InviteEditor({ id }: { id: string }) {
     window.addEventListener('beforeunload', h);
     return () => window.removeEventListener('beforeunload', h);
   }, [dirty]);
+
+  // Links like /edit#design open at that section once the form is on the page.
+  const hasDraft = !!draft;
+  useEffect(() => {
+    if (hasDraft && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [hasDraft]);
 
   const save = useMutation({
     mutationFn: (extra: { published?: boolean }) => {
@@ -84,8 +93,9 @@ export function InviteEditor({ id }: { id: string }) {
   return (
     <div className="pb-24 lg:pb-10">
       <EditorTopBar draft={draft} dirty={dirty} saving={save.isPending} onSave={(extra) => save.mutate(extra)} saveError={save.isError ? save.error.message : ''}
+        toVideo={fromVideo}
         onDone={() => {
-          const back = () => goToPage(`/dashboard/invites/${id}`);
+          const back = () => goToPage(fromVideo ? `/dashboard/invites/${id}/video` : `/dashboard/invites/${id}`);
           if (dirty) save.mutate({}, { onSuccess: back }); else back();
         }} />
       {/* First time in the editor: a short guided tour of every feature. */}
@@ -131,8 +141,8 @@ export function InviteEditor({ id }: { id: string }) {
  * Editor's own bar: just the invite's state and Save / Publish. Sharing,
  * guests, shagun and blessings live in the main menu.
  */
-function EditorTopBar({ draft, dirty, saving, onSave, onDone, saveError }: {
-  draft: InviteData; dirty: boolean; saving: boolean; onSave: (extra: { published?: boolean }) => void; onDone: () => void; saveError: string;
+function EditorTopBar({ draft, dirty, saving, onSave, onDone, saveError, toVideo }: {
+  draft: InviteData; dirty: boolean; saving: boolean; onSave: (extra: { published?: boolean }) => void; onDone: () => void; saveError: string; toVideo: boolean;
 }) {
   const shareable = useCanShare(draft);
   const plan = usePlan();
@@ -171,7 +181,7 @@ function EditorTopBar({ draft, dirty, saving, onSave, onDone, saveError }: {
           )}
           {/* Back to the preview of My invite; saves first so nothing typed is lost. */}
           <button type="button" data-tour="ed-done" className="btn btn-outline btn-sm" disabled={saving} onClick={onDone}>
-            <Check className="h-4 w-4" /> {dirty ? 'Save & done' : 'Done'}
+            <Check className="h-4 w-4" /> {toVideo ? (dirty ? 'Save & back to video' : 'Back to video') : dirty ? 'Save & done' : 'Done'}
           </button>
         </div>
       </div>
@@ -180,9 +190,9 @@ function EditorTopBar({ draft, dirty, saving, onSave, onDone, saveError }: {
   );
 }
 
-function Section({ title, hint, tour, children }: { title: string; hint?: string; tour?: string; children: React.ReactNode }) {
+function Section({ id, title, hint, tour, children }: { id?: string; title: string; hint?: string; tour?: string; children: React.ReactNode }) {
   return (
-    <section data-tour={tour} className="card p-5 sm:p-6">
+    <section id={id} data-tour={tour} className="card scroll-mt-4 p-5 sm:p-6">
       <h2 className="font-display text-2xl font-semibold text-maroon-900">{title}</h2>
       {hint && <p className="mb-4 text-sm text-muted">{hint}</p>}
       <div className={hint ? '' : 'mt-4'}>{children}</div>
@@ -200,28 +210,25 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   );
 }
 
-/** The Premium animated opening and its music (lib/music.ts). */
+/** The Premium animated opening, and the couple's song (saved at once, not with the draft). */
 function AnimationFields() {
-  const { draft, update } = useEditorStore();
+  const { draft, update, patchSaved } = useEditorStore();
+  const qc = useQueryClient();
   if (!draft) return null;
-  const auto = trackFor('', traditionOf({ ...draft, tradition: draft.tradition }, getTemplate(draft.theme)));
   return (
     <div className="space-y-4">
       <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-cream/50 p-3.5">
         <input type="checkbox" className="mt-0.5 h-5 w-5 flex-none accent-maroon" checked={draft.animated !== false} onChange={(e) => update({ animated: e.target.checked })} />
         <span>
-          <span className="block font-semibold text-ink">Animated opening with music</span>
+          <span className="block font-semibold text-ink">Animated opening</span>
           <span className="block text-sm text-muted">{draft.premium ? 'Guests see it when they open your link.' : 'Guests see it once your invite is published with Premium.'} Open your live invite to watch it.</span>
         </span>
       </label>
-      <Field id="music" label="Music">
-        <select id="music" className="input" value={draft.music ?? ''} disabled={draft.animated === false} onChange={(e) => update({ music: e.target.value })}>
-          <option value="">Suits your tradition ({auto?.name})</option>
-          {TRACKS.map((t) => <option key={t.id} value={t.id}>{t.name}: {t.note}</option>)}
-          <option value="none">No music</option>
-        </select>
-      </Field>
-      <p className="text-sm"><PageLink href={`/dashboard/invites/${draft.id}/video`} className="font-semibold text-maroon underline underline-offset-2">Make a video invite</PageLink> <span className="text-muted">with your photos and this music, for WhatsApp.</span></p>
+      <div>
+        <p className="label">Music (optional)</p>
+        <SongPicker inv={draft} onSaved={(saved) => { qc.setQueryData(queryKeys.invite(draft.id), saved); patchSaved({ song: saved.song }); }} />
+      </div>
+      <p className="text-sm"><PageLink href={`/dashboard/invites/${draft.id}/video?from=edit`} className="font-semibold text-maroon underline underline-offset-2">Make a video invite</PageLink> <span className="text-muted">with your photos and this song, for WhatsApp.</span></p>
     </div>
   );
 }
@@ -292,7 +299,7 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
         </div>
       </Section>
 
-      <Section title="Design" tour="ed-design">
+      <Section id="design" title="Design" tour="ed-design">
         <TemplateBrowser mode="pick" pageSize={8} selected={draft.theme} onSelect={(theme) => update({
           theme,
           // Swap the top line to the new design's language, unless the couple wrote their own.
@@ -304,7 +311,7 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
         <LanguageFields />
       </Section>
 
-      <Section title="Animation & music" tour="ed-animation" hint="Premium: guests open your invite with a short animation and falling petals, with music they can pause. The same music plays in your video invite.">
+      <Section title="Animation & music" tour="ed-animation" hint="Premium: guests open your invite with a short animation and falling petals, and your song if you add one (they can pause it). The same song plays in your video invite.">
         <AnimationFields />
       </Section>
 

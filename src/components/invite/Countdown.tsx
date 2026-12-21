@@ -36,14 +36,14 @@ export function Countdown({ date, time, compact = false, variant = 'boxes', clas
   if (variant === 'text') {
     const days = Math.ceil(left / 86_400_000);
     return (
-      <p className={className} role="timer" aria-label={t.timeUntil}>
+      <p className={className} role="timer" aria-label={t.timeUntil} data-video-skip>
         {now === null ? '\u00a0' : <Say text={days <= 1 ? t.tomorrow : t.daysToGo(days)} lang={t.lang} />}
       </p>
     );
   }
 
   return (
-    <div className={`grid w-full grid-cols-4 gap-2 ${className ?? (compact ? 'mt-6 max-w-[280px]' : 'mt-6 max-w-[280px] sm:mt-8 sm:max-w-[356px] sm:gap-3')}`} role="timer" aria-label={t.timeUntil}>
+    <div className={`grid w-full grid-cols-4 gap-2 ${className ?? (compact ? 'mt-6 max-w-[280px]' : 'mt-6 max-w-[280px] sm:mt-8 sm:max-w-[356px] sm:gap-3')}`} role="timer" aria-label={t.timeUntil} data-video-skip>
       {UNITS.map(([label, ms], i) => {
         const bigger = i === 0 ? Infinity : UNITS[i - 1][1];
         const value = Math.floor((left % bigger) / ms);

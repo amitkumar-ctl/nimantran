@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { DEFAULT_THEME, isTheme, type Theme } from './themes';
 import { isLangCode, isTradition } from './templates/languages';
-import { isTrackId } from './music';
 
 // Shared by the API (server-side validation) and the forms (client-side).
 
@@ -41,10 +40,8 @@ export const inviteContentSchema = z.object({
   guestLang: z.union([z.literal(''), z.string().refine(isLangCode, 'Pick a language')]).default(''),
   /** The wedding's tradition, for words like Shagun / Salami / Gifts. '' = what the design implies. */
   tradition: z.union([z.literal(''), z.string().refine(isTradition, 'Pick a tradition')]).default(''),
-  /** Premium: the invite opens with an animation, petals and music. */
+  /** Premium: the invite opens with an animation and petals, and the couple's song if they added one. */
   animated: z.boolean().default(true),
-  /** Background music: '' = suits the tradition, 'none' = silence, else a track id (lib/music.ts). */
-  music: z.union([z.literal(''), z.literal('none'), z.string().refine(isTrackId, 'Pick a track')]).default(''),
 });
 
 /** Names, date and design, plus what the start questions chose (language, tradition, top line); the rest is pre-filled. */
