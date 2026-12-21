@@ -23,7 +23,7 @@ const photoUrl = (id: string, which: string, p?: StoredPhoto): InvitePhoto =>
     : null;
 
 export function toInviteData(doc: InviteLike): InviteData {
-  const d = doc as unknown as Omit<InviteData, 'photos' | 'song'> & { song?: { url?: string; at?: Date | string; name?: string } | null; _id: { toString(): string }; updatedAt?: Date; photos?: { bride?: StoredPhoto; groom?: StoredPhoto } };
+  const d = doc as unknown as Omit<InviteData, 'photos' | 'song'> & { song?: { url?: string; at?: Date | string; name?: string; seconds?: number } | null; _id: { toString(): string }; updatedAt?: Date; photos?: { bride?: StoredPhoto; groom?: StoredPhoto } };
   return {
     id: doc._id.toString(),
     slug: d.slug,
@@ -49,7 +49,7 @@ export function toInviteData(doc: InviteLike): InviteData {
     guestLang: d.guestLang ?? '',
     tradition: d.tradition ?? '',
     animated: d.animated !== false,
-    song: d.song?.url ? { url: `/api/invites/${d._id.toString()}/song?v=${new Date(d.song.at ?? 0).getTime()}`, name: d.song.name ?? '' } : null,
+    song: d.song?.url ? { url: `/api/invites/${d._id.toString()}/song?v=${new Date(d.song.at ?? 0).getTime()}`, name: d.song.name ?? '', seconds: d.song.seconds ?? 28 } : null,
     photos: {
       bride: photoUrl(doc._id.toString(), 'bride', d.photos?.bride),
       groom: photoUrl(doc._id.toString(), 'groom', d.photos?.groom),

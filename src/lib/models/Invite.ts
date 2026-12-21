@@ -42,7 +42,7 @@ const inviteSchema = new Schema(
     // Premium animated invite page.
     animated: { type: Boolean, default: true },
     // The couple's song: a ~40s clip they chose from their phone, for the video and the animated page.
-    song: { url: String, access: String, at: Date, name: String },
+    song: { url: String, access: String, at: Date, name: String, seconds: Number },
     // The couple's photos for the video invite. Private: only the couple's own route serves them.
     photos: {
       bride: { url: String, access: String, at: Date, crop: { x: Number, y: Number, w: Number, h: Number } },

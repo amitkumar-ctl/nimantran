@@ -15,7 +15,7 @@ export type InviteData = InviteContent & {
   /** The couple's photos for the video invite (owner-only URLs), with the round crop they chose. */
   photos: { bride: InvitePhoto; groom: InvitePhoto };
   /** The couple's song clip, for the video and the animated page; null when none. */
-  song: { url: string; name: string } | null;
+  song: { url: string; name: string; /** Length of the part they chose; it loops in the video. */ seconds: number } | null;
 };
 
 export type InviteSummary = Pick<InviteData, 'id' | 'slug' | 'published' | 'partner1' | 'partner2' | 'weddingDate' | 'theme' | 'updatedAt' | 'rsvpEnabled' | 'premium' | 'customSlug' | 'createdAt'> & {

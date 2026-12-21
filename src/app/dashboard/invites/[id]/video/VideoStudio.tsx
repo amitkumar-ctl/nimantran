@@ -16,7 +16,7 @@ import { PageLink } from '@/components/ui/PageLink';
 import { Palette, Sparkles } from 'lucide-react';
 import { getTemplate } from '@/lib/themes';
 import { useVideoInput } from '@/components/video/useVideoInput';
-import { CLIP_SECONDS } from '@/lib/video/song';
+import { MAX_CLIP_SECONDS } from '@/lib/video/song';
 import { drawVideoFrame, VIDEO_H, VIDEO_SECONDS, VIDEO_W, type VideoInput } from '@/lib/video/scene';
 import { shrinkPhoto } from '@/lib/video/photo';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
@@ -79,7 +79,7 @@ export function VideoStudio({ id }: { id: string }) {
         </div>
         <div className="space-y-5">
           <PhotosStep inv={inv} onSaved={(updated) => { qc.setQueryData(queryKeys.invite(id), updated); useEditorStore.getState().patchSaved({ photos: updated.photos }); }} />
-          <Step n={2} title="Music" hint={`Optional. A song from your phone; you choose the ${CLIP_SECONDS} seconds to use. It also plays when guests open your animated invite.`}>
+          <Step n={2} title="Music" hint={`Optional. A song from your phone; you choose the part to use (up to ${MAX_CLIP_SECONDS} seconds), and it plays in a loop through the video. It also plays when guests open your animated invite.`}>
             <SongPicker inv={inv} onSaved={(updated) => { qc.setQueryData(queryKeys.invite(id), updated); useEditorStore.getState().patchSaved({ song: updated.song }); }} />
           </Step>
           <ExportStep inv={inv} input={input} music={music} sample={sample} />
@@ -92,6 +92,9 @@ export function VideoStudio({ id }: { id: string }) {
 }
 
 /** The canvas preview, with music, play/pause and a scrubber. */
+/** Where in the looping song part the video's moment `at` falls. */
+const partAt = (a: HTMLAudioElement, at: number) => (a.duration > 0 ? at % a.duration : at);
+
 function Preview({ input, music }: { input: VideoInput | null; music: string | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -105,37 +108,59 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
   }, [input]);
   useEffect(() => { if (!playing) draw(time); }, [draw, time, playing]);
 
+  // The song, held in memory so the preview can start it from any point.
+  useEffect(() => {
+    if (!music) return;
+    let alive = true, url = '';
+    fetch(music).then((r) => (r.ok ? r.blob() : null)).then((blob) => {
+      if (!alive || !blob) return;
+      url = URL.createObjectURL(blob);
+      const a = new Audio(url);
+      a.preload = 'auto'; a.loop = true;
+      audio.current = a;
+    }).catch(() => {});
+    return () => { alive = false; audio.current?.pause(); audio.current = null; if (url) URL.revokeObjectURL(url); };
+  }, [music]);
+
+  // The clock decides where the video is; the song follows it.
+  const startAt = (from: number) => {
+    clock.current = { start: performance.now(), from };
+    const a = audio.current;
+    if (a) { a.currentTime = partAt(a, from); a.volume = Math.max(0, Math.min(1, from / 0.6, (VIDEO_SECONDS - from) / 2)); a.play().catch(() => {}); }
+  };
+  const stop = () => { audio.current?.pause(); setPlaying(false); };
+
   useEffect(() => {
     if (!playing) return;
     let raf = 0;
-    const a = audio.current;
     const tick = () => {
       const c = clock.current!;
-      const at = a && music && !a.paused ? a.currentTime : c.from + (performance.now() - c.start) / 1000;
-      if (at >= VIDEO_SECONDS) { setPlaying(false); setTime(VIDEO_SECONDS); return; }
-      if (a) a.volume = Math.min(1, at / 0.6, (VIDEO_SECONDS - at) / 2);
+      const at = c.from + (performance.now() - c.start) / 1000;
+      const a = audio.current;
+      // The end: the picture and the song stop together.
+      if (at >= VIDEO_SECONDS) { a?.pause(); setPlaying(false); setTime(VIDEO_SECONDS); return; }
+      if (a) {
+        a.volume = Math.max(0, Math.min(1, at / 0.6, (VIDEO_SECONDS - at) / 2));
+        // The part loops: keep it where the video is, allowing for the wrap-around.
+        const want = partAt(a, at), d = Math.abs(a.currentTime - want);
+        if (!a.paused && Math.min(d, (a.duration || Infinity) - d) > 0.3) a.currentTime = want;
+      }
       draw(at); setTime(at);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, draw, music]);
+  }, [playing, draw]);
 
   const play = () => {
-    const from = time >= VIDEO_SECONDS - 0.05 ? 0 : time;
-    clock.current = { start: performance.now(), from };
-    if (music) {
-      if (!audio.current || audio.current.dataset.src !== music) {
-        audio.current?.pause();
-        audio.current = new Audio(music); audio.current.dataset.src = music; audio.current.loop = true;
-      }
-      audio.current.currentTime = from;
-      audio.current.play().catch(() => {});
-    }
+    startAt(time >= VIDEO_SECONDS - 0.05 ? 0 : time);
     setPlaying(true);
   };
-  const pause = () => { audio.current?.pause(); setPlaying(false); };
-  useEffect(() => () => audio.current?.pause(), []);
+  // Picking a point on the bar: show that moment, and keep playing from there if it was playing.
+  const seek = (at: number) => {
+    setTime(at);
+    if (playing) startAt(at);
+  };
 
   return (
     <section aria-label="Video preview" className="lg:sticky lg:top-24 lg:self-start">
@@ -149,11 +174,11 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
         )}
       </div>
       <div className="mx-auto mt-3 flex max-w-[340px] items-center gap-3">
-        <button type="button" className="btn btn-outline btn-sm px-2.5" disabled={!input} onClick={playing ? pause : play} aria-label={playing ? 'Pause' : 'Play'}>
+        <button type="button" className="btn btn-outline btn-sm px-2.5" disabled={!input} onClick={playing ? stop : play} aria-label={playing ? 'Pause' : 'Play'}>
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </button>
         <input type="range" min={0} max={VIDEO_SECONDS} step={0.1} value={time} aria-label="Position in the video" className="min-w-0 flex-1 accent-maroon"
-          onChange={(e) => { pause(); setTime(Number(e.target.value)); }} />
+          onChange={(e) => seek(Number(e.target.value))} />
         <span className="w-10 text-right text-xs text-muted tabular-nums">0:{String(Math.floor(time)).padStart(2, '0')}</span>
       </div>
     </section>
