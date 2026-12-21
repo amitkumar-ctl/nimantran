@@ -24,18 +24,18 @@ export type CardInput = {
 const W = 1080, H = 1350;
 
 /** Largest font size (≤ max) at which `text` fits in `width`. */
-function fitSize(g: CanvasRenderingContext2D, text: string, font: (px: number) => string, max: number, width: number, min = 18) {
+export function fitSize(g: CanvasRenderingContext2D, text: string, font: (px: number) => string, max: number, width: number, min = 18) {
   let px = max;
   for (; px > min; px -= 2) { g.font = font(px); if (g.measureText(text).width <= width) break; }
   g.font = font(px);
   return px;
 }
 
-function diamond(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
+export function diamond(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
   g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fill();
 }
 
-function withAlpha(hex: string, a: number) {
+export function withAlpha(hex: string, a: number) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return hex;
   const n = parseInt(m[1], 16);

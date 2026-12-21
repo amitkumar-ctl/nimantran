@@ -67,6 +67,17 @@ export const api = {
   updateInvite: (id: string, data: Partial<InviteContent> & { published?: boolean }) =>
     request<{ invite: InviteData }>(`/api/invites/${id}`, { method: 'PATCH', body: JSON.stringify(data) }).then((r) => r.invite),
   deleteInvite: (id: string) => request<{ ok: true }>(`/api/invites/${id}`, { method: 'DELETE' }),
+  /** The couple's photo for the video invite (already resized on the phone). */
+  uploadPhoto: async (id: string, which: 'bride' | 'groom', photo: Blob) => {
+    const form = new FormData();
+    form.append('file', photo, `${which}.jpg`);
+    const res = await fetch(`/api/invites/${id}/photos/${which}`, { method: 'POST', body: form });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new ApiError(body.message ?? 'Could not save the photo', res.status);
+    return (body as { invite: InviteData }).invite;
+  },
+  deletePhoto: (id: string, which: 'bride' | 'groom') =>
+    request<{ invite: InviteData }>(`/api/invites/${id}/photos/${which}`, { method: 'DELETE' }).then((r) => r.invite),
   listRsvps: (id: string) => request<{ rsvps: RsvpData[] }>(`/api/invites/${id}/rsvps`).then((r) => r.rsvps),
   listShagun: (id: string) => request<{ entries: ShagunData[] }>(`/api/invites/${id}/shagun`).then((r) => r.entries),
   addShagun: (id: string, data: ShagunInput) =>

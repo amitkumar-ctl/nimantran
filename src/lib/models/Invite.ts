@@ -39,6 +39,14 @@ const inviteSchema = new Schema(
     // Language of guest-facing words and the wedding's tradition; '' = automatic.
     guestLang: { type: String, default: '' },
     tradition: { type: String, default: '' },
+    // Premium animated invite page, and its music ('' = suits the tradition, 'none').
+    animated: { type: Boolean, default: true },
+    music: { type: String, default: '' },
+    // The couple's photos for the video invite. Private: only the couple's own route serves them.
+    photos: {
+      bride: { url: String, access: String, at: Date },
+      groom: { url: String, access: String, at: Date },
+    },
     // Premium (paid once per invite, see lib/payments). The custom link is the
     // short name chosen after paying; `slug` never changes, so links already
     // shared keep working.

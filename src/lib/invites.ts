@@ -11,8 +11,13 @@ export const inviteTag = (slug: string) => `invite:${slug}`;
 type InviteLike = Record<string, unknown> & { _id: { toString(): string }; updatedAt?: Date; createdAt?: Date };
 
 /** Mongoose document/lean object → plain serialisable InviteData. */
+/** Owner-only route for a stored photo, versioned so a new photo isn't served from cache. */
+const photoUrl = (id: string, which: string, p?: { url?: string; at?: Date | string } | null) =>
+  p?.url ? `/api/invites/${id}/photos/${which}?v=${new Date(p.at ?? 0).getTime()}` : '';
+
 export function toInviteData(doc: InviteLike): InviteData {
-  const d = doc as unknown as InviteData & { _id: { toString(): string }; updatedAt?: Date };
+  type StoredPhoto = { url?: string; at?: Date | string } | null;
+  const d = doc as unknown as Omit<InviteData, 'photos'> & { _id: { toString(): string }; updatedAt?: Date; photos?: { bride?: StoredPhoto; groom?: StoredPhoto } };
   return {
     id: doc._id.toString(),
     slug: d.slug,
@@ -37,6 +42,12 @@ export function toInviteData(doc: InviteLike): InviteData {
     blessingsEnabled: d.blessingsEnabled !== false,
     guestLang: d.guestLang ?? '',
     tradition: d.tradition ?? '',
+    animated: d.animated !== false,
+    music: d.music ?? '',
+    photos: {
+      bride: photoUrl(doc._id.toString(), 'bride', d.photos?.bride),
+      groom: photoUrl(doc._id.toString(), 'groom', d.photos?.groom),
+    },
     premium: d.premium === true,
     customSlug: d.customSlug ?? '',
     updatedAt: (doc.updatedAt ?? new Date()).toISOString(),

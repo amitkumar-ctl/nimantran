@@ -167,6 +167,8 @@ export const ta: GuestDict = {
   sendFailed: 'அனுப்ப முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலுங்கள்.',
   sendAnother: 'இன்னொன்று அனுப்பு',
 
+  playMusic: 'இசையை இயக்கு',
+  pauseMusic: 'இசையை நிறுத்து',
   openInvitation: 'அழைப்பிதழைத் திறக்கவும்',
   tapToOpen: 'திறக்கத் தொடவும்',
   sealAgain: 'மீண்டும் மூடு',

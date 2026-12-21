@@ -15,6 +15,8 @@ import { guestTextFor } from '@/lib/i18n/guest';
 import { GuestTextProvider } from '@/lib/i18n/guest/context';
 import { NativeLine, ScriptText } from './styles/common';
 import { Say } from './Say';
+import { InviteIntro } from './InviteIntro';
+import { musicUrl, trackFor } from '@/lib/music';
 
 const EVENT_TINTS = ['#fdf1c7', '#e3f2df', '#f6e1ec', '#f9dede', '#e4e6f7', '#e6f3f7', '#f3eadf'];
 
@@ -55,6 +57,12 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
   const design = getTemplate(invite.theme);
   const t = guestTextFor(invite, design);
   const theme = design.id;
+  // Premium: the animated opening, petals and music (not in the editor's preview).
+  const track = invite.premium && invite.animated !== false && !framed ? trackFor(invite.music, t.tradition) : null;
+  const intro = invite.premium && invite.animated !== false && !framed && (
+    <InviteIntro partner1={invite.partner1} partner2={invite.partner2} blessing={invite.blessing}
+      music={track ? musicUrl(track.id) : null} opening={design.layout !== 'lifafa'} />
+  );
   // Replies can be switched off (an invitation card only); shagun shows when a UPI ID is set.
   const replies = invite.rsvpEnabled !== false ? rsvpSlot : null;
   const shagun = invite.upiId ? shagunSlot : null;
@@ -65,7 +73,8 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
     const view = STYLE_VIEWS[design.layout];
     const props = { invite, design, framed, link, H1, H2, H3, t } as const;
     return (
-      <div style={themeVars(theme)} className="bg-inv-surface text-ink">
+      <div style={themeVars(theme)} className="@container bg-inv-surface text-ink">
+      {intro}
         {/* The envelope look addresses the family on the envelope itself. */}
         {design.layout !== 'lifafa' && <ForFamily lang={t.lang} />}
         <view.Hero {...props} />
@@ -103,7 +112,8 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
     ? framed ? ['text-[40px]', 'text-[34px]', 'text-[28px]', 'text-[24px]'] : ['text-[40px] sm:text-[64px]', 'text-[34px] sm:text-[56px]', 'text-[28px] sm:text-[46px]', 'text-[24px] sm:text-[38px]']
     : framed ? ['text-[54px]', 'text-[46px]', 'text-[38px]', 'text-[32px]'] : ['text-[54px] sm:text-[84px]', 'text-[46px] sm:text-[76px]', 'text-[38px] sm:text-[64px]', 'text-[32px] sm:text-[54px]'])[tier];
   return (
-    <div style={themeVars(theme)} className="bg-inv-surface text-ink">
+    <div style={themeVars(theme)} className="@container bg-inv-surface text-ink">
+      {intro}
       <ForFamily lang={t.lang} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <header

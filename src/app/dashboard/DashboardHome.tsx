@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { sharePath } from '@/lib/links';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,19 +13,24 @@ import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 import { formatLongDate } from '@/lib/format';
 import { DeleteInvite } from '@/components/invite/DeleteInvite';
 import { StartInvite } from './StartInvite';
+import { AlreadyHaveInvite } from './AlreadyHaveInvite';
 import { goToPage, PageLink } from '@/components/ui/PageLink';
 
 export function DashboardHome() {
   const { data: invites, isPending, isError, error } = useQuery({ queryKey: queryKeys.invites, queryFn: api.listInvites });
   // Arriving from "Use this design" (/dashboard?template=…).
-  const raw = useSearchParams().get('template');
+  const params = useSearchParams();
+  const raw = params.get('template');
+  // Arriving from "Start designing free" while logged in (/dashboard?new=1).
+  const [wantsNew, setWantsNew] = useState(params.get('new') === '1');
+  const dropNew = () => { setWantsNew(false); window.history.replaceState(null, '', '/dashboard'); };
   const template = raw && isTheme(raw) ? raw : null;
   const count = invites?.length ?? 0;
   const plan = usePlan();
   const unpaid = plan?.enabled ? invites?.find((inv) => !canShareWith(inv, plan)) : undefined;
 
   // One invite per account: the dashboard *is* that invite, so go straight to it.
-  const only = count === 1 && !template ? invites![0].id : null;
+  const only = count === 1 && !template && !wantsNew ? invites![0].id : null;
   useEffect(() => { if (only) goToPage(`/dashboard/invites/${only}`); }, [only]);
 
   if (isPending || only) return <div className="container-page py-8 sm:py-12"><div className="card h-96 animate-pulse" /></div>;
@@ -33,6 +38,17 @@ export function DashboardHome() {
 
   // No invite yet: a few questions, then names, date and design.
   if (count === 0) return <StartInvite template={template} />;
+
+  // Asked for a new invite but already has one: explain, and offer edit / view / delete and start again.
+  if (wantsNew && !template) {
+    return (
+      <>
+        <div className="container-page py-8 sm:py-12"><div className="card h-96" /></div>
+        <AlreadyHaveInvite invites={invites!} onStartNew={dropNew}
+          onClose={() => (count === 1 ? goToPage(`/dashboard/invites/${invites![0].id}`) : dropNew())} />
+      </>
+    );
+  }
 
   // Already has an invite and picked a design on the Designs page: offer it for that invite.
   if (template) return <UseDesignOnMyInvite invites={invites!} theme={template} />;
@@ -77,7 +93,7 @@ export function DashboardHome() {
                 </div>
                 {/* One row: Edit · replies/Guests · View, and delete on the right. */}
                 <div className="flex flex-wrap items-center gap-2 [&>.btn]:whitespace-nowrap">
-                  <PageLink href={`/dashboard/invites/${inv.id}`} className="btn btn-outline btn-sm"><Pencil className="h-3.5 w-3.5" /> Edit</PageLink>
+                  <PageLink href={`/dashboard/invites/${inv.id}/edit`} className="btn btn-outline btn-sm"><Pencil className="h-3.5 w-3.5" /> Edit</PageLink>
                   {/* Replies only come in once guests can open it. */}
                   {!(plan?.enabled && !canShareWith(inv, plan)) && (
                     <PageLink href={`/dashboard/invites/${inv.id}/guests`} className="btn btn-outline btn-sm"><Users className="h-3.5 w-3.5" /> {inv.rsvpEnabled || inv.rsvpCount ? `${inv.rsvpCount} ${inv.rsvpCount === 1 ? 'reply' : 'replies'}` : 'Guests'}</PageLink>

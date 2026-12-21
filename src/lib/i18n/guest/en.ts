@@ -208,6 +208,9 @@ export const en = {
   sendAnother: 'Send another',
 
   // ── Envelope design ──
+  /** The music button on an animated invite. */
+  playMusic: 'Play music',
+  pauseMusic: 'Pause music',
   openInvitation: 'Open the invitation',
   tapToOpen: 'Tap to open',
   sealAgain: 'Seal again',
