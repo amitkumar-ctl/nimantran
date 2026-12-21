@@ -197,6 +197,7 @@ export const bho: GuestDict = {
   footerFeatures: (designs) => `मेहमान के जवाब · जगह के नक्सा · उलटी गिनती · UPI सगुन · ${designs}+ डिजाइन`,
 
   shareMessage: (couple, link) => `${couple} के बियाह में रउआ सादर नेवतल बानी 💍\n${link}`,
+  videoLinkLine: (reply) => (reply ? 'हमनी के वीडियो नेवता देखीं, फेर लिंक खोल के आपन जवाब आ आशीर्वाद भेजीं' : 'हमनी के वीडियो नेवता देखीं, फेर लिंक खोल के सब कार्यक्रम देखीं आ आशीर्वाद भेजीं'),
   familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
     `${salutation} ${family},\nबड़ा खुसी से रउआ के सपरिवार ${couple} के बियाह (${date}${city ? `, ${city}` : ''}) में नेवता दिहल जात बा।\n${reply ? 'सगरी कार्यक्रम देखीं आ बताईं कि रउआ आवत बानी कि ना' : 'सगरी कार्यक्रम आ जगह देखीं'}:\n${link}`,
 

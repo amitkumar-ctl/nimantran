@@ -6,25 +6,22 @@
  * renders) and the couple's cropped photos. Shared by the Video invite page
  * and the showcase card's live preview.
  */
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getTemplate } from '@/lib/themes';
 import { guestTextFor } from '@/lib/i18n/guest';
 import { getLanguage, scriptProps } from '@/lib/templates/languages';
 import { formatTime } from '@/lib/format';
-import { sharePath } from '@/lib/links';
 import type { VideoFonts, VideoInput, VideoPage } from '@/lib/video/scene';
 import { loadPhoto } from '@/lib/video/photo';
 import { capturePage, PAGE_CSS_WIDTH, prepareFrame } from '@/lib/video/page';
 import { InviteView } from '@/components/invite/InviteView';
 import type { InviteData, InvitePhoto } from '@/lib/types';
 
-const noSubscribe = () => () => {};
-const useOrigin = () => useSyncExternalStore(noSubscribe, () => window.location.origin, () => '');
 type Photos = VideoInput['photos'];
 
 /** Everything the scene draws, from the saved invite. */
-export function videoInput(inv: InviteData, origin: string, fonts: VideoFonts, photos: Photos, sample: boolean, page?: VideoPage): VideoInput {
+export function videoInput(inv: InviteData, fonts: VideoFonts, photos: Photos, sample: boolean, page?: VideoPage): VideoInput {
   const design = getTemplate(inv.theme);
   const t = guestTextFor(inv, design);
   const [y, m, d] = inv.weddingDate.split('-').map(Number);
@@ -39,7 +36,6 @@ export function videoInput(inv: InviteData, origin: string, fonts: VideoFonts, p
     closing: inv.rsvpEnabled !== false ? t.willYouJoin : t.f.withBlessings,
     and: t.weds,
     events: inv.events.map((e) => ({ name: e.name, when: [t.shortDate(e.date), e.time ? formatTime(e.time) : ''].filter(Boolean).join(' · ') })),
-    link: `${origin}${sharePath(inv)}`.replace(/^https?:\/\//, ''),
     colors: design.colors, photos, fonts, sample, page,
   };
 }
@@ -51,7 +47,6 @@ export function videoInput(inv: InviteData, origin: string, fonts: VideoFonts, p
  * picture's width in pixels: full size for the video, smaller for previews.
  */
 export function useVideoInput(inv: InviteData | undefined, sample: boolean, pageWidth = 720): { input: VideoInput | null; probes: ReactNode } {
-  const origin = useOrigin();
   // Fonts: read the families the page uses, then make sure they're loaded.
   const fontRefs = useRef<Record<keyof VideoFonts, HTMLSpanElement | null>>({ script: null, display: null, body: null, blessing: null, lang: null });
   const [fonts, setFonts] = useState<VideoFonts | null>(null);
@@ -104,7 +99,7 @@ export function useVideoInput(inv: InviteData | undefined, sample: boolean, page
   }, [picturing, inv, pageWidth]);
   // Until the current invite is pictured, keep showing the last picture (so edits don't flash).
   const ready = page !== null;
-  const input = useMemo(() => (inv && fonts && ready ? videoInput(inv, origin, fonts, photos, sample, page.page ?? undefined) : null), [inv, fonts, photos, origin, sample, ready, page]);
+  const input = useMemo(() => (inv && fonts && ready ? videoInput(inv, fonts, photos, sample, page.page ?? undefined) : null), [inv, fonts, photos, sample, ready, page]);
   const blessingFont = inv ? scriptProps(inv.blessing).className || 'font-display' : 'font-display';
   const langFont = scriptProps(langNative, t?.lang).className || 'font-display';
   const probes = (

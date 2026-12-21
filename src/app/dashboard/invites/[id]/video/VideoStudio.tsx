@@ -6,19 +6,22 @@
  * The video is made in their browser (lib/video/export.ts); free invites get
  * a watermarked sample, Premium the full video.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, Clapperboard, Crop, Download, ImagePlus, Loader2, Pause, Play, RotateCcw, Share2, Trash2, X } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { SongPicker } from '@/components/video/SongPicker';
 import { useSearchParams } from 'next/navigation';
 import { PageLink } from '@/components/ui/PageLink';
-import { Palette, Sparkles } from 'lucide-react';
+import { Copy, Link2, Palette, Sparkles } from 'lucide-react';
+import { guestTextFor } from '@/lib/i18n/guest';
+import { sharePath } from '@/lib/links';
 import { getTemplate } from '@/lib/themes';
 import { useVideoInput } from '@/components/video/useVideoInput';
 import { MAX_CLIP_SECONDS } from '@/lib/video/song';
 import { drawVideoFrame, VIDEO_H, VIDEO_SECONDS, VIDEO_W, type VideoInput } from '@/lib/video/scene';
 import { shrinkPhoto } from '@/lib/video/photo';
+import { loadVideo, saveVideo, videoKey } from '@/lib/video/saved';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
 import { rupees } from '@/lib/payments/plan';
 import { useEditorStore } from '@/stores/editor-store';
@@ -262,7 +265,9 @@ function PhotoSlot({ inv, which, name, onSaved }: { inv: InviteData; which: Whic
   );
 }
 
-type Made = { url: string; blob: Blob };
+type Made = { url: string; blob: Blob; key: string; at: number };
+
+const noSubscribe = () => () => {};
 
 function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: VideoInput | null; music: string | null; sample: boolean }) {
   const [progress, setProgress] = useState<number | null>(null);
@@ -270,6 +275,14 @@ function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: Vid
   const [err, setErr] = useState('');
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => { if (made) URL.revokeObjectURL(made.url); }, [made]);
+  // The last video made on this device, back after a refresh.
+  const key = videoKey(inv, sample);
+  useEffect(() => {
+    let alive = true;
+    loadVideo(inv.id).then((v) => { if (alive && v) setMade((cur) => cur ?? { ...v, url: URL.createObjectURL(v.blob) }); });
+    return () => { alive = false; };
+  }, [inv.id]);
+  const outdated = !!made && made.key !== key;
   const fileName = `${`${inv.partner1}-${inv.partner2}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'our'}-wedding-invite.mp4`;
 
   const create = async () => {
@@ -279,7 +292,9 @@ function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: Vid
     try {
       const { exportVideo } = await import('@/lib/video/export');
       const blob = await exportVideo(input, music, setProgress, abort.current.signal);
-      setMade({ url: URL.createObjectURL(blob), blob });
+      const video = { blob, key, at: Date.now() };
+      setMade({ ...video, url: URL.createObjectURL(blob) });
+      saveVideo(inv.id, video);
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setErr((e as Error).message || 'Could not make the video. Please try again.');
     } finally {
@@ -288,6 +303,14 @@ function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: Vid
   };
   const file = made ? new File([made.blob], fileName, { type: 'video/mp4' }) : null;
   const canShareFile = !!file && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [file] });
+
+  // A video can't hold a link, so the invite link goes with it as a message in the guests' language.
+  const origin = useSyncExternalStore(noSubscribe, () => window.location.origin, () => '');
+  const t = guestTextFor(inv, getTemplate(inv.theme));
+  const link = `${origin}${sharePath(inv)}`;
+  const message = `${t.shareMessage(`${inv.partner1} & ${inv.partner2}`, '').trim()}\n${t.videoLinkLine(inv.rsvpEnabled !== false)}:\n${link}`;
+  const [copied, setCopied] = useState(false);
+  const copy = async () => { await navigator.clipboard.writeText(message).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1800); };
 
   return (
     <Step n={3} title="Make your video" hint="It’s made on this device in about half a minute. Keep this page open while it’s being made.">
@@ -301,13 +324,43 @@ function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: Vid
         <div className="grid gap-4 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-start">
           <video src={made.url} controls playsInline className="w-full rounded-xl border border-line bg-ink" style={{ aspectRatio: `${VIDEO_W} / ${VIDEO_H}` }} />
           <div className="flex flex-col gap-2">
-            <p className="font-semibold text-green-800"><Check className="mr-1 inline h-4 w-4" />Your video is ready{sample ? ' (sample)' : ''}.</p>
+            <p className="font-semibold text-green-800"><Check className="mr-1 inline h-4 w-4" />Your video is ready{made.key.includes('"sample":true') ? ' (sample)' : ''}.</p>
+            <p className="-mt-1 text-xs text-muted">Made {new Date(made.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}, kept on this device.</p>
+            {outdated && (
+              <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+                Your invite has changed since this video was made. <button type="button" className="font-semibold underline" onClick={create}>Make it again</button> to include the changes.
+              </p>
+            )}
             {canShareFile && (
-              <button type="button" className="btn bg-[#25D366] text-white" onClick={() => navigator.share({ files: [file!], title: `${inv.partner1} & ${inv.partner2}` }).catch(() => {})}>
+              <button type="button" className="btn bg-[#25D366] text-white" onClick={() => navigator.share({ files: [file!], text: message, title: `${inv.partner1} & ${inv.partner2}` }).catch(() => {})}>
                 <Share2 className="h-4 w-4" /> Share on WhatsApp
               </button>
             )}
             <a href={made.url} download={fileName} className="btn btn-outline"><Download className="h-4 w-4" /> Download video</a>
+            {/* Guests reply and send blessings on the invite page: make sure the link reaches them too. */}
+            {inv.published ? (
+              <div className="rounded-xl border border-gold/60 bg-[#fff8e8] p-3">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-ink"><Link2 className="h-4 w-4 text-maroon" /> Send your invite link with it</p>
+                <p className="mt-1 text-xs text-ink/75">
+                  Guests {inv.rsvpEnabled !== false ? 'reply and send blessings' : 'see every function and send blessings'} from your invite link.
+                  It goes with the video as its message, but WhatsApp sometimes leaves the message out, so send the link straight after the video too.
+                </p>
+                <p className="mt-2 truncate rounded-lg bg-white px-2.5 py-1.5 text-xs text-ink/80" title={link}>{link}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="btn btn-sm bg-[#25D366] text-white">
+                    <Share2 className="h-4 w-4" /> Send the link on WhatsApp
+                  </a>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={copy}>
+                    {copied ? <><Check className="h-4 w-4" /> Copied</> : <><Copy className="h-4 w-4" /> Copy message</>}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="rounded-xl border border-gold/60 bg-[#fff8e8] p-3 text-xs text-ink/80">
+                Your invite isn’t published yet, so guests can’t open its link to reply or send blessings.{' '}
+                <PageLink href={`/dashboard/invites/${inv.id}/share`} className="font-semibold text-maroon underline">Publish it on Share</PageLink>, then send the video with the link.
+              </p>
+            )}
             <button type="button" className="btn btn-ghost btn-sm self-start" onClick={create}><RotateCcw className="h-4 w-4" /> Make it again</button>
             <p className="text-xs text-muted">Changed something? Make it again to include it.</p>
           </div>

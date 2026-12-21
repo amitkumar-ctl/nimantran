@@ -50,8 +50,6 @@ export type VideoInput = {
   /** Heading over the functions, and the closing line, in the guest language. */
   celebrations: string; closing: string; and: string;
   events: { name: string; when: string }[];
-  /** e.g. getnimantran.com/amit-nikita */
-  link: string;
   colors: Colors;
   /** The couple's photos, with the round crop they chose (fractions of each photo). */
   photos: { groom?: VideoPhoto; bride?: VideoPhoto };
@@ -311,17 +309,14 @@ function sceneClosing(g: Ctx, input: VideoInput, t: number, a: number) {
   textAt(g, input.closing, VIDEO_W / 2, 600, { font: (px) => `${px}px ${fontFor(f, input.closing, 'script')}`, size: 72, width: 600, color: k.accent, alpha: easeOut(prog(t, 20.8, 0.9)) });
   const couple = `${input.partner1} & ${input.partner2}`;
   textAt(g, couple, VIDEO_W / 2, 690, { font: (px) => `${px}px ${fontFor(f, couple, 'display')}`, size: 44, width: 600, color: k.heroText, alpha: easeOut(prog(t, 21.2, 0.9)) });
-  // The link, in a pill.
-  const p = easeOut(prog(t, 21.6, 0.9));
-  if (input.link && p > 0) {
-    g.save(); g.globalAlpha *= p;
-    g.font = `600 30px ${f.body}`;
-    const w = Math.min(620, g.measureText(input.link).width + 70);
-    g.fillStyle = withAlpha(k.accent, 0.16); g.strokeStyle = k.accent; g.lineWidth = 2;
-    g.beginPath(); g.roundRect(VIDEO_W / 2 - w / 2, 800, w, 70, 35); g.fill(); g.stroke();
-    textAt(g, input.link, VIDEO_W / 2, 846, { font: (px) => `600 ${px}px ${f.body}`, size: 30, width: w - 50, color: k.heroText });
-    g.restore();
-  }
+  // A gold rule, then the date and the place: what guests should remember.
+  const line = easeOut(prog(t, 21.6, 0.8));
+  g.save(); g.strokeStyle = withAlpha(k.accent, 0.8); g.lineWidth = 2;
+  g.beginPath(); g.moveTo(VIDEO_W / 2 - 140 * line, 770); g.lineTo(VIDEO_W / 2 + 140 * line, 770); g.stroke();
+  g.fillStyle = k.accent; diamond(g, VIDEO_W / 2, 770, 7 * line); g.restore();
+  const date = `${input.weekday}, ${input.day} ${input.month} ${input.year}`;
+  textAt(g, date, VIDEO_W / 2, 845, { font: (px) => `600 ${px}px ${fontFor(f, date, 'body')}`, size: 36, width: 600, color: k.heroText, alpha: easeOut(prog(t, 21.9, 0.8)) });
+  textAt(g, input.place, VIDEO_W / 2, 905, { font: (px) => `${px}px ${fontFor(f, input.place, 'display')}`, size: 34, width: 600, color: withAlpha(k.heroText, 0.85), alpha: easeOut(prog(t, 22.2, 0.8)) });
   g.restore();
 }
 
@@ -399,6 +394,21 @@ function drawFromPage(g: Ctx, input: VideoInput, p: VideoPage, t: number) {
   sceneClosing(g, input, t, closing);
 }
 
+/** Our mark, small, on every frame (not a link: it's for anyone who wants an invite like it). */
+const BRAND = 'getnimantran.com';
+function brand(g: Ctx, f: VideoFonts, sample: boolean) {
+  g.save();
+  g.font = `600 22px ${f.body}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = g.measureText(BRAND).width + 36, h = 40;
+  // Above the sample bar on samples; near the bottom edge otherwise.
+  const y = sample ? VIDEO_H - 150 : VIDEO_H - 62;
+  g.fillStyle = 'rgba(0,0,0,0.38)';
+  g.beginPath(); g.roundRect(VIDEO_W / 2 - w / 2, y - h / 2, w, h, h / 2); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.92)';
+  g.fillText(BRAND, VIDEO_W / 2, y + 1);
+  g.restore();
+}
+
 function watermark(g: Ctx, f: VideoFonts) {
   g.save();
   g.translate(VIDEO_W / 2, VIDEO_H / 2); g.rotate(-Math.PI / 6);
@@ -432,6 +442,7 @@ export function drawVideoFrame(g: Ctx, input: VideoInput, t: number) {
   // Fade to the darkest colour at the very end.
   const out = prog(t, VIDEO_SECONDS - 0.8, 0.8);
   if (out > 0) { g.fillStyle = withAlpha(input.colors.heroTo, out); g.fillRect(0, 0, VIDEO_W, VIDEO_H); }
+  brand(g, input.fonts, input.sample);
   if (input.sample) watermark(g, input.fonts);
   g.restore();
 }

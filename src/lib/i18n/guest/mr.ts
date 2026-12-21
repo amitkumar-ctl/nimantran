@@ -197,6 +197,7 @@ export const mr: GuestDict = {
   footerFeatures: (designs) => `पाहुण्यांची उत्तरे · ठिकाणांचे नकाशे · काउंटडाउन · UPI आहेर · ${designs}+ डिझाइन`,
 
   shareMessage: (couple, link) => `${couple} यांच्या शुभविवाहास आपण सादर आमंत्रित आहात 💍\n${link}`,
+  videoLinkLine: (reply) => (reply ? 'आमचे व्हिडिओ निमंत्रण पाहा, मग लिंक उघडून आपले उत्तर आणि आशीर्वाद पाठवा' : 'आमचे व्हिडिओ निमंत्रण पाहा, मग लिंक उघडून सर्व कार्यक्रम पाहा आणि आशीर्वाद पाठवा'),
   familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
     `${salutation} ${family},\nमोठ्या आनंदाने आम्ही आपणास सहकुटुंब ${couple} यांच्या शुभविवाहास (${date}${city ? `, ${city}` : ''}) आमंत्रित करतो.\n${reply ? 'सर्व कार्यक्रम पाहा आणि आपण येत आहात का ते कळवा' : 'सर्व कार्यक्रम आणि ठिकाणे पाहा'}:\n${link}`,
 
