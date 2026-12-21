@@ -197,6 +197,7 @@ export const as: GuestDict = {
   footerFeatures: (designs) => `অতিথিৰ উত্তৰ · ঠাইৰ মানচিত্ৰ · কাউণ্টডাউন · UPI উপহাৰ · ${designs}+ ডিজাইন`,
 
   shareMessage: (couple, link) => `${couple}ৰ শুভ বিবাহলৈ আপোনাক সাদৰ নিমন্ত্ৰণ 💍\n${link}`,
+  videoLinkLine: (reply) => (reply ? 'আমাৰ ভিডিঅ’ নিমন্ত্ৰণ চাওক, তাৰ পিছত লিংকটো খুলি আপোনাৰ উত্তৰ আৰু আশীৰ্বাদ পঠিয়াওক' : 'আমাৰ ভিডিঅ’ নিমন্ত্ৰণ চাওক, তাৰ পিছত লিংকটো খুলি সকলো অনুষ্ঠান চাওক আৰু আশীৰ্বাদ পঠিয়াওক'),
   familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
     `${salutation} ${family},\nআনন্দেৰে আমি আপোনালোকক সপৰিয়ালে ${couple}ৰ শুভ বিবাহলৈ (${date}${city ? `, ${city}` : ''}) নিমন্ত্ৰণ জনাইছোঁ।\n${reply ? 'সকলো অনুষ্ঠান চাওক আৰু আহিব নে নাই জনাওক' : 'সকলো অনুষ্ঠান আৰু ঠাই চাওক'}:\n${link}`,
 

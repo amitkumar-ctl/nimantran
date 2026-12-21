@@ -197,6 +197,7 @@ export const pa: GuestDict = {
   footerFeatures: (designs) => `ਮਹਿਮਾਨਾਂ ਦੇ ਜਵਾਬ · ਥਾਵਾਂ ਦੇ ਨਕਸ਼ੇ · ਕਾਊਂਟਡਾਊਨ · UPI ਸ਼ਗਨ · ${designs}+ ਡਿਜ਼ਾਈਨ`,
 
   shareMessage: (couple, link) => `${couple} ਦੇ ਵਿਆਹ ਵਿੱਚ ਆਪ ਜੀ ਨੂੰ ਸਨਿਮਰ ਸੱਦਾ ਹੈ 💍\n${link}`,
+  videoLinkLine: (reply) => (reply ? 'ਸਾਡਾ ਵੀਡੀਓ ਸੱਦਾ ਵੇਖੋ, ਫਿਰ ਲਿੰਕ ਖੋਲ੍ਹ ਕੇ ਆਪਣਾ ਜਵਾਬ ਅਤੇ ਅਸੀਸਾਂ ਭੇਜੋ' : 'ਸਾਡਾ ਵੀਡੀਓ ਸੱਦਾ ਵੇਖੋ, ਫਿਰ ਲਿੰਕ ਖੋਲ੍ਹ ਕੇ ਸਾਰੇ ਸਮਾਗਮ ਵੇਖੋ ਅਤੇ ਅਸੀਸਾਂ ਭੇਜੋ'),
   familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
     `${salutation} ${family},\nਖ਼ੁਸ਼ੀ ਨਾਲ ਅਸੀਂ ਆਪ ਜੀ ਨੂੰ ਪਰਿਵਾਰ ਸਮੇਤ ${couple} ਦੇ ਵਿਆਹ (${date}${city ? `, ${city}` : ''}) ਵਿੱਚ ਸੱਦਾ ਦਿੰਦੇ ਹਾਂ।\n${reply ? 'ਸਾਰੇ ਸਮਾਗਮ ਵੇਖੋ ਅਤੇ ਦੱਸੋ ਕਿ ਆਪ ਜੀ ਆ ਰਹੇ ਹੋ' : 'ਸਾਰੇ ਸਮਾਗਮ ਅਤੇ ਥਾਵਾਂ ਵੇਖੋ'}:\n${link}`,
 

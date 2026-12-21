@@ -197,6 +197,7 @@ export const ur: GuestDict = {
   footerFeatures: (designs) => `مہمانوں کے جواب · جگہوں کے نقشے · کاؤنٹ ڈاؤن · UPI تحفہ · ${designs}+ ڈیزائن`,
 
   shareMessage: (couple, link) => `${couple} کی شادی میں آپ مدعو ہیں 💍\n${link}`,
+  videoLinkLine: (reply) => (reply ? 'ہمارا ویڈیو دعوت نامہ دیکھیں، پھر لنک کھول کر اپنا جواب اور دعائیں بھیجیں' : 'ہمارا ویڈیو دعوت نامہ دیکھیں، پھر لنک کھول کر تمام تقریبات دیکھیں اور دعائیں بھیجیں'),
   familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
     `${salutation} ${family}،\nبڑی خوشی کے ساتھ ہم آپ کو مع اہل خانہ ${couple} کی شادی (${date}${city ? `، ${city}` : ''}) میں مدعو کرتے ہیں۔\n${reply ? 'تمام تقریبات دیکھیں اور بتائیں کہ آپ آ رہے ہیں یا نہیں' : 'تمام تقریبات اور جگہیں دیکھیں'}:\n${link}`,
 

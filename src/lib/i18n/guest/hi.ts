@@ -197,6 +197,7 @@ export const hi: GuestDict = {
   footerFeatures: (designs) => `मेहमानों के उत्तर · स्थान के नक्शे · उलटी गिनती · UPI शगुन · ${designs}+ डिज़ाइन`,
 
   shareMessage: (couple, link) => `${couple} के शुभ विवाह में आप सादर आमंत्रित हैं 💍\n${link}`,
+  videoLinkLine: (reply) => (reply ? 'हमारा वीडियो निमंत्रण देखें, फिर लिंक खोलकर अपना उत्तर और आशीर्वाद भेजें' : 'हमारा वीडियो निमंत्रण देखें, फिर लिंक खोलकर सभी कार्यक्रम देखें और आशीर्वाद भेजें'),
   familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
     `${salutation} ${family},\nहर्ष के साथ हम आपको सपरिवार ${couple} के शुभ विवाह (${date}${city ? `, ${city}` : ''}) में आमंत्रित करते हैं।\n${reply ? 'सभी कार्यक्रम देखें और बताएँ कि आप आ रहे हैं' : 'सभी कार्यक्रम और स्थान देखें'}:\n${link}`,
 

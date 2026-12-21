@@ -197,6 +197,7 @@ export const bn: GuestDict = {
   footerFeatures: (designs) => `অতিথিদের উত্তর · জায়গার ম্যাপ · কাউন্টডাউন · UPI উপহার · ${designs}+ ডিজাইন`,
 
   shareMessage: (couple, link) => `${couple}-এর শুভ বিবাহে আপনাকে সাদর আমন্ত্রণ 💍\n${link}`,
+  videoLinkLine: (reply) => (reply ? 'আমাদের ভিডিও নিমন্ত্রণ দেখুন, তারপর লিংক খুলে আপনার উত্তর ও আশীর্বাদ পাঠান' : 'আমাদের ভিডিও নিমন্ত্রণ দেখুন, তারপর লিংক খুলে সব অনুষ্ঠান দেখুন ও আশীর্বাদ পাঠান'),
   familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
     `${salutation} ${family},\nসানন্দে আমরা আপনাদের সপরিবারে ${couple}-এর শুভ বিবাহে (${date}${city ? `, ${city}` : ''}) আমন্ত্রণ জানাই।\n${reply ? 'সব অনুষ্ঠান দেখুন এবং জানান আপনি আসছেন কি না' : 'সব অনুষ্ঠান ও জায়গা দেখুন'}:\n${link}`,
 

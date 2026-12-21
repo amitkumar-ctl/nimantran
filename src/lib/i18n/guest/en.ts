@@ -243,6 +243,8 @@ export const en = {
   // ── Link previews (WhatsApp, Google) ──
   /** WhatsApp text from the Share page. */
   shareMessage: (couple: string, link: string) => `You're invited to the wedding of ${couple} 💍\n${link}`,
+  /** With the video invite on WhatsApp: the video can't hold a link, so this line points guests to it. */
+  videoLinkLine: (reply: boolean): string => (reply ? 'Watch our video invite, then open the link to reply and send your blessings' : 'Watch our video invite, then open the link for all the functions and to send your blessings'),
   /** WhatsApp text for one family (salutation from the language, e.g. "Respected"). */
   familyMessage: ({ salutation, family, couple, date, city, reply, link }: { salutation: string; family: string; couple: string; date: string; city: string; reply: boolean; link: string }) =>
     `${salutation} ${family},\nWith joy, we invite you and your family to the wedding of ${couple} on ${date}${city ? ` in ${city}` : ''}.\n${reply ? 'See all the functions and let us know if you can come' : 'See all the functions and venues'}:\n${link}`,

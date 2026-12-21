@@ -197,6 +197,7 @@ export const kn: GuestDict = {
   footerFeatures: (designs) => `ಅತಿಥಿಗಳ ಉತ್ತರ · ಸ್ಥಳದ ನಕ್ಷೆ · ಕೌಂಟ್‌ಡೌನ್ · UPI ಉಡುಗೊರೆ · ${designs}+ ವಿನ್ಯಾಸಗಳು`,
 
   shareMessage: (couple, link) => `${couple} ಶುಭ ವಿವಾಹಕ್ಕೆ ತಮಗೆ ಆದರದ ಆಹ್ವಾನ 💍\n${link}`,
+  videoLinkLine: (reply) => (reply ? 'ನಮ್ಮ ವಿಡಿಯೋ ಆಮಂತ್ರಣ ನೋಡಿ, ನಂತರ ಲಿಂಕ್ ತೆರೆದು ನಿಮ್ಮ ಉತ್ತರ ಮತ್ತು ಆಶೀರ್ವಾದ ಕಳುಹಿಸಿ' : 'ನಮ್ಮ ವಿಡಿಯೋ ಆಮಂತ್ರಣ ನೋಡಿ, ನಂತರ ಲಿಂಕ್ ತೆರೆದು ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ನೋಡಿ ಆಶೀರ್ವಾದ ಕಳುಹಿಸಿ'),
   familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
     `${salutation} ${family},\nಸಂತೋಷದಿಂದ ${couple} ಶುಭ ವಿವಾಹಕ್ಕೆ (${date}${city ? `, ${city}` : ''}) ತಮ್ಮನ್ನು ಸಕುಟುಂಬ ಆಹ್ವಾನಿಸುತ್ತೇವೆ.\n${reply ? 'ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ನೋಡಿ, ಬರುತ್ತೀರಾ ಎಂದು ತಿಳಿಸಿ' : 'ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮ ಮತ್ತು ಸ್ಥಳಗಳನ್ನು ನೋಡಿ'}:\n${link}`,
 

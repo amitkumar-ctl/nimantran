@@ -197,6 +197,7 @@ export const gu: GuestDict = {
   footerFeatures: (designs) => `મહેમાનોના જવાબ · સ્થળના નકશા · કાઉન્ટડાઉન · UPI ચાંદલો · ${designs}+ ડિઝાઇન`,
 
   shareMessage: (couple, link) => `${couple}ના શુભ લગ્નમાં આપ સાદર આમંત્રિત છો 💍\n${link}`,
+  videoLinkLine: (reply) => (reply ? 'અમારું વીડિયો આમંત્રણ જુઓ, પછી લિંક ખોલીને આપનો જવાબ અને આશીર્વાદ મોકલો' : 'અમારું વીડિયો આમંત્રણ જુઓ, પછી લિંક ખોલીને બધા કાર્યક્રમ જુઓ અને આશીર્વાદ મોકલો'),
   familyMessage: ({ salutation, family, couple, date, city, reply, link }) =>
     `${salutation} ${family},\nઆનંદ સાથે અમે આપને સહકુટુંબ ${couple}ના શુભ લગ્ન (${date}${city ? `, ${city}` : ''})માં આમંત્રિત કરીએ છીએ.\n${reply ? 'બધા પ્રસંગો જુઓ અને જણાવો કે આપ આવો છો' : 'બધા પ્રસંગો અને સ્થળો જુઓ'}:\n${link}`,
 
