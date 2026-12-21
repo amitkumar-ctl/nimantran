@@ -68,9 +68,11 @@ export function VideoStudio({ id }: { id: string }) {
         </div>
       )}
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+      {/* minmax(0,…) columns: long text inside (like the invite link) can never widen the page. */}
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
         {/* A new song starts a fresh preview (and stops the old one). */}
-        <div>
+        {/* The preview and its design row stay in view together while the steps scroll (computers). */}
+        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <Preview key={music ?? 'none'} input={input} music={music} />
           {/* The video is made from the invite itself, so its look comes from the invite's design. */}
           <p className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm">
@@ -166,7 +168,7 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
   };
 
   return (
-    <section aria-label="Video preview" className="lg:sticky lg:top-24 lg:self-start">
+    <section aria-label="Video preview">
       <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-3xl border border-line bg-ink shadow-2xl" style={{ aspectRatio: `${VIDEO_W} / ${VIDEO_H}` }}>
         <canvas ref={canvas} width={VIDEO_W} height={VIDEO_H} className="h-full w-full" />
         {!input && <div className="absolute inset-0 grid place-items-center text-sm text-cream/80"><Loader2 className="h-6 w-6 animate-spin" /></div>}
@@ -321,9 +323,9 @@ function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: Vid
           <button type="button" className="btn btn-ghost btn-sm mt-2" onClick={() => abort.current?.abort()}><X className="h-4 w-4" /> Cancel</button>
         </div>
       ) : made ? (
-        <div className="grid gap-4 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-start">
-          <video src={made.url} controls playsInline className="w-full rounded-xl border border-line bg-ink" style={{ aspectRatio: `${VIDEO_W} / ${VIDEO_H}` }} />
-          <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-start">
+          <video src={made.url} controls playsInline className="mx-auto w-full max-w-[220px] rounded-xl border border-line bg-ink sm:max-w-none" style={{ aspectRatio: `${VIDEO_W} / ${VIDEO_H}` }} />
+          <div className="flex min-w-0 flex-col gap-2">
             <p className="font-semibold text-green-800"><Check className="mr-1 inline h-4 w-4" />Your video is ready{made.key.includes('"sample":true') ? ' (sample)' : ''}.</p>
             <p className="-mt-1 text-xs text-muted">Made {new Date(made.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}, kept on this device.</p>
             {outdated && (
@@ -345,7 +347,7 @@ function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: Vid
                   Guests {inv.rsvpEnabled !== false ? 'reply and send blessings' : 'see every function and send blessings'} from your invite link.
                   It goes with the video as its message, but WhatsApp sometimes leaves the message out, so send the link straight after the video too.
                 </p>
-                <p className="mt-2 truncate rounded-lg bg-white px-2.5 py-1.5 text-xs text-ink/80" title={link}>{link}</p>
+                <p className="mt-2 min-w-0 truncate rounded-lg bg-white px-2.5 py-1.5 text-xs text-ink/80" title={link}>{link}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="btn btn-sm bg-[#25D366] text-white">
                     <Share2 className="h-4 w-4" /> Send the link on WhatsApp
