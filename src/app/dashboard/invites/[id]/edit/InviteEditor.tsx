@@ -18,6 +18,7 @@ import { DeleteInvite } from '@/components/invite/DeleteInvite';
 import { getTemplate } from '@/lib/themes';
 import { BLESSING_SUGGESTIONS, DEFAULT_BLESSINGS, getLanguage, LANGUAGES, TRADITIONS } from '@/lib/templates/languages';
 import { guestLangOf, traditionOf } from '@/lib/i18n/guest';
+import { TRACKS, trackFor } from '@/lib/music';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { EDITOR_TOUR } from '@/components/tour/tours';
 import { LinkSection } from '@/components/premium/LinkSection';
@@ -199,6 +200,32 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   );
 }
 
+/** The Premium animated opening and its music (lib/music.ts). */
+function AnimationFields() {
+  const { draft, update } = useEditorStore();
+  if (!draft) return null;
+  const auto = trackFor('', traditionOf({ ...draft, tradition: draft.tradition }, getTemplate(draft.theme)));
+  return (
+    <div className="space-y-4">
+      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-cream/50 p-3.5">
+        <input type="checkbox" className="mt-0.5 h-5 w-5 flex-none accent-maroon" checked={draft.animated !== false} onChange={(e) => update({ animated: e.target.checked })} />
+        <span>
+          <span className="block font-semibold text-ink">Animated opening with music</span>
+          <span className="block text-sm text-muted">{draft.premium ? 'Guests see it when they open your link.' : 'Guests see it once your invite is published with Premium.'} Open your live invite to watch it.</span>
+        </span>
+      </label>
+      <Field id="music" label="Music">
+        <select id="music" className="input" value={draft.music ?? ''} disabled={draft.animated === false} onChange={(e) => update({ music: e.target.value })}>
+          <option value="">Suits your tradition ({auto?.name})</option>
+          {TRACKS.map((t) => <option key={t.id} value={t.id}>{t.name}: {t.note}</option>)}
+          <option value="none">No music</option>
+        </select>
+      </Field>
+      <p className="text-sm"><PageLink href={`/dashboard/invites/${draft.id}/video`} className="font-semibold text-maroon underline underline-offset-2">Make a video invite</PageLink> <span className="text-muted">with your photos and this music, for WhatsApp.</span></p>
+    </div>
+  );
+}
+
 /** "Language guests see" and "Tradition", each with an automatic choice that follows the design. */
 function LanguageFields() {
   const { draft, update } = useEditorStore();
@@ -275,6 +302,10 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
 
       <Section title="Language & tradition" tour="ed-language" hint="Buttons, forms and dates on your invite appear in this language, and words like Shagun or Aashirwad follow your tradition.">
         <LanguageFields />
+      </Section>
+
+      <Section title="Animation & music" tour="ed-animation" hint="Premium: guests open your invite with a short animation and falling petals, with music they can pause. The same music plays in your video invite.">
+        <AnimationFields />
       </Section>
 
       <Section title="Functions" tour="ed-functions" hint="Add every ceremony. Guests can choose which ones they'll attend.">

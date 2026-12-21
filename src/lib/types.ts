@@ -12,6 +12,8 @@ export type InviteData = InviteContent & {
   premium: boolean;
   /** Premium short name: getnimantran.com/<customSlug>. '' when not chosen. */
   customSlug: string;
+  /** The couple's photos for the video invite: an owner-only URL, '' when none. */
+  photos: { bride: string; groom: string };
 };
 
 export type InviteSummary = Pick<InviteData, 'id' | 'slug' | 'published' | 'partner1' | 'partner2' | 'weddingDate' | 'theme' | 'updatedAt' | 'rsvpEnabled' | 'premium' | 'customSlug' | 'createdAt'> & {

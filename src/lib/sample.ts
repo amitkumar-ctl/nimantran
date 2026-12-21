@@ -119,6 +119,9 @@ export function sampleInvite(theme: Theme = 'royal'): InviteData {
     blessingsEnabled: true,
     guestLang: '',
     tradition: '',
+    animated: true,
+    music: '',
+    photos: { bride: '', groom: '' },
     updatedAt: '2026-10-20T00:00:00.000Z',
   };
 }

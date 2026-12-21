@@ -167,6 +167,8 @@ export const ur: GuestDict = {
   sendFailed: 'بھیجا نہیں جا سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
   sendAnother: 'ایک اور بھیجیں',
 
+  playMusic: 'موسیقی چلائیں',
+  pauseMusic: 'موسیقی روکیں',
   openInvitation: 'دعوت نامہ کھولیں',
   tapToOpen: 'کھولنے کے لیے چھوئیں',
   sealAgain: 'دوبارہ بند کریں',

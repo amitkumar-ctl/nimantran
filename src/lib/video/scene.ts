@@ -1,0 +1,337 @@
+/*
+ * The video invite, drawn frame by frame on a canvas. Every frame is a pure
+ * function of time, so the live preview and the exported MP4 are identical,
+ * and any frame can be drawn in any order.
+ *
+ * 720×1280 (9:16, for WhatsApp Status, Reels and chats), about 24 seconds:
+ *   0–4.6s    the top line, a blooming mandala, "you are cordially invited"
+ *   4–11s     the couple: photos slide in inside gold rings, names below
+ *   10.6–16s  the date, large, with weekday, time and place
+ *   15–21s    every function, one after another
+ *   20–24s    "Will you join us?" and the invite link, then a fade out
+ * Petals fall throughout.
+ */
+import type { Colors } from '@/lib/templates/types';
+import { scriptOf } from '@/lib/templates/languages';
+import { diamond, fitSize, withAlpha } from '@/lib/family-card';
+
+export const VIDEO_W = 720;
+export const VIDEO_H = 1280;
+export const VIDEO_FPS = 30;
+export const VIDEO_SECONDS = 24;
+
+export type VideoFonts = { script: string; display: string; body: string; blessing: string; lang: string };
+
+export type VideoInput = {
+  partner1: string; partner2: string;
+  blessing: string;
+  /** "You and your family are cordially invited" in the guest language. */
+  invited: string;
+  weekday: string; day: number; month: string; year: number;
+  time: string; place: string;
+  /** Heading over the functions, and the closing line, in the guest language. */
+  celebrations: string; closing: string; and: string;
+  events: { name: string; when: string }[];
+  /** e.g. getnimantran.com/amit-nikita */
+  link: string;
+  colors: Colors;
+  photos: { groom?: CanvasImageSource & { width: number; height: number }; bride?: CanvasImageSource & { width: number; height: number } };
+  fonts: VideoFonts;
+  /** Unpaid: SAMPLE across every frame. */
+  sample: boolean;
+};
+
+// ---------------------------------------------------------------- timing
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const easeOut = (x: number) => 1 - (1 - clamp01(x)) ** 3;
+const easeInOut = (x: number) => { const k = clamp01(x); return k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; };
+/** 0 → 1 over [start, start + dur]. */
+const prog = (t: number, start: number, dur: number) => clamp01((t - start) / dur);
+/** Visible between `from` and `to`, fading over `fade` seconds at each end. */
+const windowAlpha = (t: number, from: number, to: number, fade = 0.6) =>
+  Math.min(clamp01((t - from) / fade), clamp01((to - t) / fade));
+
+// Deterministic "random" numbers, so every render of a frame is the same.
+const rand = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// ---------------------------------------------------------------- text
+
+type Ctx = CanvasRenderingContext2D;
+
+/** The font for a piece of text: its own script's font when it isn't Latin. */
+function fontFor(f: VideoFonts, text: string, kind: keyof VideoFonts) {
+  if (kind === 'blessing') return f.blessing;
+  return scriptOf(text) === 'latin' ? f[kind] : f.lang;
+}
+
+function textAt(g: Ctx, s: string, x: number, y: number, opts: { font: (px: number) => string; size: number; width: number; color: string; alpha?: number; min?: number }) {
+  if (!s) return;
+  g.save();
+  g.globalAlpha *= opts.alpha ?? 1;
+  fitSize(g, s, opts.font, opts.size, opts.width, opts.min ?? 16);
+  g.fillStyle = opts.color;
+  g.fillText(s, x, y);
+  g.restore();
+}
+
+// ---------------------------------------------------------------- decoration
+
+function background(g: Ctx, k: Colors, t: number) {
+  const bg = g.createRadialGradient(VIDEO_W / 2, -160, 40, VIDEO_W / 2, -160, VIDEO_H * 1.3);
+  bg.addColorStop(0, k.heroFrom); bg.addColorStop(0.5, k.heroVia); bg.addColorStop(1, k.heroTo);
+  g.fillStyle = bg; g.fillRect(0, 0, VIDEO_W, VIDEO_H);
+  // A slow light sweep, so the background is never quite still.
+  const sweep = g.createLinearGradient(0, 0, VIDEO_W, VIDEO_H);
+  const p = (t / VIDEO_SECONDS) * 1.4 - 0.2;
+  sweep.addColorStop(clamp01(p - 0.15), 'rgba(255,255,255,0)');
+  sweep.addColorStop(clamp01(p), 'rgba(255,255,255,0.06)');
+  sweep.addColorStop(clamp01(p + 0.15), 'rgba(255,255,255,0)');
+  g.fillStyle = sweep; g.fillRect(0, 0, VIDEO_W, VIDEO_H);
+}
+
+function frame(g: Ctx, k: Colors) {
+  g.save();
+  g.strokeStyle = withAlpha(k.accent, 0.55); g.lineWidth = 2; g.strokeRect(28, 28, VIDEO_W - 56, VIDEO_H - 56);
+  g.lineWidth = 1; g.strokeRect(40, 40, VIDEO_W - 80, VIDEO_H - 80);
+  g.fillStyle = k.accent;
+  for (const [x, y] of [[40, 40], [VIDEO_W - 40, 40], [40, VIDEO_H - 40], [VIDEO_W - 40, VIDEO_H - 40]]) diamond(g, x, y, 7);
+  g.restore();
+}
+
+/** A mandala of petal rings that blooms open and turns slowly. */
+function mandala(g: Ctx, k: Colors, cx: number, cy: number, r: number, bloom: number, t: number, alpha: number) {
+  if (bloom <= 0 || alpha <= 0) return;
+  g.save();
+  g.translate(cx, cy);
+  g.globalAlpha *= alpha;
+  const rings = [{ n: 8, len: 1, w: 0.32 }, { n: 12, len: 0.72, w: 0.22 }, { n: 16, len: 0.46, w: 0.16 }];
+  rings.forEach((ring, i) => {
+    const open = easeOut((bloom - i * 0.15) / 0.7);
+    if (open <= 0) return;
+    g.save();
+    g.rotate(t * (i % 2 ? -0.12 : 0.08) + i * 0.2);
+    for (let p = 0; p < ring.n; p++) {
+      g.rotate((Math.PI * 2) / ring.n);
+      const L = r * ring.len * open, W = r * ring.w * open;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(W, -L * 0.5, 0, -L);
+      g.quadraticCurveTo(-W, -L * 0.5, 0, 0);
+      g.fillStyle = withAlpha(i === 1 ? (k.alt ?? k.accent) : k.accent, 0.16 + 0.08 * i);
+      g.strokeStyle = withAlpha(k.accent, 0.55);
+      g.lineWidth = 1.2;
+      g.fill(); g.stroke();
+    }
+    g.restore();
+  });
+  g.beginPath(); g.arc(0, 0, r * 0.12 * easeOut(bloom), 0, Math.PI * 2);
+  g.fillStyle = k.accent; g.fill();
+  g.restore();
+}
+
+/** Petals drifting down; position is a function of time alone. */
+function petals(g: Ctx, k: Colors, t: number) {
+  const colours = [k.accent, k.alt ?? k.accent, '#f2a7b5', '#f6d27a'];
+  for (let i = 0; i < 22; i++) {
+    const speed = 55 + rand(i) * 70;
+    const y = ((rand(i + 50) * (VIDEO_H + 120) + speed * t) % (VIDEO_H + 120)) - 60;
+    const x = rand(i + 100) * VIDEO_W + Math.sin(t * (0.6 + rand(i + 7)) + i) * 26;
+    const s = 7 + rand(i + 9) * 8;
+    g.save();
+    g.translate(x, y);
+    g.rotate(t * (rand(i + 3) - 0.5) * 2.4 + i);
+    g.scale(1, 0.55 + 0.45 * Math.abs(Math.sin(t * 1.7 + i)));
+    g.beginPath();
+    g.moveTo(0, -s);
+    g.bezierCurveTo(s, -s * 0.6, s * 0.7, s * 0.8, 0, s);
+    g.bezierCurveTo(-s * 0.7, s * 0.8, -s, -s * 0.6, 0, -s);
+    g.fillStyle = withAlpha(colours[i % colours.length], 0.55);
+    g.fill();
+    g.restore();
+  }
+}
+
+function sparkles(g: Ctx, k: Colors, cx: number, cy: number, p: number) {
+  if (p <= 0 || p >= 1) return;
+  g.save();
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2 + rand(i) * 0.3;
+    const d = 60 + easeOut(p) * (140 + rand(i + 4) * 90);
+    const s = (1 - p) * (3 + rand(i + 8) * 4);
+    g.fillStyle = withAlpha(k.accent, 1 - p);
+    diamond(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7, s);
+  }
+  g.restore();
+}
+
+/** A round photo (or initials) inside a gold ring that draws itself. */
+function portrait(g: Ctx, input: VideoInput, which: 'groom' | 'bride', cx: number, cy: number, r: number, t: number, appear: number) {
+  const k = input.colors;
+  const img = input.photos[which];
+  g.save();
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.closePath();
+  g.fillStyle = withAlpha(k.heroTo, 0.6); g.fill();
+  g.clip();
+  if (img) {
+    // Cover the circle, with a slow Ken Burns zoom.
+    const zoom = 1.04 + 0.08 * clamp01((t - 4) / 8);
+    const scale = (Math.max((2 * r) / img.width, (2 * r) / img.height)) * zoom;
+    const w = img.width * scale, h = img.height * scale;
+    g.drawImage(img, cx - w / 2, cy - h / 2 - r * 0.06, w, h);
+  } else {
+    const name = which === 'groom' ? input.partner1 : input.partner2;
+    g.fillStyle = withAlpha(k.accent, 0.18); g.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    g.font = `${Math.round(r * 0.95)}px ${fontFor(input.fonts, name, 'script')}`;
+    g.fillStyle = k.accent; g.textBaseline = 'middle';
+    g.fillText([...name.trim()][0]?.toUpperCase() ?? '', cx, cy + r * 0.05);
+    g.textBaseline = 'alphabetic';
+  }
+  g.restore();
+  // Ring: drawn around as the photo arrives.
+  g.save();
+  g.strokeStyle = k.accent; g.lineWidth = 6;
+  g.beginPath(); g.arc(cx, cy, r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * easeInOut(appear)); g.stroke();
+  g.strokeStyle = withAlpha(k.accent, 0.45); g.lineWidth = 1.5;
+  g.beginPath(); g.arc(cx, cy, r + 16, 0, Math.PI * 2 * easeInOut(appear)); g.stroke();
+  g.restore();
+}
+
+// ---------------------------------------------------------------- scenes
+
+function sceneOpening(g: Ctx, input: VideoInput, t: number, a: number) {
+  if (a <= 0) return;
+  const { colors: k, fonts: f } = input;
+  g.save(); g.globalAlpha = a;
+  textAt(g, input.blessing, VIDEO_W / 2, 300, { font: (px) => `${px}px ${fontFor(f, input.blessing, 'blessing')}`, size: 50, width: 560, color: k.accent, alpha: easeOut(prog(t, 0.3, 1)) });
+  mandala(g, k, VIDEO_W / 2, 600, 190, prog(t, 0.2, 1.6), t, 1);
+  const inv = input.invited;
+  const rise = 20 * (1 - easeOut(prog(t, 1.8, 1)));
+  textAt(g, inv, VIDEO_W / 2, 900 + rise, { font: (px) => (scriptOf(inv) === 'latin' ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`), size: 40, width: 600, color: k.heroText, alpha: easeOut(prog(t, 1.8, 1)) });
+  g.restore();
+}
+
+function sceneCouple(g: Ctx, input: VideoInput, t: number, a: number) {
+  if (a <= 0) return;
+  const { colors: k, fonts: f } = input;
+  g.save(); g.globalAlpha = a;
+  const r = 140, cy = 500;
+  const inL = easeOut(prog(t, 4.2, 1.1)), inR = easeOut(prog(t, 4.5, 1.1));
+  portrait(g, input, 'groom', VIDEO_W / 2 - 128 - (1 - inL) * 420, cy, r, t, prog(t, 4.6, 1.2));
+  portrait(g, input, 'bride', VIDEO_W / 2 + 128 + (1 - inR) * 420, cy, r, t, prog(t, 4.9, 1.2));
+  const name = (s: string, y: number, start: number) => {
+    const p = easeOut(prog(t, start, 0.9));
+    textAt(g, s, VIDEO_W / 2, y + 24 * (1 - p), { font: (px) => `${px}px ${fontFor(f, s, 'script')}`, size: 96, width: 600, color: k.accent, alpha: p, min: 40 });
+  };
+  name(input.partner1, 800, 5.8);
+  textAt(g, input.and, VIDEO_W / 2, 880, { font: (px) => (scriptOf(input.and) === 'latin' ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`), size: 42, width: 300, color: k.heroText, alpha: easeOut(prog(t, 6.4, 0.8)) });
+  name(input.partner2, 990, 6.8);
+  sparkles(g, k, VIDEO_W / 2, cy, prog(t, 5.6, 1.4));
+  g.restore();
+}
+
+function sceneDate(g: Ctx, input: VideoInput, t: number, a: number) {
+  if (a <= 0) return;
+  const { colors: k, fonts: f } = input;
+  g.save(); g.globalAlpha = a;
+  textAt(g, input.weekday, VIDEO_W / 2, 470, { font: (px) => `600 ${px}px ${fontFor(f, input.weekday, 'body')}`, size: 34, width: 560, color: k.heroText, alpha: easeOut(prog(t, 11, 0.7)) });
+  // The day number grows in, with a burst of sparkles.
+  const pop = easeOut(prog(t, 11.1, 0.9));
+  g.save();
+  g.translate(VIDEO_W / 2, 650); g.scale(0.6 + 0.4 * pop, 0.6 + 0.4 * pop);
+  g.globalAlpha *= pop;
+  g.font = `600 280px ${f.display}`; g.fillStyle = k.accent; g.textBaseline = 'middle';
+  g.fillText(String(input.day), 0, 0);
+  g.restore();
+  sparkles(g, k, VIDEO_W / 2, 650, prog(t, 11.4, 1.3));
+  const my = `${input.month} ${input.year}`;
+  textAt(g, my, VIDEO_W / 2, 860, { font: (px) => `${px}px ${fontFor(f, my, 'display')}`, size: 56, width: 600, color: k.heroText, alpha: easeOut(prog(t, 11.7, 0.8)) });
+  // Divider, then time and place.
+  const line = easeOut(prog(t, 12.1, 0.8));
+  g.save(); g.strokeStyle = withAlpha(k.accent, 0.8); g.lineWidth = 2;
+  g.beginPath(); g.moveTo(VIDEO_W / 2 - 160 * line, 915); g.lineTo(VIDEO_W / 2 + 160 * line, 915); g.stroke();
+  g.fillStyle = k.accent; diamond(g, VIDEO_W / 2, 915, 8 * line); g.restore();
+  textAt(g, input.time, VIDEO_W / 2, 985, { font: (px) => `600 ${px}px ${f.body}`, size: 36, width: 560, color: k.heroText, alpha: easeOut(prog(t, 12.4, 0.8)) });
+  textAt(g, input.place, VIDEO_W / 2, 1045, { font: (px) => `${px}px ${fontFor(f, input.place, 'display')}`, size: 38, width: 580, color: withAlpha(k.heroText, 0.85), alpha: easeOut(prog(t, 12.7, 0.8)) });
+  g.restore();
+}
+
+function sceneFunctions(g: Ctx, input: VideoInput, t: number, a: number) {
+  if (a <= 0) return;
+  const { colors: k, fonts: f } = input;
+  g.save(); g.globalAlpha = a;
+  textAt(g, input.celebrations, VIDEO_W / 2, 250, { font: (px) => `${px}px ${fontFor(f, input.celebrations, 'script')}`, size: 76, width: 580, color: k.accent, alpha: easeOut(prog(t, 15.4, 0.8)) });
+  const shown = input.events.length > 6 ? input.events.slice(0, 5) : input.events;
+  const more = input.events.length - shown.length;
+  const rows = shown.length + (more ? 1 : 0);
+  const gap = Math.min(150, 760 / Math.max(rows, 1));
+  const top = 360 + (760 - gap * rows) / 2;
+  shown.forEach((ev, i) => {
+    const p = easeOut(prog(t, 15.9 + i * 0.45, 0.7));
+    const y = top + i * gap, dx = (i % 2 ? 1 : -1) * 40 * (1 - p);
+    g.save(); g.globalAlpha *= p; g.translate(dx, 0);
+    g.fillStyle = k.accent; diamond(g, VIDEO_W / 2, y - 52, 6);
+    textAt(g, ev.name, VIDEO_W / 2, y, { font: (px) => `600 ${px}px ${fontFor(f, ev.name, 'display')}`, size: 50, width: 580, color: k.heroText });
+    textAt(g, ev.when, VIDEO_W / 2, y + 42, { font: (px) => `${px}px ${fontFor(f, ev.when, 'body')}`, size: 28, width: 580, color: withAlpha(k.heroText, 0.8) });
+    g.restore();
+  });
+  if (more) {
+    textAt(g, `+${more}`, VIDEO_W / 2, top + shown.length * gap, { font: (px) => `600 ${px}px ${f.display}`, size: 44, width: 300, color: k.accent, alpha: easeOut(prog(t, 15.9 + shown.length * 0.45, 0.7)) });
+  }
+  g.restore();
+}
+
+function sceneClosing(g: Ctx, input: VideoInput, t: number, a: number) {
+  if (a <= 0) return;
+  const { colors: k, fonts: f } = input;
+  g.save(); g.globalAlpha = a;
+  mandala(g, k, VIDEO_W / 2, 330, 120, prog(t, 20.4, 1.4), t, 0.9);
+  textAt(g, input.closing, VIDEO_W / 2, 600, { font: (px) => `${px}px ${fontFor(f, input.closing, 'script')}`, size: 72, width: 600, color: k.accent, alpha: easeOut(prog(t, 20.8, 0.9)) });
+  const couple = `${input.partner1} & ${input.partner2}`;
+  textAt(g, couple, VIDEO_W / 2, 690, { font: (px) => `${px}px ${fontFor(f, couple, 'display')}`, size: 44, width: 600, color: k.heroText, alpha: easeOut(prog(t, 21.2, 0.9)) });
+  // The link, in a pill.
+  const p = easeOut(prog(t, 21.6, 0.9));
+  if (input.link && p > 0) {
+    g.save(); g.globalAlpha *= p;
+    g.font = `600 30px ${f.body}`;
+    const w = Math.min(620, g.measureText(input.link).width + 70);
+    g.fillStyle = withAlpha(k.accent, 0.16); g.strokeStyle = k.accent; g.lineWidth = 2;
+    g.beginPath(); g.roundRect(VIDEO_W / 2 - w / 2, 800, w, 70, 35); g.fill(); g.stroke();
+    textAt(g, input.link, VIDEO_W / 2, 846, { font: (px) => `600 ${px}px ${f.body}`, size: 30, width: w - 50, color: k.heroText });
+    g.restore();
+  }
+  g.restore();
+}
+
+function watermark(g: Ctx, f: VideoFonts) {
+  g.save();
+  g.translate(VIDEO_W / 2, VIDEO_H / 2); g.rotate(-Math.PI / 6);
+  g.font = `700 150px ${f.body}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,0.4)'; g.fillStyle = 'rgba(160,20,30,0.32)';
+  for (const y of [-380, 0, 380]) { g.strokeText('SAMPLE', 0, y); g.fillText('SAMPLE', 0, y); }
+  g.restore();
+  g.save();
+  g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, VIDEO_H - 110, VIDEO_W, 110);
+  g.font = `600 24px ${f.body}`; g.fillStyle = '#fff'; g.textAlign = 'center';
+  g.fillText('Sample · publish with Premium for the full video', VIDEO_W / 2, VIDEO_H - 50);
+  g.restore();
+}
+
+/** Draw the frame at time `t` (seconds). */
+export function drawVideoFrame(g: Ctx, input: VideoInput, t: number) {
+  g.save();
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  background(g, input.colors, t);
+  frame(g, input.colors);
+  petals(g, input.colors, t);
+  sceneOpening(g, input, t, windowAlpha(t, -1, 4.6));
+  sceneCouple(g, input, t, windowAlpha(t, 4.0, 11.2));
+  sceneDate(g, input, t, windowAlpha(t, 10.6, 15.9));
+  sceneFunctions(g, input, t, windowAlpha(t, 15.3, 21.0));
+  sceneClosing(g, input, t, windowAlpha(t, 20.4, VIDEO_SECONDS + 1));
+  // Fade to the darkest colour at the very end.
+  const out = prog(t, VIDEO_SECONDS - 0.8, 0.8);
+  if (out > 0) { g.fillStyle = withAlpha(input.colors.heroTo, out); g.fillRect(0, 0, VIDEO_W, VIDEO_H); }
+  if (input.sample) watermark(g, input.fonts);
+  g.restore();
+}

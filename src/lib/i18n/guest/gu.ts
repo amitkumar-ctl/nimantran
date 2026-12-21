@@ -167,6 +167,8 @@ export const gu: GuestDict = {
   sendFailed: 'મોકલી શકાયું નહીં. ઇન્ટરનેટ તપાસી ફરી પ્રયાસ કરો.',
   sendAnother: 'બીજું મોકલો',
 
+  playMusic: 'સંગીત વગાડો',
+  pauseMusic: 'સંગીત બંધ કરો',
   openInvitation: 'આમંત્રણ ખોલો',
   tapToOpen: 'ખોલવા માટે સ્પર્શ કરો',
   sealAgain: 'ફરી બંધ કરો',

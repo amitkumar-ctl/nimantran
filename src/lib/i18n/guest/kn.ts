@@ -167,6 +167,8 @@ export const kn: GuestDict = {
   sendFailed: 'ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
   sendAnother: 'ಇನ್ನೊಂದು ಕಳುಹಿಸಿ',
 
+  playMusic: 'ಸಂಗೀತ ಪ್ಲೇ ಮಾಡಿ',
+  pauseMusic: 'ಸಂಗೀತ ನಿಲ್ಲಿಸಿ',
   openInvitation: 'ಆಹ್ವಾನ ತೆರೆಯಿರಿ',
   tapToOpen: 'ತೆರೆಯಲು ಸ್ಪರ್ಶಿಸಿ',
   sealAgain: 'ಮತ್ತೆ ಮುಚ್ಚಿ',

@@ -167,6 +167,8 @@ export const pa: GuestDict = {
   sendFailed: 'ਭੇਜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਜਾਂਚ ਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
   sendAnother: 'ਇੱਕ ਹੋਰ ਭੇਜੋ',
 
+  playMusic: 'ਸੰਗੀਤ ਚਲਾਓ',
+  pauseMusic: 'ਸੰਗੀਤ ਰੋਕੋ',
   openInvitation: 'ਸੱਦਾ ਖੋਲ੍ਹੋ',
   tapToOpen: 'ਖੋਲ੍ਹਣ ਲਈ ਛੂਹੋ',
   sealAgain: 'ਫਿਰ ਬੰਦ ਕਰੋ',

@@ -167,6 +167,8 @@ export const ml: GuestDict = {
   sendFailed: 'അയയ്ക്കാനായില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.',
   sendAnother: 'മറ്റൊന്ന് അയയ്ക്കുക',
 
+  playMusic: 'സംഗീതം പ്ലേ ചെയ്യുക',
+  pauseMusic: 'സംഗീതം നിർത്തുക',
   openInvitation: 'ക്ഷണക്കത്ത് തുറക്കുക',
   tapToOpen: 'തുറക്കാൻ തൊടുക',
   sealAgain: 'വീണ്ടും അടയ്ക്കുക',

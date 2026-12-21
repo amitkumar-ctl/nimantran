@@ -26,7 +26,7 @@ export function sectionOf(pathname: string): { section: Section | null; inviteId
   const m = pathname.match(/^\/dashboard\/invites\/([^/]+)(\/[^/]+)?/);
   if (m) {
     const part = m[2] ?? '';
-    const section: Section = part === '/share' ? 'share' : part === '/cards' ? 'cards' : part === '/guests' ? 'guests' : part === '/shagun' ? 'shagun' : part === '/blessings' ? 'blessings' : 'invite';
+    const section: Section = part === '/share' || part === '/video' ? 'share' : part === '/cards' ? 'cards' : part === '/guests' ? 'guests' : part === '/shagun' ? 'shagun' : part === '/blessings' ? 'blessings' : 'invite';
     return { section, inviteId: m[1] };
   }
   const generic = pathname.match(/^\/dashboard\/(share|cards|guests|shagun|blessings)/)?.[1] as Section | undefined;

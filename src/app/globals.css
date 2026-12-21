@@ -286,3 +286,13 @@
 :lang(ta), :lang(te), :lang(kn), :lang(ml), :lang(ur), :lang(ar) {
   letter-spacing: normal;
 }
+
+/* Animated invite opening (InviteIntro): each petal ring scales open from the centre. */
+.intro-bloom {
+  transform-origin: center;
+  animation: intro-bloom 1.4s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes intro-bloom {
+  from { transform: scale(0) rotate(-40deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}

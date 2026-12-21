@@ -167,6 +167,8 @@ export const or: GuestDict = {
   sendFailed: 'ପଠାଯାଇପାରିଲା ନାହିଁ। ଇଣ୍ଟରନେଟ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   sendAnother: 'ଆଉ ଗୋଟିଏ ପଠାନ୍ତୁ',
 
+  playMusic: 'ସଂଗୀତ ବଜାନ୍ତୁ',
+  pauseMusic: 'ସଂଗୀତ ବନ୍ଦ କରନ୍ତୁ',
   openInvitation: 'ନିମନ୍ତ୍ରଣ ଖୋଲନ୍ତୁ',
   tapToOpen: 'ଖୋଲିବାକୁ ଛୁଅଁନ୍ତୁ',
   sealAgain: 'ପୁଣି ବନ୍ଦ କରନ୍ତୁ',

@@ -167,6 +167,8 @@ export const as: GuestDict = {
   sendFailed: 'পঠিয়াব পৰা নগ’ল। ইণ্টাৰনেট চাই পুনৰ চেষ্টা কৰক।',
   sendAnother: 'আৰু এটা পঠিয়াওক',
 
+  playMusic: 'সংগীত বজাওক',
+  pauseMusic: 'সংগীত ৰখাওক',
   openInvitation: 'নিমন্ত্ৰণ খোলক',
   tapToOpen: 'খুলিবলৈ চুওক',
   sealAgain: 'পুনৰ বন্ধ কৰক',

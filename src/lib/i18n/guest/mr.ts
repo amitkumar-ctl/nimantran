@@ -167,6 +167,8 @@ export const mr: GuestDict = {
   sendFailed: 'पाठवता आले नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.',
   sendAnother: 'आणखी एक पाठवा',
 
+  playMusic: 'संगीत सुरू करा',
+  pauseMusic: 'संगीत थांबवा',
   openInvitation: 'निमंत्रण उघडा',
   tapToOpen: 'उघडण्यासाठी स्पर्श करा',
   sealAgain: 'पुन्हा बंद करा',

@@ -167,6 +167,8 @@ export const bho: GuestDict = {
   sendFailed: 'भेजा ना पाइल। इंटरनेट जाँच के फेर से कोसिस करीं।',
   sendAnother: 'एगो अउरी भेजीं',
 
+  playMusic: 'संगीत बजाईं',
+  pauseMusic: 'संगीत रोकीं',
   openInvitation: 'नेवता खोलीं',
   tapToOpen: 'खोले खातिर छूईं',
   sealAgain: 'फेर से बंद करीं',

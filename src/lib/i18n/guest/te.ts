@@ -167,6 +167,8 @@ export const te: GuestDict = {
   sendFailed: 'పంపలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.',
   sendAnother: 'ఇంకొకటి పంపండి',
 
+  playMusic: 'సంగీతం ప్లే చేయండి',
+  pauseMusic: 'సంగీతం ఆపండి',
   openInvitation: 'ఆహ్వానం తెరవండి',
   tapToOpen: 'తెరవడానికి తాకండి',
   sealAgain: 'మళ్ళీ మూసివేయండి',

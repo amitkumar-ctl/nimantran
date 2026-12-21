@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarDays, ExternalLink, Languages, MapPin, Pencil, Send } from 'lucide-react';
+import { CalendarDays, Clapperboard, ExternalLink, Languages, MapPin, Pencil, Send } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { InviteView } from '@/components/invite/InviteView';
@@ -63,6 +63,7 @@ export function InviteOverview({ id }: { id: string }) {
             ) : (
               <PageLink href={`/dashboard/invites/${id}/share`} className="btn btn-outline"><Send className="h-4 w-4" /> Publish &amp; share</PageLink>
             )}
+            <PageLink href={`/dashboard/invites/${id}/video`} className="btn btn-ghost"><Clapperboard className="h-4 w-4" /> Video invite</PageLink>
           </div>
 
           <Facts inv={inv} />
