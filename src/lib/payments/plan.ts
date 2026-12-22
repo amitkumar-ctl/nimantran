@@ -10,6 +10,7 @@ export const PREMIUM_PERKS = [
   { key: 'publish', title: 'Publish and share with guests', detail: 'Your invite goes live: one link for WhatsApp, a QR code for printed cards, and guest replies.' },
   { key: 'link', title: 'Your own short link', detail: 'getnimantran.com/amit-nikita instead of a long code, easy to say on a call.' },
   { key: 'footer', title: 'No “Made with Nimantran” footer', detail: 'Your invite ends with your wedding, nothing else.' },
+  { key: 'video', title: 'Video invite & animated invite', detail: 'The full video invite for WhatsApp without the sample mark, and an animated opening with your song for guests.' },
   { key: 'cards', title: 'Unlimited family cards', detail: 'A card and a personal link, with their name on it, for every family you invite.' },
   { key: 'download', title: 'Guest list download', detail: 'Everyone who replied, with headcount and functions, as a spreadsheet for caterers and the venue.' },
 ] as const;

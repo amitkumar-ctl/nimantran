@@ -10,7 +10,7 @@ import { templateCount } from '@/lib/themes';
 
 export const metadata: Metadata = {
   title: 'Pricing',
-  description: `Design and preview your wedding invitation on ${site.name} free. Publish it for guests with Premium: one payment per wedding, with guest replies, UPI shagun, family cards and your own short link.`,
+  description: `Design and preview your wedding invitation on ${site.name} free. Publish it for guests with Premium: one payment per wedding, with guest replies, UPI shagun, family cards, the full video invite, an animated invite with your song and your own short link.`,
   alternates: { canonical: '/pricing' },
 };
 

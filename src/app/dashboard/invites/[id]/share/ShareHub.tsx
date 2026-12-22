@@ -2,7 +2,9 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, ExternalLink, Loader2, Rocket, Send, Share2 } from 'lucide-react';
+import { Check, Compass, Copy, ExternalLink, Loader2, Rocket, Send, Share2 } from 'lucide-react';
+import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
+import { SHARE_TOUR } from '@/components/tour/tours';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { QrCodeButton } from '@/components/invite/QrCodeButton';
@@ -50,11 +52,15 @@ export function ShareHub({ id }: { id: string }) {
 
   return (
     <div className="container-page max-w-3xl py-8 sm:py-10">
-      <h1 className="flex items-center gap-2 font-display text-4xl font-semibold text-maroon-900"><Send className="h-7 w-7 text-gold" /> Share your invite</h1>
+      <GuidedTour id="share" steps={SHARE_TOUR} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="flex items-center gap-2 font-display text-4xl font-semibold text-maroon-900"><Send className="h-7 w-7 text-gold" /> Share your invite</h1>
+        <TourButton id="share"><Compass className="h-4 w-4" /> Tour</TourButton>
+      </div>
       <p className="mt-1 text-muted">{couple}. One link for everyone, on WhatsApp or as a QR code on printed cards. For a personal card per family, use <b>Family cards</b>.</p>
 
       {!inv.published ? (
-        <section className="mt-6 rounded-2xl border-2 border-gold bg-white p-5 sm:p-6">
+        <section className="mt-6 rounded-2xl border-2 border-gold bg-white p-5 sm:p-6" data-tour="sh-publish">
           <h2 className="font-display text-2xl font-semibold text-maroon-900">Publish your invite first</h2>
           <p className="mt-1 text-ink/80">Your invite is a draft that only you can see. Publish it to get your link, the WhatsApp button and a QR code for printed cards.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -87,7 +93,7 @@ export function ShareHub({ id }: { id: string }) {
               <span className="min-w-0 flex-1 truncate font-semibold text-ink">{link.replace(/^https?:\/\//, '')}</span>
               <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm px-2" aria-label="Open your invite"><ExternalLink className="h-4 w-4" /></a>
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2" data-tour="sh-send">
               <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn bg-[#25D366] text-white"><Share2 className="h-4 w-4" /> Send on WhatsApp</a>
               <button type="button" className="btn btn-outline" onClick={copy}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? 'Copied' : 'Copy link'}</button>
               <QrCodeButton link={link} slug={inv.slug} names={couple} colour={getTemplate(inv.theme).colors.heading} />

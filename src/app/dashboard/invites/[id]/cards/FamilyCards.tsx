@@ -2,7 +2,9 @@
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Check, Copy, Image as ImageIcon, Loader2, Pencil, Plus, Search, Share2, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Check, Compass, Copy, Image as ImageIcon, Loader2, Pencil, Plus, Search, Share2, Trash2, X } from 'lucide-react';
+import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
+import { CARDS_TOUR } from '@/components/tour/tours';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { FamilyCardDialog, familyMessage, whatsappUrl } from '@/components/invite/FamilyCardDialog';
@@ -83,7 +85,11 @@ export function FamilyCards({ id }: { id: string }) {
 
   return (
     <div className="container-page py-8 sm:py-10">
-      <h1 className="font-display text-4xl font-semibold text-maroon-900">Family cards</h1>
+      <GuidedTour id="cards" steps={CARDS_TOUR} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-display text-4xl font-semibold text-maroon-900">Family cards</h1>
+        <TourButton id="cards"><Compass className="h-4 w-4" /> Tour</TourButton>
+      </div>
       <p className="max-w-2xl text-muted">Invite each family personally. Their link opens your invite addressed to them by name (“Respected Sharma Parivar”), in the language you pick for them, and you get a card with their name on it to send on WhatsApp.</p>
 
       {sample && (
@@ -103,14 +109,16 @@ export function FamilyCards({ id }: { id: string }) {
         </div>
       ) : (
       <div className="mt-6 grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <section className="card h-fit p-5" aria-labelledby="add-title">
+        <section className="card h-fit p-5" aria-labelledby="add-title" data-tour="fc-add">
           <h2 id="add-title" className="font-display text-2xl font-semibold text-maroon-900">Add families</h2>
           <label htmlFor="families" className="mt-1 block text-sm text-muted">One per line. Add a WhatsApp number after a comma if you like.</label>
           <textarea id="families" rows={7} className="input mt-3 resize-y" value={text} onChange={(e) => { setText(e.target.value); setNote(''); }}
             placeholder={'Sharma Parivar\nVerma family, 98765 43210\nMr. & Mrs. Iyer'} />
-          <label htmlFor="add-lang" className="label mt-3">They read</label>
-          <GuestLangSelect id="add-lang" value={addLang} onChange={setAddLang} inviteLang={inviteLang} />
-          <p className="mt-1 text-xs text-muted">Their link, card and WhatsApp message will be in this language. You can change it per family below.</p>
+          <div data-tour="fc-lang">
+            <label htmlFor="add-lang" className="label mt-3">They read</label>
+            <GuestLangSelect id="add-lang" value={addLang} onChange={setAddLang} inviteLang={inviteLang} />
+            <p className="mt-1 text-xs text-muted">Their link, card and WhatsApp message will be in this language. You can change it per family below.</p>
+          </div>
           {add.isError && <p className="mt-2 text-sm text-red-700" role="alert">{add.error.message}</p>}
           {note && <p className="mt-2 text-sm text-green-700" role="status">{note}</p>}
           <button type="button" className="btn btn-primary mt-3 w-full" disabled={!entries.length || add.isPending || left === 0} onClick={() => add.mutate(entries.map((e) => ({ ...e, lang: addLang })))}>
@@ -126,7 +134,7 @@ export function FamilyCards({ id }: { id: string }) {
           )}
         </section>
 
-        <section aria-labelledby="list-title">
+        <section aria-labelledby="list-title" data-tour="fc-list">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 id="list-title" className="font-display text-2xl font-semibold text-maroon-900">
               {list.length} {list.length === 1 ? 'family' : 'families'} <span className="text-base font-normal text-muted">· {sentCount} sent</span>

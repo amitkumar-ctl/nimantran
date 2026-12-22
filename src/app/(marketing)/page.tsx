@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { HeroPlanChip, HomePricing } from '@/components/marketing/PlanBits';
 import Link from 'next/link';
-import { CalendarHeart, IndianRupee, MapPin, MessageCircleHeart, Pencil, Share2, Sparkles, Timer, Users } from 'lucide-react';
-import { site, absoluteUrl } from '@/config/site';
+import { BookHeart, CalendarHeart, Clapperboard, HeartHandshake, IdCard, IndianRupee, Languages, MapPin, MessageCircleHeart, Music2, Pencil, Share2, Sparkles, Timer, Users } from 'lucide-react';
+import { site, absoluteUrl, ogImage } from '@/config/site';
 import { FEATURED_IDS, getTemplate, templateCount } from '@/lib/themes';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 import { HeroPhone } from '@/components/marketing/HeroPhone';
@@ -12,10 +12,10 @@ import { RevealOnScroll } from '@/components/marketing/RevealOnScroll';
 import { JsonLd } from '@/components/marketing/JsonLd';
 
 export const metadata: Metadata = {
-  title: { absolute: `Digital Wedding Invitation Website with Guest Replies (RSVP) | ${site.name}` },
+  title: { absolute: `Wedding Invitation Website & Video Invite with RSVP | ${site.name}` },
   description: site.description,
   alternates: { canonical: '/' },
-  openGraph: { title: `Digital Wedding Invitation Website with Guest Replies (RSVP) | ${site.name}`, description: site.description, url: '/' },
+  openGraph: { title: `Wedding Invitation Website & Video Invite with RSVP | ${site.name}`, description: site.description, url: '/', images: [ogImage] },
 };
 
 const FEATURES = [
@@ -25,6 +25,12 @@ const FEATURES = [
   { icon: IndianRupee, title: 'UPI shagun', text: 'Relatives who can’t attend can bless you through any UPI app, straight from the invite.' },
   { icon: Timer, title: 'Live countdown', text: 'A countdown to your muhurat builds excitement every time guests open the link.' },
   { icon: Share2, title: 'Made for WhatsApp', text: 'A rich preview card with your names and date appears when you share the link.' },
+  { icon: Clapperboard, title: 'Video invite for WhatsApp', text: 'A 24-second film of your own invite design, with your photos and your song, for WhatsApp Status and chats. Sent with your link so guests can reply.' },
+  { icon: Music2, title: 'Animated invite with your song', text: 'Guests open your invite with doors parting, falling petals and a part of your favourite song.' },
+  { icon: Languages, title: 'In 14 Indian languages', text: 'Hindi, Bhojpuri, Marathi, Gujarati, Punjabi, Bengali, Assamese, Odia, Tamil, Telugu, Kannada, Malayalam, Urdu and English, with words for every tradition.' },
+  { icon: IdCard, title: 'A card for every family', text: 'Each family gets a card with their name and a personal link that greets them, in the language they read.' },
+  { icon: BookHeart, title: 'Shagun register', text: 'UPI shagun, cash envelopes and gifts in one register. Cousins at the gift table can add envelopes from their phones.' },
+  { icon: HeartHandshake, title: 'Voice & video blessings', text: 'Guests who can’t come record a blessing from the invite. Keep them forever, and play Dadi ji’s blessing for every guest.' },
 ];
 
 const STEPS = [
@@ -42,6 +48,10 @@ const FAQ = [
   { q: 'Is my wedding invitation private?', a: 'Your invite is only visible to people who have the link. Invitation pages are hidden from Google and other search engines, and the link contains a random code so it cannot be guessed.' },
   { q: 'How much does it cost?', a: 'Designing your invite and previewing it is free. To share it with guests, you publish it with Premium: a one-time payment for your wedding, which also adds your own short link, family cards for everyone and the guest list download. See the Pricing page for the current price. Full refund within 7 days.' },
   { q: 'Can guests send shagun online?', a: 'Yes. Add your UPI ID and guests get a “Send Shagun” button that opens Google Pay, PhonePe, Paytm or any UPI app on their phone. Money goes directly to your account; we never touch it.' },
+  { q: 'Can I make a video wedding invitation for WhatsApp?', a: 'Yes. Nimantran turns your invite into a 24-second video in the design you chose, with your photos and a part of your favourite song. It is made on your phone in about half a minute, and you send it on WhatsApp together with your invite link so guests can reply and send blessings.' },
+  { q: 'Is the invitation available in Hindi, Tamil and other Indian languages?', a: 'Yes. Guests can read your invite in 14 languages: Hindi, Bhojpuri, Marathi, Gujarati, Punjabi, Bengali, Assamese, Odia, Tamil, Telugu, Kannada, Malayalam, Urdu and English. You can also send each family a link in the language they read, and the words follow your tradition (for example Shagun or Salami, Aashirwad or Duas).' },
+  { q: 'How do I keep track of shagun and gifts?', a: 'Every UPI shagun guests report, and every envelope or gift you add, goes into your shagun register with the family’s name. Family helpers can add envelopes from the gift table with a helper link, and you can print the register or download it for Excel.' },
+  { q: 'Can guests send blessings?', a: 'Yes. Guests can record a voice or video blessing from your invite. They arrive in your blessings book with their names; you can keep favourites, download them, and choose which ones play on your invite.' },
 ];
 
 export default function HomePage() {
@@ -55,6 +65,8 @@ export default function HomePage() {
             '@context': 'https://schema.org', '@type': 'WebApplication', name: site.name, url: absoluteUrl('/'),
             applicationCategory: 'LifestyleApplication', operatingSystem: 'Any',
             description: site.description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+            inLanguage: ['en', 'hi', 'bho', 'mr', 'gu', 'pa', 'bn', 'as', 'or', 'ta', 'te', 'kn', 'ml', 'ur'],
+            featureList: FEATURES.map((f) => f.title),
           },
           {
             '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -79,8 +91,8 @@ export default function HomePage() {
               Your wedding invitation, <span className="font-script font-normal text-gold">beautifully</span> online
             </h1>
             <p className="mt-5 max-w-xl text-lg text-ink/80">
-              Create a wedding invitation website with every function, venue maps, a live countdown, RSVP and UPI shagun. Then share it
-              in one WhatsApp message.
+              Create a wedding invitation website with every function, venue maps, RSVP and UPI shagun, plus a video invite in your
+              design, in 14 Indian languages. Then share it in one WhatsApp message.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/signup" className="btn btn-primary btn-shine animate-glow px-7 py-4 text-base">Start designing free</Link>

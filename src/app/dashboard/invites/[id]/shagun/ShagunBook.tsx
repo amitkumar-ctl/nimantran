@@ -3,7 +3,9 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookHeart, Check, ChevronDown, Download, Loader2, Pencil, Plus, Printer, Search, Trash2, X } from 'lucide-react';
+import { BookHeart, Check, ChevronDown, Compass, Download, Loader2, Pencil, Plus, Printer, Search, Trash2, X } from 'lucide-react';
+import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
+import { SHAGUN_TOUR } from '@/components/tour/tours';
 import { api, queryKeys, type ShagunInput } from '@/lib/api-client';
 import { GiftFields } from '@/components/gifts/GiftFields';
 import { HelperLinkPanel } from '@/components/gifts/HelperLinkPanel';
@@ -61,14 +63,18 @@ export function ShagunBook({ id }: { id: string }) {
   return (
     <div className="container-page py-8 sm:py-10">
       <div className="print:hidden">
+        {!shagun.isPending && <GuidedTour id="shagun" steps={SHAGUN_TOUR} />}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="flex items-center gap-2 font-display text-4xl font-semibold text-maroon-900"><BookHeart className="h-7 w-7 text-gold" /> Shagun register</h1>
             <p className="mt-1 max-w-2xl text-muted">{couple ? `${couple}’s wedding. ` : ''}Every envelope, UPI shagun and gift you receive, in one place. UPI goes straight to your bank, so tick guests’ reports once you see them in your bank app.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => window.print()} disabled={!entries.length}><Printer className="h-4 w-4" /> Print</button>
-            <a href={`/api/invites/${id}/shagun?format=csv`} download className="btn btn-outline btn-sm"><Download className="h-4 w-4" /> Excel (CSV)</a>
+            <TourButton id="shagun"><Compass className="h-4 w-4" /> Tour</TourButton>
+            <div className="flex flex-wrap gap-2" data-tour="sr-export">
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => window.print()} disabled={!entries.length}><Printer className="h-4 w-4" /> Print</button>
+              <a href={`/api/invites/${id}/shagun?format=csv`} download className="btn btn-outline btn-sm"><Download className="h-4 w-4" /> Excel (CSV)</a>
+            </div>
             <button type="button" data-tour="sr-add" className="btn btn-primary btn-sm" onClick={() => setForm({})}><Plus className="h-4 w-4" /> Add shagun</button>
           </div>
         </div>
@@ -78,14 +84,14 @@ export function ShagunBook({ id }: { id: string }) {
             families={families} rsvps={rsvps.data ?? []} onDone={() => setForm(null)} />
         )}
 
-        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" data-tour="sr-stats">
           <Stat label="Received" value={shagun.isPending ? '–' : inr(stats.received)} dark />
           <Stat label="To check" value={shagun.isPending ? '–' : inr(stats.toCheck)} note={toCheck.length ? `${toCheck.length} from guests` : undefined} />
           <Stat label="Gifts" value={String(stats.items)} note="gold, silver, items" />
           <Stat label="Families" value={String(families.length)} />
         </div>
 
-        <HelperLinkPanel inviteId={id} couple={couple || 'the'} />
+        <div data-tour="sr-helper"><HelperLinkPanel inviteId={id} couple={couple || 'the'} /></div>
 
         {toCheck.length > 0 && (
           <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -93,7 +99,7 @@ export function ShagunBook({ id }: { id: string }) {
           </p>
         )}
 
-        <div className="relative mt-5">
+        <div className="relative mt-5" data-tour="sr-search">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
           <input className="input pl-10" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a family: verma, शर्मा, Kota…" aria-label="Search the register" />
         </div>
