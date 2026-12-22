@@ -8,7 +8,9 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, Clapperboard, Crop, Download, ImagePlus, Loader2, Pause, Play, RotateCcw, Share2, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, Clapperboard, Compass, Crop, Download, ImagePlus, Loader2, Pause, Play, RotateCcw, Share2, Trash2, X } from 'lucide-react';
+import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
+import { VIDEO_TOUR } from '@/components/tour/tours';
 import { api, queryKeys } from '@/lib/api-client';
 import { SongPicker } from '@/components/video/SongPicker';
 import { useSearchParams } from 'next/navigation';
@@ -50,7 +52,11 @@ export function VideoStudio({ id }: { id: string }) {
 
   return (
     <div className="container-page py-8 sm:py-10">
-      <PageLink href={back.href} className="btn btn-ghost btn-sm -ml-2 mb-3"><ArrowLeft className="h-4 w-4" /> {back.label}</PageLink>
+      <GuidedTour id="video" steps={VIDEO_TOUR} />
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <PageLink href={back.href} className="btn btn-ghost btn-sm -ml-2"><ArrowLeft className="h-4 w-4" /> {back.label}</PageLink>
+        <TourButton id="video"><Compass className="h-4 w-4" /> Tour</TourButton>
+      </div>
       <header className="relative overflow-hidden rounded-3xl border border-gold/40 bg-[radial-gradient(120%_120%_at_0%_0%,#5a1220_0%,#2c0710_55%,#1a050b_100%)] px-5 py-6 text-cream sm:px-8 sm:py-8">
         <div aria-hidden="true" className="pointer-events-none absolute -top-20 -right-10 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
         <p className="relative inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-gold-200">
@@ -75,7 +81,7 @@ export function VideoStudio({ id }: { id: string }) {
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <Preview key={music ?? 'none'} input={input} music={music} />
           {/* The video is made from the invite itself, so its look comes from the invite's design. */}
-          <p className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm">
+          <p data-tour="vs-design" className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm">
             <span className="min-w-0 text-ink/80">Design: <b className="text-ink">{getTemplate(inv.theme).name}</b></span>
             <PageLink href={`/dashboard/invites/${id}/edit?from=video#design`} className="inline-flex items-center gap-1.5 font-semibold text-maroon underline underline-offset-2">
               <Palette className="h-4 w-4" /> Change design
@@ -168,7 +174,7 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
   };
 
   return (
-    <section aria-label="Video preview">
+    <section aria-label="Video preview" data-tour="vs-preview">
       <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-3xl border border-line bg-ink shadow-2xl" style={{ aspectRatio: `${VIDEO_W} / ${VIDEO_H}` }}>
         <canvas ref={canvas} width={VIDEO_W} height={VIDEO_H} className="h-full w-full" />
         {!input && <div className="absolute inset-0 grid place-items-center text-sm text-cream/80"><Loader2 className="h-6 w-6 animate-spin" /></div>}
@@ -192,7 +198,7 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
 
 function Step({ n, title, children, hint }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="card p-5 sm:p-6" aria-labelledby={`vs-${n}`}>
+    <section className="card p-5 sm:p-6" aria-labelledby={`vs-${n}`} data-tour={`vs-step-${n}`}>
       <h2 id={`vs-${n}`} className="flex items-center gap-2.5 font-display text-2xl font-semibold text-maroon-900">
         <span className="grid h-7 w-7 place-items-center rounded-full bg-maroon text-sm font-semibold text-white">{n}</span> {title}
       </h2>
@@ -341,7 +347,7 @@ function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: Vid
             <a href={made.url} download={fileName} className="btn btn-outline"><Download className="h-4 w-4" /> Download video</a>
             {/* Guests reply and send blessings on the invite page: make sure the link reaches them too. */}
             {inv.published ? (
-              <div className="rounded-xl border border-gold/60 bg-[#fff8e8] p-3">
+              <div className="rounded-xl border border-gold/60 bg-[#fff8e8] p-3" data-tour="vs-share">
                 <p className="flex items-center gap-1.5 text-sm font-semibold text-ink"><Link2 className="h-4 w-4 text-maroon" /> Send your invite link with it</p>
                 <p className="mt-1 text-xs text-ink/75">
                   Guests {inv.rsvpEnabled !== false ? 'reply and send blessings' : 'see every function and send blessings'} from your invite link.

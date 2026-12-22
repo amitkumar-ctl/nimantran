@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { absoluteUrl, site } from '@/config/site';
+import { absoluteUrl, site, ogImage } from '@/config/site';
 import { JsonLd } from '@/components/marketing/JsonLd';
 
 export const metadata: Metadata = {
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     'Ready-to-use wedding invitation wording in Hindi and English: traditional, modern and WhatsApp messages, plus wording for haldi, mehndi, sangeet, reception, and lines asking guests to reply (RSVP).',
   alternates: { canonical: '/wedding-invitation-wording' },
-  openGraph: { type: 'article' },
+  openGraph: { type: 'article', images: [ogImage] },
 };
 
 type Sample = { label: string; text: string; lang?: 'hi' };

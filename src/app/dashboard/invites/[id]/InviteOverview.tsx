@@ -7,7 +7,9 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarDays, ExternalLink, Languages, MapPin, Pencil, Send } from 'lucide-react';
+import { CalendarDays, Compass, ExternalLink, Languages, MapPin, Pencil, Send } from 'lucide-react';
+import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
+import { INVITE_TOUR } from '@/components/tour/tours';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { InviteView } from '@/components/invite/InviteView';
@@ -46,6 +48,7 @@ export function InviteOverview({ id }: { id: string }) {
 
   return (
     <div className="container-page py-6 sm:py-10">
+      <GuidedTour id="invite" steps={INVITE_TOUR} />
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start">
         {/* Details and actions: first on phones, beside the preview on computers. */}
         <section className="lg:order-2 lg:sticky lg:top-24" aria-labelledby="ov-title">
@@ -58,12 +61,13 @@ export function InviteOverview({ id }: { id: string }) {
             <PageLink ref={topEdit} href={editHref} className="btn btn-primary" data-tour="ov-edit"><Pencil className="h-4 w-4" /> Edit invite</PageLink>
             {live ? (
               <>
-                <PageLink href={`/dashboard/invites/${id}/share`} className="btn btn-outline"><Send className="h-4 w-4" /> Share</PageLink>
+                <PageLink href={`/dashboard/invites/${id}/share`} className="btn btn-outline" data-tour="ov-share"><Send className="h-4 w-4" /> Share</PageLink>
                 <a href={sharePath(inv)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost"><ExternalLink className="h-4 w-4" /> Open live invite</a>
               </>
             ) : (
-              <PageLink href={`/dashboard/invites/${id}/share`} className="btn btn-outline"><Send className="h-4 w-4" /> Publish &amp; share</PageLink>
+              <PageLink href={`/dashboard/invites/${id}/share`} className="btn btn-outline" data-tour="ov-share"><Send className="h-4 w-4" /> Publish &amp; share</PageLink>
             )}
+            <TourButton id="invite"><Compass className="h-4 w-4" /> Tour</TourButton>
           </div>
 
           <div className="mt-6"><VideoFeatureCard inv={inv} from="invite" /></div>
@@ -71,7 +75,7 @@ export function InviteOverview({ id }: { id: string }) {
           <Facts inv={inv} />
         </section>
 
-        <section className="lg:order-1" aria-label="Preview of your invite">
+        <section className="lg:order-1" aria-label="Preview of your invite" data-tour="ov-preview">
           <p className="mb-2 text-center text-xs font-semibold text-muted">This is how guests see it</p>
           {/* A phone frame on computers; on phones the invite simply scrolls with the page. */}
           <div className="mx-auto w-full max-w-[400px] overflow-hidden rounded-2xl border border-line bg-white shadow-lg lg:rounded-[2.2rem] lg:border-[10px] lg:border-ink lg:bg-ink lg:shadow-2xl">

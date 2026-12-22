@@ -22,7 +22,7 @@ export function VideoFeatureCard({ inv, from }: { inv: InviteData; from: 'invite
   const href = `/dashboard/invites/${inv.id}/video?from=${from}`;
 
   return (
-    <section aria-labelledby="vf-title"
+    <section aria-labelledby="vf-title" data-tour="video-card"
       className="relative overflow-hidden rounded-3xl border border-gold/40 bg-[radial-gradient(120%_90%_at_0%_0%,#5a1220_0%,#2c0710_55%,#1a050b_100%)] p-5 text-cream shadow-[0_20px_50px_-20px_rgba(61,7,16,0.6)] sm:p-7">
       {/* A soft gold glow behind the phone. */}
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -left-16 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />

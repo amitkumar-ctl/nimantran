@@ -2,7 +2,9 @@
 
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Eye, EyeOff, HeartHandshake, Mic, Play, Plus, Star, Trash2, Video, X } from 'lucide-react';
+import { Compass, Download, Eye, EyeOff, HeartHandshake, Mic, Play, Plus, Star, Trash2, Video, X } from 'lucide-react';
+import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
+import { BLESSINGS_TOUR } from '@/components/tour/tours';
 import { api, queryKeys } from '@/lib/api-client';
 import { Recorder } from '@/components/blessings/Recorder';
 import type { BlessingData } from '@/lib/blessings-shared';
@@ -43,14 +45,16 @@ export function BlessingsBook({ id }: { id: string }) {
 
   return (
     <div className="container-page py-8 sm:py-10">
+      {!list.isPending && <GuidedTour id="blessings" steps={BLESSINGS_TOUR} />}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-2 font-display text-4xl font-semibold text-maroon-900"><HeartHandshake className="h-7 w-7 text-gold" /> Blessings book</h1>
           <p className="mt-1 max-w-2xl text-muted">{couple ? `${couple}. ` : ''}Voice and video blessings from your guests, with their names. Only you can see them unless you choose <b>Show on invite</b>.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-outline btn-sm" onClick={playAll} disabled={!shown.length}><Play className="h-4 w-4" /> Play all</button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => setRecording((r) => !r)}>{recording ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />} {recording ? 'Close' : 'Record a family blessing'}</button>
+          <TourButton id="blessings"><Compass className="h-4 w-4" /> Tour</TourButton>
+          <button type="button" data-tour="bl-play" className="btn btn-outline btn-sm" onClick={playAll} disabled={!shown.length}><Play className="h-4 w-4" /> Play all</button>
+          <button type="button" data-tour="bl-record" className="btn btn-primary btn-sm" onClick={() => setRecording((r) => !r)}>{recording ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />} {recording ? 'Close' : 'Record a family blessing'}</button>
         </div>
       </div>
 
@@ -67,7 +71,7 @@ export function BlessingsBook({ id }: { id: string }) {
       )}
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="inline-flex rounded-full border border-line bg-white p-1">
+        <div className="inline-flex rounded-full border border-line bg-white p-1" data-tour="bl-filter">
           {(['all', 'fav'] as const).map((f) => (
             <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${filter === f ? 'bg-maroon text-white' : 'text-muted'}`}>
               {f === 'all' ? `All (${all.length})` : `Favourites (${all.filter((b) => b.favourite).length})`}
@@ -86,8 +90,8 @@ export function BlessingsBook({ id }: { id: string }) {
           </div>
         ) : (
           <ul className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {shown.map((b) => (
-              <li key={b.id} className="card flex flex-col p-4">
+            {shown.map((b, i) => (
+              <li key={b.id} className="card flex flex-col p-4" data-tour={i === 0 ? 'bl-card' : undefined}>
                 <div className="mb-3 flex items-start gap-2">
                   <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-maroon text-gold-200">{b.kind === 'video' ? <Video className="h-4 w-4" /> : <Mic className="h-4 w-4" />}</span>
                   <div className="min-w-0 flex-1">

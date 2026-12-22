@@ -1,9 +1,9 @@
 // Single place for brand details. Rename the product by editing this file.
 export const site = {
   name: 'Nimantran',
-  tagline: 'Wedding invitation websites where guests reply in one tap',
+  tagline: 'Wedding invitation websites and video invites, in your language',
   description:
-    'Create a beautiful digital wedding invitation website in minutes. Share one link on WhatsApp with every function, venue map, live countdown, guest replies (RSVP) and UPI shagun.',
+    'Create a wedding invitation website and a WhatsApp video invite in 14 Indian languages, with RSVP, venue maps, UPI shagun and voice & video blessings.',
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
   locale: 'en_IN',
   keywords: [
@@ -14,6 +14,13 @@ export const site = {
     'e-invite for wedding',
     'WhatsApp wedding invitation',
     'Indian wedding website',
+    'video wedding invitation for WhatsApp',
+    'animated wedding invitation',
+    'wedding invitation in Hindi',
+    'Tamil wedding invitation',
+    'Bengali wedding invitation',
+    'shagun register',
+    'wedding blessings video',
   ],
   /** Public support address (shown on Help & contact, Privacy and Terms). */
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? 'support@getnimantran.com',
@@ -31,3 +38,7 @@ export const site = {
 } as const;
 
 export const absoluteUrl = (path = '/') => new URL(path, site.url).toString();
+
+/** The site's link-preview picture (app/opengraph-image.tsx). Pages that set their own
+ *  openGraph replace the inherited one, so they list this again. */
+export const ogImage = { url: '/opengraph-image', width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` };
