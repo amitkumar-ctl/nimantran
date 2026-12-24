@@ -11,6 +11,7 @@ import {
 import { ORNAMENTS } from '@/lib/templates/parts';
 import { getCulture, LANGUAGES, scriptProps } from '@/lib/templates/languages';
 import { LAYOUTS } from '@/lib/templates/styles';
+import { colourName, groupLooks, lookName, type Look } from '@/lib/templates/looks';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 
 type BrowseProps = { mode?: 'browse'; initialQuery?: string; syncUrl?: boolean };
@@ -35,6 +36,9 @@ export function TemplateBrowser(props: Props) {
     const sel = getTemplate(selectedId);
     return [sel, ...found.filter((t) => t.id !== sel.id)];
   }, [deferredQuery, filters, selectedId]);
+
+  // Colourways of the same look share one card (with colour dots).
+  const looks = useMemo(() => groupLooks(results), [results]);
 
   // "Show more" count resets whenever the search changes (no effect needed).
   const key = `${deferredQuery}|${JSON.stringify(filters)}`;
@@ -125,7 +129,9 @@ export function TemplateBrowser(props: Props) {
       )}
 
       <p className="mt-4 mb-3 text-sm text-muted" aria-live="polite">
-        {results.length ? `${results.length.toLocaleString('en-IN')} design${results.length === 1 ? '' : 's'}` : 'No designs match.'}
+        {results.length
+          ? <>{looks.length.toLocaleString('en-IN')} look{looks.length === 1 ? '' : 's'}{results.length > looks.length && <> in {results.length.toLocaleString('en-IN')} colourways</>}</>
+          : 'No designs match.'}
         {filters.culture && <> for {(props.mode === 'pick' && props.cultureLabel) || getCulture(filters.culture)?.name} weddings</>}
         {filters.lang && <> in {LANGUAGES.find((l) => l.code === filters.lang)?.name}</>}
         {(query || anyFilter) && results.length > 0 && <> · <button type="button" className="underline" onClick={() => { changeQuery(''); setFilters({}); }}>show all designs</button></>}
@@ -137,16 +143,16 @@ export function TemplateBrowser(props: Props) {
         </div>
       ) : (
         <ul className={`grid gap-3 sm:gap-4 ${picking ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'} ${stale ? 'opacity-60' : ''}`}>
-          {results.slice(0, visible).map((t) => (
-            <li key={t.id}>{picking ? <PickCard t={t} {...(props as PickProps)} /> : <BrowseCard t={t} />}</li>
+          {looks.slice(0, visible).map((look) => (
+            <li key={look.key}>{picking ? <PickLook look={look} {...(props as PickProps)} /> : <BrowseLook look={look} />}</li>
           ))}
         </ul>
       )}
 
-      {visible < results.length && (
+      {visible < looks.length && (
         <div className="mt-6 text-center">
           <button type="button" className="btn btn-outline" onClick={() => setShown({ key, n: visible + pageSize * 2 })}>
-            Show more ({(results.length - visible).toLocaleString('en-IN')} left)
+            Show more ({(looks.length - visible).toLocaleString('en-IN')} left)
           </button>
         </div>
       )}
@@ -184,17 +190,76 @@ export function DesignLink({ featured, ...props }: { featured: boolean; href: st
   return featured ? <Link {...props} /> : <PageLink {...props} />;
 }
 
-function PickCard({ t, selected, onSelect, names }: { t: TemplateInfo } & PickProps) {
-  const on = selected === t.id;
+const DOTS = 9;
+
+/**
+ * One dot per colourway: the design's background and accent, split
+ * diagonally. The active one is ringed. Long lists fold behind "+N".
+ */
+function ColourDots({ designs, active, onPick, size = 'md' }: { designs: TemplateInfo[]; active: string; onPick: (t: TemplateInfo) => void; size?: 'sm' | 'md' }) {
+  const [all, setAll] = useState(false);
+  if (designs.length < 2) return null;
+  const shown = all ? designs : designs.slice(0, DOTS);
+  const dim = size === 'sm' ? 'h-5 w-5' : 'h-6 w-6';
   return (
-    <button type="button" onClick={() => onSelect(t.id)} aria-pressed={on}
-      className={`relative block w-full overflow-hidden rounded-xl border-2 text-left transition ${on ? 'border-maroon shadow-md' : 'border-line hover:border-gold'}`}>
-      <ThemeSwatch theme={t.id} size="sm" names={names} />
-      {on && <span className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-maroon text-white"><Check className="h-3 w-3" /></span>}
-      <span className="block bg-white px-2.5 py-2">
-        <span className="block truncate text-xs font-semibold">{t.name}</span>
-        <span className="block text-[11px] text-muted">{t.category}</span>
-      </span>
-    </button>
+    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Colours">
+      {shown.map((t) => {
+        const on = t.id === active;
+        return (
+          <button key={t.id} type="button" onClick={() => onPick(t)} aria-pressed={on} title={colourName(t)} aria-label={colourName(t)}
+            className={`${dim} flex-none rounded-full border border-black/10 transition ${on ? 'ring-2 ring-maroon ring-offset-2' : 'hover:scale-110'}`}
+            style={{ background: `linear-gradient(135deg, ${t.colors.heroVia ?? t.colors.heroFrom} 0 52%, ${t.colors.accent} 52% 100%)` }} />
+        );
+      })}
+      {!all && designs.length > DOTS && (
+        <button type="button" onClick={() => setAll(true)} className="rounded-full px-1.5 text-xs font-semibold text-muted hover:text-ink">+{designs.length - DOTS}</button>
+      )}
+    </div>
   );
 }
+
+/** A look in the catalogue: its preview links to the chosen colourway's page. */
+function BrowseLook({ look }: { look: Look }) {
+  const [activeId, setActiveId] = useState(look.designs[0].id);
+  const t = look.designs.find((d) => d.id === activeId) ?? look.designs[0];
+  return (
+    <div className="card group overflow-hidden transition hover:-translate-y-1">
+      <DesignLink featured={t.featured} href={`/templates/${t.id}`} className="block">
+        <ThemeSwatch theme={t.id} size="lg" />
+        <span className="block px-3 pt-3 sm:px-4 sm:pt-4">
+          <span className="block font-display text-lg leading-snug font-semibold text-maroon-900 group-hover:underline">{look.designs.length > 1 ? lookName(t) : t.name}</span>
+          <span className="block text-xs text-muted sm:text-sm">{t.featured || t.layout !== 'classic' ? t.tagline : t.category}</span>
+        </span>
+      </DesignLink>
+      <div className="px-3 pt-2 pb-3 sm:px-4 sm:pb-4">
+        {look.designs.length > 1
+          ? <><p className="mb-1.5 text-xs text-muted">{colourName(t)} · {look.designs.length} colours</p><ColourDots designs={look.designs} active={t.id} onPick={(d) => setActiveId(d.id)} /></>
+          : null}
+      </div>
+    </div>
+  );
+}
+
+/** A look in the editor's picker: the card picks the shown colour, a dot picks that colour. */
+function PickLook({ look, selected, onSelect, names }: { look: Look } & PickProps) {
+  const chosen = look.designs.find((d) => d.id === selected);
+  const [activeId, setActiveId] = useState(look.designs[0].id);
+  const t = chosen ?? look.designs.find((d) => d.id === activeId) ?? look.designs[0];
+  const on = !!chosen;
+  return (
+    <div className={`overflow-hidden rounded-xl border-2 bg-white transition ${on ? 'border-maroon shadow-md' : 'border-line hover:border-gold'}`}>
+      <button type="button" onClick={() => onSelect(t.id)} aria-pressed={on} className="relative block w-full text-left">
+        <ThemeSwatch theme={t.id} size="sm" names={names} />
+        {on && <span className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-maroon text-white"><Check className="h-3 w-3" /></span>}
+        <span className="block px-2.5 pt-2">
+          <span className="block truncate text-xs font-semibold">{look.designs.length > 1 ? lookName(t) : t.name}</span>
+          <span className="block truncate text-[11px] text-muted">{look.designs.length > 1 ? `${colourName(t)} · ${look.designs.length} colours` : t.category}</span>
+        </span>
+      </button>
+      <div className="px-2.5 pt-1.5 pb-2.5">
+        <ColourDots size="sm" designs={look.designs} active={t.id} onPick={(d) => { setActiveId(d.id); onSelect(d.id); }} />
+      </div>
+    </div>
+  );
+}
+

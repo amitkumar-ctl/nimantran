@@ -159,3 +159,28 @@ export function seeded(seed: number) {
   return () => (s = (s * 9301 + 49297) % 233280) / 233280;
 }
 export const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * A full-height hero drawn at phone proportions (390×844): the art fills it
+ * and type is sized in container units, so names always sit inside the art.
+ */
+export function ArtHero({ framed, className = '', children }: { framed: boolean; className?: string; children: ReactNode }) {
+  return (
+    <header className={`relative flex items-center justify-center overflow-hidden bg-inv-hero-via text-inv-hero-text ${framed ? '' : 'min-h-dvh py-6'} ${className}`}>
+      <div className={`@container relative aspect-[390/844] w-full ${framed ? '' : 'max-w-[min(460px,calc((100dvh-48px)*0.462))] min-w-[300px]'}`}>
+        {children}
+      </div>
+    </header>
+  );
+}
+
+/** Names on two lines with a small "&", sized by length (container units). */
+export function HeroNames({ a, b, H1, className, amp, sizes = ['text-[12.5cqw]', 'text-[10.5cqw]', 'text-[8.6cqw]', 'text-[7cqw]'] }: { a: string; b: string; H1: Tag; className: string; amp?: string; sizes?: string[] }) {
+  return (
+    <H1 className={`leading-[1.06] ${sizes[nameTier(a, b)]} ${className}`}>
+      <span className="block break-words">{a}</span>
+      <span className={`block text-[0.45em] ${amp ?? ''}`}>&amp;</span>
+      <span className="block break-words">{b}</span>
+    </H1>
+  );
+}

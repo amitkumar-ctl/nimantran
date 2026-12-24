@@ -275,6 +275,12 @@
   .nm-capture, .nm-capture * { animation: none !important; transition: none !important; }
   .nm-capture .lf-cover { display: none !important; }
   .nm-capture .lf-card { opacity: 1; transform: none; }
+
+  /* Haveli: the carved doors swing open on their hinges a moment after load */
+  .hv-door-l { transform-origin: 14.9% 50%; animation: hv-open-l 2s cubic-bezier(.55,.05,.25,1) .8s forwards; }
+  .hv-door-r { transform-origin: 85.1% 50%; animation: hv-open-r 2s cubic-bezier(.55,.05,.25,1) .8s forwards; }
+  @media (prefers-reduced-motion: reduce) { .hv-doors { display: none; } }
+  .nm-capture .hv-doors { display: none !important; }
 }
 @keyframes lf-cover-out { to { opacity: 0; visibility: hidden; } }
 @keyframes lf-seal-break { to { transform: translate(-50%, -50%) scale(1.5) rotate(-12deg); opacity: 0; } }
@@ -300,3 +306,6 @@
   from { transform: scale(0) rotate(-40deg); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
+
+@keyframes hv-open-l { to { transform: rotateY(-104deg); opacity: .55; } }
+@keyframes hv-open-r { to { transform: rotateY(104deg); opacity: .55; } }
