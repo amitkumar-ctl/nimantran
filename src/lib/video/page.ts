@@ -5,7 +5,7 @@
  * tall picture for the video. Runs on the couple's device, like the rest of
  * the video: nothing is uploaded.
  */
-import { getFontEmbedCSS, toCanvas } from 'html-to-image';
+import { toCanvas } from 'html-to-image';
 import { VIDEO_H, VIDEO_W, type VideoPage } from './scene';
 
 /** Width the invite is laid out at for the video: a phone screen. */
@@ -51,20 +51,75 @@ function backdrop(img: HTMLCanvasElement): HTMLCanvasElement {
 }
 
 /**
+ * Make sure every font the page uses has arrived. Some design fonts load only
+ * when first needed, and the picture would otherwise catch a fallback font.
+ */
+async function loadFonts(node: HTMLElement): Promise<Set<string>> {
+  const doc = node.ownerDocument, win = doc.defaultView ?? window;
+  const wanted = new Map<string, string>();
+  const families = new Set<string>();
+  for (const el of [node, ...node.querySelectorAll<HTMLElement>('*')]) {
+    const s = win.getComputedStyle(el);
+    for (const f of s.fontFamily.split(',')) families.add(f.trim().replace(/["']/g, ''));
+    const text = el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()) ? el.textContent!.trim().slice(0, 40) : '';
+    if (!text) continue;
+    const key = `${s.fontStyle} ${s.fontWeight} 16px ${s.fontFamily}`;
+    wanted.set(key, (wanted.get(key) ?? '') + text);
+  }
+  await Promise.all([...wanted].map(([font, text]) => doc.fonts.load(font, text.slice(0, 200)).catch(() => [])));
+  await doc.fonts.ready;
+  return families;
+}
+
+const asDataUrl = (blob: Blob) => new Promise<string>((done, fail) => {
+  const r = new FileReader();
+  r.onload = () => done(r.result as string); r.onerror = () => fail(r.error);
+  r.readAsDataURL(blob);
+});
+
+/**
+ * The @font-face rules for `families`, with their files inlined, for the
+ * picture. (html-to-image's own getFontEmbedCSS misses fonts inside a frame:
+ * its element check fails across windows, so it only sees the root's font.)
+ */
+async function fontEmbedCSS(doc: Document, families: Set<string>): Promise<string> {
+  const files = new Map<string, Promise<string>>();
+  const out: string[] = [];
+  for (const sheet of [...doc.styleSheets]) {
+    let rules: CSSRule[];
+    try { rules = [...sheet.cssRules]; } catch { continue; }
+    for (const rule of rules) {
+      if (rule.constructor.name !== 'CSSFontFaceRule') continue;
+      const face = rule as CSSFontFaceRule;
+      if (!families.has(face.style.getPropertyValue('font-family').trim().replace(/["']/g, ''))) continue;
+      let css = face.cssText;
+      for (const [, url] of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+        if (url.startsWith('data:')) continue;
+        const abs = new URL(url, sheet.href ?? doc.baseURI).href;
+        if (!files.has(abs)) files.set(abs, fetch(abs).then((r) => r.blob()).then(asDataUrl).catch(() => ''));
+        const data = await files.get(abs)!;
+        if (data) css = css.split(url).join(data);
+      }
+      out.push(css);
+    }
+  }
+  return out.join('\n');
+}
+
+/**
  * Picture of `node` (the invite's root, laid out PAGE_CSS_WIDTH wide), `outWidth`
  * pixels across. Elements marked `data-video-skip` (the live countdown) are left out.
  */
 export async function capturePage(node: HTMLElement, outWidth: number = VIDEO_W): Promise<VideoPage> {
-  // Laying the page out starts its fonts loading; then wait for them.
   const cssW = node.offsetWidth;
-  await node.ownerDocument.fonts.ready;
+  const families = await loadFonts(node);
   const k = VIDEO_W / cssW;
   const top = node.getBoundingClientRect().top;
   const ev = node.querySelector('#celebrations')?.getBoundingClientRect();
   const total = node.offsetHeight * k;
   const options = {
     pixelRatio: outWidth / cssW,
-    fontEmbedCSS: await getFontEmbedCSS(node),
+    fontEmbedCSS: await fontEmbedCSS(node.ownerDocument, families),
     // (Elements in the frame aren't `instanceof HTMLElement` of this window, so check for dataset.)
     filter: (n: HTMLElement) => n.dataset?.videoSkip === undefined,
   };

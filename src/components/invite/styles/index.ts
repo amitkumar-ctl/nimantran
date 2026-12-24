@@ -8,6 +8,17 @@ import { filmy } from './Filmy';
 import { lifafa } from './Lifafa';
 import { kovil } from './Kovil';
 import { jaali } from './Jaali';
+import { warli } from './Warli';
+import { madhubani } from './Madhubani';
+import { phulkari } from './Phulkari';
+import { chikan } from './Chikan';
+import { mandap } from './Mandap';
+import { haveli } from './Haveli';
+import { pichwai } from './Pichwai';
+import { monogram } from './Monogram';
 
 /** Every styled look; 'classic' is rendered by InviteView/ThemeSwatch themselves. */
-export const STYLE_VIEWS: Record<Exclude<Layout, 'classic'>, StyleView> = { rajwada, bagh, patrika, mehfil, filmy, lifafa, kovil, jaali };
+export const STYLE_VIEWS: Record<Exclude<Layout, 'classic'>, StyleView> = {
+  rajwada, bagh, patrika, mehfil, filmy, lifafa, kovil, jaali,
+  warli, madhubani, phulkari, chikan, mandap, haveli, pichwai, monogram,
+};

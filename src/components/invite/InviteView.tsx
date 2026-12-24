@@ -59,7 +59,7 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
   // Premium: the animated opening, petals and the couple's song (not in the editor's preview).
   const intro = invite.premium && invite.animated !== false && !framed && (
     <InviteIntro partner1={invite.partner1} partner2={invite.partner2} blessing={invite.blessing}
-      music={invite.song?.url ?? null} opening={design.layout !== 'lifafa'} />
+      music={invite.song?.url ?? null} opening={design.layout !== 'lifafa' && design.layout !== 'haveli'} />
   );
   // Replies can be switched off (an invitation card only); shagun shows when a UPI ID is set.
   const replies = invite.rsvpEnabled !== false ? rsvpSlot : null;

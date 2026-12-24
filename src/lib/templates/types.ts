@@ -13,7 +13,8 @@ export type EventSet =
  * The overall look. 'classic' = the original centred hero (crest + border);
  * the others are complete layouts of their own (see components/invite/styles).
  */
-export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'filmy' | 'lifafa' | 'kovil' | 'jaali';
+export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'filmy' | 'lifafa' | 'kovil' | 'jaali'
+  | 'warli' | 'madhubani' | 'phulkari' | 'chikan' | 'mandap' | 'haveli' | 'pichwai' | 'monogram';
 export type Category = 'Traditional' | 'Regional' | 'Pastel & modern' | 'Destination';
 
 export type Colors = {
