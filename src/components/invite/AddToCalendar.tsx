@@ -28,10 +28,10 @@ export function AddToCalendar({ invite, event, link, disabled = false, t = guest
     </>
   );
   if (disabled) {
-    return <span data-tour={event ? undefined : 'ed-calendar'} className={`btn btn-outline btn-sm rounded-full text-inv-primary ${className}`} aria-hidden="true">{button}</span>;
+    return <span data-tour={event ? undefined : 'ed-calendar'} className={`btn btn-outline btn-sm rounded-full text-inv-primary ${className}`} aria-hidden="true" data-video-skip>{button}</span>;
   }
   return (
-    <details className={`group relative ${className}`}>
+    <details className={`group relative ${className}`} data-video-skip>
       <summary className="btn btn-outline btn-sm list-none rounded-full text-inv-primary [&::-webkit-details-marker]:hidden" aria-label={event ? t.addToCalendar(event.name) : t.addAllToCalendar}>
         {button}
       </summary>

@@ -3,20 +3,20 @@
  * function of time, so the live preview and the exported MP4 are identical,
  * and any frame can be drawn in any order.
  *
- * 720×1280 (9:16, for WhatsApp Status, Reels and chats), 24 seconds or more
- * (made from the invite page, each function gets its own moment: see plan()).
- * The drawn style, used when the invite can't be pictured:
- *   0–4.6s    the top line, a blooming mandala, "you are cordially invited"
- *   4–11s     the couple: photos slide in inside gold rings, names below
- *   10.6–16s  the date, large, with weekday, time and place
- *   15–21s    every function, one after another
- *   20–24s    "Will you join us?" and the invite link, then a fade out
- * Petals fall throughout.
+ * 720×1280 (9:16, for WhatsApp Status, Reels and chats), 24 seconds or more:
+ *   0–5s     the top of the invite (or a blooming mandala and "you are cordially invited")
+ *   5–12s    the couple: photos slide in inside gold rings, names below
+ *   11.6s–   every function in its own scene, one after another: a painted
+ *            backdrop for that kind of function (Haldi, Mehndi, Sangeet, puja,
+ *            wedding, reception…) with a card of its name, date, time and place
+ *   last 4s  "Will you join us?" and the couple, then a fade out
+ * See plan() for the timing.
  */
 import type { Colors } from '@/lib/templates/types';
 import type { PhotoCrop } from '@/lib/types';
 import { scriptOf } from '@/lib/templates/languages';
 import { diamond, fitSize, withAlpha } from '@/lib/family-card';
+import { BACK_H, BACK_W, backdrop, FN_THEME, type FnKind } from './backdrops';
 
 export const VIDEO_W = 720;
 export const VIDEO_H = 1280;
@@ -34,10 +34,8 @@ export type VideoPage = {
   img: CanvasImageSource & { width: number; height: number };
   /** Picture pixels per video pixel. */
   scale: number;
-  /** Where the functions section starts and ends, in video pixels from the top. */
-  eventsTop: number; eventsEnd: number;
-  /** Each function's card on the page, in video pixels: shown one by one. */
-  cards: { x: number; y: number; w: number; h: number }[];
+  /** Where the functions section starts, in video pixels from the top (the opening stops above it). */
+  eventsTop: number;
   /** A soft, blurred copy of the top of the invite, behind the couple and the closing. */
   backdrop: CanvasImageSource;
 };
@@ -53,7 +51,8 @@ export type VideoInput = {
   time: string; place: string;
   /** Heading over the functions, and the closing line, in the guest language. */
   celebrations: string; closing: string; and: string;
-  events: { name: string; when: string }[];
+  /** Every function, in order; the wedding day itself when the invite lists none. */
+  events: { name: string; date: string; time: string; place: string; kind: FnKind }[];
   colors: Colors;
   /** The couple's photos, with the round crop they chose (fractions of each photo). */
   photos: { groom?: VideoPhoto; bride?: VideoPhoto };
@@ -74,23 +73,18 @@ const prog = (t: number, start: number, dur: number) => clamp01((t - start) / du
 /** Overshoots a little and settles: for things that pop into place. */
 const easeOutBack = (x: number) => { const k = clamp01(x), c = 1.5; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };
 
-// The functions, one by one (video made from the invite page).
-const EV_START = 11.6, EV_HEAD = 1.8, EV_SLOT = 2.8, CLOSE_LEN = 4.4, MAX_SECONDS = 60;
+// Each function gets its own scene, from FN_START, then the closing.
+const FN_START = 11.6, FN_SLOT = 4.6, FN_MIN = 3.4, FN_IRIS = 0.75, CLOSE_LEN = 4.4, MAX_SECONDS = 60;
 
 /**
- * When things happen. With the invite page, the functions section opens at
- * 11.6 s with its own heading, then each function card gets `slot` seconds,
- * then the closing. Short lists keep the 24 s video (with longer slots);
- * long lists make it longer, up to a minute.
+ * When things happen: each function gets `slot` seconds (4.6, less when there
+ * are many, so the video stays within a minute), then the closing.
  */
 function plan(input: VideoInput) {
-  const n = input.page?.cards.length ?? 0;
-  if (!input.page || !n) return { n: 0, slot: 0, cardsAt: 0, closeAt: 20.2, total: VIDEO_SECONDS };
-  const fill = (VIDEO_SECONDS - CLOSE_LEN + 0.4 - EV_START - EV_HEAD) / n;
-  const slot = Math.max(EV_SLOT, Math.min(fill, 4.5));
-  const cardsAt = EV_START + EV_HEAD;
-  const closeAt = Math.min(cardsAt + n * slot - 0.4, MAX_SECONDS - CLOSE_LEN);
-  return { n, slot: Math.min(slot, (closeAt + 0.4 - cardsAt) / n), cardsAt, closeAt, total: Math.max(VIDEO_SECONDS, closeAt + CLOSE_LEN) };
+  const n = input.events.length;
+  const slot = n ? Math.max(FN_MIN, Math.min(FN_SLOT, (MAX_SECONDS - FN_START - CLOSE_LEN) / n)) : 0;
+  const closeAt = Math.max(VIDEO_SECONDS - CLOSE_LEN, FN_START + n * slot);
+  return { n, slot, closeAt, total: closeAt + CLOSE_LEN };
 }
 
 /** How long this video runs, in seconds. */
@@ -278,54 +272,175 @@ function sceneCouple(g: Ctx, input: VideoInput, t: number, a: number) {
   g.restore();
 }
 
-function sceneDate(g: Ctx, input: VideoInput, t: number, a: number) {
+/** Up to two lines of `s` at most `width` wide, at `size` px (shrinking a little when one word is too long). */
+function wrapLines(g: Ctx, s: string, font: (px: number) => string, size: number, width: number): { lines: string[]; size: number } {
+  let px = size;
+  for (; px >= size * 0.7; px -= 2) {
+    g.font = font(px);
+    const words = s.split(/\s+/).filter(Boolean), lines: string[] = [];
+    let cur = '';
+    for (const w of words) {
+      const next = cur ? `${cur} ${w}` : w;
+      if (g.measureText(next).width <= width || !cur) cur = next; else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length <= 2 && lines.every((l) => g.measureText(l).width <= width)) return { lines, size: px };
+  }
+  // Still too long: two lines, the second cut short.
+  g.font = font(px);
+  const words = s.split(/\s+/); const half = Math.ceil(words.length / 2);
+  let second = words.slice(half).join(' ');
+  while (second.length > 1 && g.measureText(`${second}…`).width > width) second = second.slice(0, -1);
+  return { lines: [words.slice(0, half).join(' '), `${second}…`], size: px };
+}
+
+/** The painted backdrop for a function, drifting and zooming in slowly. */
+function fnBackdrop(g: Ctx, kind: FnKind, u: number) {
+  const img = backdrop(kind);
+  const z = 1 + 0.07 * clamp01(u / (FN_SLOT + 1));
+  const w = VIDEO_W * 1.1 * z, h = VIDEO_W * 1.1 * z * (BACK_H / BACK_W);
+  g.drawImage(img, (VIDEO_W - w) / 2 + Math.sin(u * 0.25) * 10, (VIDEO_H - h) / 2, w, h);
+}
+
+/** What falls in each kind of scene: marigold petals, rose petals, twinkles or soft lights. */
+function fnParticles(g: Ctx, kind: FnKind, i: number, u: number, a: number) {
   if (a <= 0) return;
-  const { colors: k, fonts: f } = input;
-  g.save(); g.globalAlpha = a;
-  textAt(g, input.weekday, VIDEO_W / 2, 470, { font: (px) => `600 ${px}px ${fontFor(f, input.weekday, 'body')}`, size: 34, width: 560, color: k.heroText, alpha: easeOut(prog(t, 11, 0.7)) });
-  // The day number grows in, with a burst of sparkles.
-  const pop = easeOut(prog(t, 11.1, 0.9));
   g.save();
-  g.translate(VIDEO_W / 2, 650); g.scale(0.6 + 0.4 * pop, 0.6 + 0.4 * pop);
-  g.globalAlpha *= pop;
-  g.font = `600 280px ${f.display}`; g.fillStyle = k.accent; g.textBaseline = 'middle';
-  g.fillText(String(input.day), 0, 0);
-  g.restore();
-  sparkles(g, k, VIDEO_W / 2, 650, prog(t, 11.4, 1.3));
-  const my = `${input.month} ${input.year}`;
-  textAt(g, my, VIDEO_W / 2, 860, { font: (px) => `${px}px ${fontFor(f, my, 'display')}`, size: 56, width: 600, color: k.heroText, alpha: easeOut(prog(t, 11.7, 0.8)) });
-  // Divider, then time and place.
-  const line = easeOut(prog(t, 12.1, 0.8));
-  g.save(); g.strokeStyle = withAlpha(k.accent, 0.8); g.lineWidth = 2;
-  g.beginPath(); g.moveTo(VIDEO_W / 2 - 160 * line, 915); g.lineTo(VIDEO_W / 2 + 160 * line, 915); g.stroke();
-  g.fillStyle = k.accent; diamond(g, VIDEO_W / 2, 915, 8 * line); g.restore();
-  textAt(g, input.time, VIDEO_W / 2, 985, { font: (px) => `600 ${px}px ${f.body}`, size: 36, width: 560, color: k.heroText, alpha: easeOut(prog(t, 12.4, 0.8)) });
-  textAt(g, input.place, VIDEO_W / 2, 1045, { font: (px) => `${px}px ${fontFor(f, input.place, 'display')}`, size: 38, width: 580, color: withAlpha(k.heroText, 0.85), alpha: easeOut(prog(t, 12.7, 0.8)) });
+  for (let k = 0; k < 30; k++) {
+    const r = (n: number) => rand(k * 7 + i * 131 + n);
+    const speed = 40 + r(1) * 70, size = 5 + r(2) * 8;
+    const y = ((r(3) * (VIDEO_H + 80) + speed * u) % (VIDEO_H + 80)) - 40;
+    const x = r(4) * VIDEO_W + Math.sin(u * 1.3 + r(5) * 6) * 30;
+    if (kind === 'reception' || kind === 'sangeet' || kind === 'mehndi') {
+      // Soft lights rising (or twinkling, for Mehndi).
+      const tw = kind === 'mehndi' ? (Math.sin(u * 4 + k) + 1) / 2 : 1;
+      const gx = x, gy = kind === 'mehndi' ? (r(6) * VIDEO_H) : VIDEO_H - y;
+      const gr = g.createRadialGradient(gx, gy, 0, gx, gy, size * 2.6);
+      const col = kind === 'sangeet' && k % 2 ? '255,130,220' : '255,220,150';
+      gr.addColorStop(0, `rgba(${col},${0.7 * a * tw})`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr; g.fillRect(gx - size * 3, gy - size * 3, size * 6, size * 6);
+      continue;
+    }
+    const cols = kind === 'haldi' ? ['#ffb000', '#ffd400'] : kind === 'puja' ? ['#ff8a00', '#ffc400', '#e53935'] : kind === 'general' ? ['#e91e63', '#ffffff', '#f48fb1'] : ['#d3122c', '#ff8fa3', '#ff8a00'];
+    g.globalAlpha = 0.85 * a;
+    g.save(); g.translate(x, y); g.rotate(u * 2 + k);
+    g.fillStyle = cols[k % cols.length];
+    g.beginPath(); g.ellipse(0, 0, size, size * 0.55, 0, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
   g.restore();
 }
 
-function sceneFunctions(g: Ctx, input: VideoInput, t: number, a: number) {
-  if (a <= 0) return;
-  const { colors: k, fonts: f } = input;
-  g.save(); g.globalAlpha = a;
-  textAt(g, input.celebrations, VIDEO_W / 2, 250, { font: (px) => `${px}px ${fontFor(f, input.celebrations, 'script')}`, size: 76, width: 580, color: k.accent, alpha: easeOut(prog(t, 15.4, 0.8)) });
-  const shown = input.events.length > 6 ? input.events.slice(0, 5) : input.events;
-  const more = input.events.length - shown.length;
-  const rows = shown.length + (more ? 1 : 0);
-  const gap = Math.min(150, 760 / Math.max(rows, 1));
-  const top = 360 + (760 - gap * rows) / 2;
-  shown.forEach((ev, i) => {
-    const p = easeOut(prog(t, 15.9 + i * 0.45, 0.7));
-    const y = top + i * gap, dx = (i % 2 ? 1 : -1) * 40 * (1 - p);
-    g.save(); g.globalAlpha *= p; g.translate(dx, 0);
-    g.fillStyle = k.accent; diamond(g, VIDEO_W / 2, y - 52, 6);
-    textAt(g, ev.name, VIDEO_W / 2, y, { font: (px) => `600 ${px}px ${fontFor(f, ev.name, 'display')}`, size: 50, width: 580, color: k.heroText });
-    textAt(g, ev.when, VIDEO_W / 2, y + 42, { font: (px) => `${px}px ${fontFor(f, ev.when, 'body')}`, size: 28, width: 580, color: withAlpha(k.heroText, 0.8) });
-    g.restore();
+/**
+ * One function: its backdrop, the couple's names at the top, and a card with
+ * the name, date, time and place. Cards arrive in turn by rising, flipping,
+ * unfolding or popping in; a gold shine crosses each, and dots count them off.
+ */
+function sceneFunction(g: Ctx, input: VideoInput, i: number, u: number, pl: ReturnType<typeof plan>) {
+  const ev = input.events[i], f = input.fonts, th = FN_THEME[ev.kind];
+  fnBackdrop(g, ev.kind, u);
+  fnParticles(g, ev.kind, i, u, clamp01((u - 0.3) / 0.6));
+
+  // The couple, small, at the top.
+  const couple = `${input.partner1} & ${input.partner2}`;
+  g.save(); g.globalAlpha = clamp01((u - 0.5) / 0.6);
+  g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.roundRect(VIDEO_W / 2 - 230, 92, 460, 92, 46); g.fill();
+  textAt(g, couple, VIDEO_W / 2, 156, { font: (px) => `${px}px ${fontFor(f, couple, 'script')}`, size: 58, width: 400, color: '#fff3d0', min: 30 });
+  g.restore();
+
+  // The card's lines, measured first so the card fits them.
+  const cw = 580, inner = cw - 90;
+  const nameFont = (px: number) => `${scriptOf(ev.name) === 'latin' ? '600 ' : ''}${px}px ${fontFor(f, ev.name, 'display')}`;
+  const placeFont = (px: number) => `600 ${px}px ${fontFor(f, ev.place, 'display')}`;
+  g.save(); fitSize(g, ev.name, nameFont, 80, inner, 40); const nameSize = parseInt(g.font.match(/(\d+)px/)?.[1] ?? '80', 10); g.restore();
+  const place = ev.place ? wrapLines(g, ev.place, placeFont, 36, inner) : { lines: [], size: 32 };
+  const rows: { h: number; draw: (y: number) => void }[] = [];
+  rows.push({ h: nameSize * 1.15, draw: (y) => textAt(g, ev.name, 0, y + nameSize * 0.9, { font: nameFont, size: 80, width: inner, color: th.ink, min: 40 }) });
+  rows.push({ h: 36, draw: (y) => {
+    g.strokeStyle = th.accent; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(-150, y + 18); g.lineTo(-14, y + 18); g.moveTo(14, y + 18); g.lineTo(150, y + 18); g.stroke();
+    g.fillStyle = th.accent; diamond(g, 0, y + 18, 8);
+  } });
+  if (ev.date) rows.push({ h: 50, draw: (y) => textAt(g, ev.date, 0, y + 38, { font: (px) => `600 ${px}px ${fontFor(f, ev.date, 'body')}`, size: 34, width: inner, color: th.ink, min: 20 }) });
+  if (ev.time) rows.push({ h: 48, draw: (y) => textAt(g, ev.time, 0, y + 38, { font: (px) => (scriptOf(ev.time) === 'latin' ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`), size: 38, width: inner, color: th.accent, min: 20 }) });
+  if (place.lines.length) rows.push({ h: 14 + place.lines.length * place.size * 1.25, draw: (y) => {
+    g.font = placeFont(place.size); g.fillStyle = th.ink;
+    place.lines.forEach((l, k) => g.fillText(l, 0, y + 14 + place.size + k * place.size * 1.25));
+  } });
+  const ch = 70 + rows.reduce((s, r) => s + r.h, 0);
+  const cy = Math.min(820, 1070 - ch / 2);
+
+  // Arrive (in turn: rise, flip, unfold, pop), hold, then lift away before the next.
+  const v = u - 0.35, p = clamp01(v / 0.7);
+  const out = i === pl.n - 1 ? 0 : clamp01((u - (pl.slot - 0.1)) / 0.4);
+  g.save();
+  g.globalAlpha = clamp01(v / 0.25) * (1 - out);
+  g.translate(VIDEO_W / 2, cy - out * 80);
+  const style = i % 4;
+  if (style === 0) g.translate(0, (1 - easeOutBack(p)) * 420);
+  else if (style === 1) g.scale(Math.max(0.001, easeOutBack(p)), 1);
+  else if (style === 2) { g.translate(0, -ch / 2); g.scale(1, Math.max(0.001, easeOut(p))); g.translate(0, ch / 2); }
+  else { const z = 0.5 + 0.5 * easeOutBack(p); g.scale(z, z); g.rotate((1 - easeOut(p)) * -0.12); }
+  g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 40; g.shadowOffsetY = 16;
+  g.fillStyle = th.paper; g.beginPath(); g.roundRect(-cw / 2, -ch / 2, cw, ch, 26); g.fill();
+  g.shadowColor = 'transparent';
+  g.strokeStyle = th.accent; g.lineWidth = 2.5; g.beginPath(); g.roundRect(-cw / 2 + 14, -ch / 2 + 14, cw - 28, ch - 28, 18); g.stroke();
+  g.lineWidth = 1; g.beginPath(); g.roundRect(-cw / 2 + 22, -ch / 2 + 22, cw - 44, ch - 44, 14); g.stroke();
+  // The lines appear one after another.
+  let y = -ch / 2 + 35;
+  const base = g.globalAlpha;
+  rows.forEach((r, k) => {
+    const q = clamp01((v - 0.45 - k * 0.12) / 0.35);
+    g.save(); g.globalAlpha = base * q; g.translate(0, (1 - easeOut(q)) * 14); r.draw(y); g.restore();
+    y += r.h;
   });
-  if (more) {
-    textAt(g, `+${more}`, VIDEO_W / 2, top + shown.length * gap, { font: (px) => `600 ${px}px ${f.display}`, size: 44, width: 300, color: k.accent, alpha: easeOut(prog(t, 15.9 + shown.length * 0.45, 0.7)) });
+  // A gold shine once it has landed.
+  const sh = clamp01((v - 0.9) / 0.8);
+  if (sh > 0 && sh < 1) {
+    g.save(); g.globalAlpha = base * 0.55;
+    g.beginPath(); g.roundRect(-cw / 2, -ch / 2, cw, ch, 26); g.clip();
+    const x = -cw / 2 - 200 + sh * (cw + 400);
+    g.rotate(-0.25);
+    const gr = g.createLinearGradient(x - 90, 0, x + 90, 0);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,240,190,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(x - 90, -ch, 180, ch * 2);
+    g.restore();
   }
+  g.restore();
+
+  // Dots counting the functions off.
+  if (pl.n > 1) {
+    const gap = Math.min(26, 520 / pl.n), x0 = VIDEO_W / 2 - (gap * (pl.n - 1)) / 2;
+    g.save(); g.globalAlpha = clamp01((u - 0.3) / 0.4);
+    for (let k = 0; k < pl.n; k++) {
+      g.beginPath(); g.arc(x0 + k * gap, 1112, k === i ? 7 : 5, 0, Math.PI * 2);
+      g.fillStyle = k === i ? '#ffd56b' : 'rgba(255,255,255,0.45)'; g.fill();
+    }
+    g.restore();
+  }
+}
+
+/**
+ * Every function, in turn. Each scene opens through a growing circle with a
+ * gold edge over what came before (the couple, or the previous function);
+ * the last fades out into the closing.
+ */
+function sceneFunctions(g: Ctx, input: VideoInput, t: number) {
+  const pl = plan(input);
+  if (!pl.n || t < FN_START || t > pl.closeAt + 0.7) return;
+  const i = Math.min(pl.n - 1, Math.floor((t - FN_START) / pl.slot));
+  const u = t - (FN_START + i * pl.slot);
+  const fade = 1 - clamp01((t - pl.closeAt) / 0.6);
+  g.save(); g.globalAlpha = fade;
+  if (u < FN_IRIS) {
+    if (i > 0) sceneFunction(g, input, i - 1, u + pl.slot, pl);
+    const r = Math.max(1, easeInOut(u / FN_IRIS) * Math.hypot(VIDEO_W, VIDEO_H) * 0.62), cx = VIDEO_W / 2, cy = VIDEO_H * 0.45;
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
+    sceneFunction(g, input, i, u, pl);
+    g.restore();
+    g.strokeStyle = 'rgba(255,214,120,0.9)'; g.lineWidth = 6;
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  } else sceneFunction(g, input, i, u, pl);
   g.restore();
 }
 
@@ -337,14 +452,11 @@ function sceneClosing(g: Ctx, input: VideoInput, t: number, a: number) {
   textAt(g, input.closing, VIDEO_W / 2, 600, { font: (px) => `${px}px ${fontFor(f, input.closing, 'script')}`, size: 72, width: 600, color: k.accent, alpha: easeOut(prog(t, 20.8, 0.9)) });
   const couple = `${input.partner1} & ${input.partner2}`;
   textAt(g, couple, VIDEO_W / 2, 690, { font: (px) => `${px}px ${fontFor(f, couple, 'display')}`, size: 44, width: 600, color: k.heroText, alpha: easeOut(prog(t, 21.2, 0.9)) });
-  // A gold rule, then the date and the place: what guests should remember.
+  // A gold rule under the names (every function's date and place came before).
   const line = easeOut(prog(t, 21.6, 0.8));
   g.save(); g.strokeStyle = withAlpha(k.accent, 0.8); g.lineWidth = 2;
   g.beginPath(); g.moveTo(VIDEO_W / 2 - 140 * line, 770); g.lineTo(VIDEO_W / 2 + 140 * line, 770); g.stroke();
   g.fillStyle = k.accent; diamond(g, VIDEO_W / 2, 770, 7 * line); g.restore();
-  const date = `${input.weekday}, ${input.day} ${input.month} ${input.year}`;
-  textAt(g, date, VIDEO_W / 2, 845, { font: (px) => `600 ${px}px ${fontFor(f, date, 'body')}`, size: 36, width: 600, color: k.heroText, alpha: easeOut(prog(t, 21.9, 0.8)) });
-  textAt(g, input.place, VIDEO_W / 2, 905, { font: (px) => `${px}px ${fontFor(f, input.place, 'display')}`, size: 34, width: 600, color: withAlpha(k.heroText, 0.85), alpha: easeOut(prog(t, 22.2, 0.8)) });
   g.restore();
 }
 
@@ -388,78 +500,6 @@ function sceneInviteTop(g: Ctx, input: VideoInput, p: VideoPage, t: number, a: n
   g.restore();
 }
 
-/**
- * The functions, one at a time: the section's own heading first (it then
- * rises to the top), then each card from the invite flies in (a flip, a pop
- * or a swoop, in turn), gets a gold shine across it, holds, and lifts away
- * as the next arrives. Dots underneath count them off.
- */
-function sceneCards(g: Ctx, input: VideoInput, p: VideoPage, t: number, pl: ReturnType<typeof plan>, a: number) {
-  if (a <= 0) return;
-  const k = input.colors, s = p.scale;
-  // The heading: the section from its top to the first card.
-  const headH = Math.max(0, p.cards[0].y - p.eventsTop);
-  if (headH > 24) {
-    const rise = easeInOut(prog(t, pl.cardsAt - 0.5, 0.7));
-    const sc = Math.min(1, 640 / VIDEO_W) * (1 - 0.42 * rise);
-    const cy = 600 - (600 - 150) * rise, h = Math.min(headH, 520);
-    g.save(); g.globalAlpha = a * easeOut(prog(t, EV_START, 0.6));
-    g.translate(VIDEO_W / 2, cy); g.scale(sc * (0.92 + 0.08 * easeOutBack(prog(t, EV_START, 0.7))), sc * (0.92 + 0.08 * easeOutBack(prog(t, EV_START, 0.7))));
-    g.drawImage(p.img, 0, p.eventsTop * s, VIDEO_W * s, h * s, -VIDEO_W / 2, -h / 2, VIDEO_W, h);
-    g.restore();
-  }
-  p.cards.forEach((c, i) => {
-    const u = t - (pl.cardsAt + i * pl.slot);
-    if (u < 0 || u > pl.slot + 0.5) return;
-    const enter = prog(u, 0, 0.65), exit = i === pl.n - 1 ? 0 : easeOut(prog(u, pl.slot - 0.1, 0.5));
-    const fit = Math.min(640 / c.w, 760 / c.h, 1.2);
-    const dw = c.w * fit, dh = c.h * fit;
-    g.save();
-    g.globalAlpha = a * (1 - exit) * Math.min(1, enter * 3);
-    g.translate(VIDEO_W / 2, 690 - exit * 110);
-    const style = i % 3;
-    if (style === 0) g.scale(Math.max(0.02, easeOutBack(enter)), 1);                          // flip open
-    else if (style === 1) { const z = 0.4 + 0.6 * easeOutBack(enter); g.scale(z, z); }       // pop
-    else { const e = easeOut(enter); g.translate((1 - e) * 820 * (i % 2 ? -1 : 1), 0); g.rotate((1 - e) * 0.3 * (i % 2 ? 1 : -1)); } // swoop
-    g.scale(1 - 0.08 * exit, 1 - 0.08 * exit);
-    g.shadowColor = 'rgba(0,0,0,0.38)'; g.shadowBlur = 46; g.shadowOffsetY = 20;
-    g.drawImage(p.img, c.x * s, c.y * s, c.w * s, c.h * s, -dw / 2, -dh / 2, dw, dh);
-    g.shadowColor = 'transparent';
-    // A gold shine sweeps across once it lands.
-    const q = prog(u, 0.55, 0.9);
-    if (q > 0 && q < 1) {
-      g.beginPath(); g.rect(-dw / 2, -dh / 2, dw, dh); g.clip();
-      const x = -dw / 2 - 200 + (dw + 400) * q;
-      const sh = g.createLinearGradient(x - 120, -dh / 2, x + 120, dh / 2);
-      sh.addColorStop(0, 'rgba(255,240,200,0)'); sh.addColorStop(0.5, 'rgba(255,240,200,0.42)'); sh.addColorStop(1, 'rgba(255,240,200,0)');
-      g.fillStyle = sh; g.fillRect(-dw / 2, -dh / 2, dw, dh);
-    }
-    g.restore();
-  });
-  // Dots counting the functions off.
-  if (pl.n > 1 && t >= pl.cardsAt - 0.2) {
-    const cur = Math.min(pl.n - 1, Math.floor((t - pl.cardsAt) / pl.slot));
-    const gap = Math.min(30, 560 / pl.n), x0 = VIDEO_W / 2 - (gap * (pl.n - 1)) / 2;
-    g.save(); g.globalAlpha = a * easeOut(prog(t, pl.cardsAt - 0.2, 0.5));
-    for (let i = 0; i < pl.n; i++) {
-      g.beginPath(); g.arc(x0 + i * gap, 1135, i === cur ? 8 : 5, 0, Math.PI * 2);
-      g.fillStyle = i === cur ? k.accent : withAlpha(k.heroText, i < cur ? 0.7 : 0.3); g.fill();
-    }
-    g.restore();
-  }
-}
-
-/** Scroll through the invite's own functions section (when its cards couldn't be found). */
-function scenePageEvents(g: Ctx, p: VideoPage, t: number, a: number) {
-  if (a <= 0) return;
-  const h = p.eventsEnd - p.eventsTop;
-  const from = h <= VIDEO_H ? p.eventsTop - (VIDEO_H - h) / 2 : p.eventsTop;
-  const to = h <= VIDEO_H ? from : p.eventsEnd - VIDEO_H;
-  g.save(); g.globalAlpha = a;
-  pageAt(g, p, from + (to - from) * easeInOut(prog(t, 12.4, 7.4)));
-  g.restore();
-}
-
 /** The blurred invite behind the couple and the closing, tinted with the design's own colour. */
 function pageBackdrop(g: Ctx, k: Colors, p: VideoPage, a: number) {
   if (a <= 0) return;
@@ -471,17 +511,16 @@ function pageBackdrop(g: Ctx, k: Colors, p: VideoPage, a: number) {
 
 function drawFromPage(g: Ctx, input: VideoInput, p: VideoPage, t: number) {
   const k = input.colors, pl = plan(input);
-  const couple = windowAlpha(t, 5.4, 12.2), events = windowAlpha(t, EV_START, pl.closeAt + 0.4), closing = windowAlpha(t, pl.closeAt, pl.total + 1);
-  const behind = Math.max(couple, closing, pl.n ? events : 0);
-  pageBackdrop(g, k, p, behind);
+  const couple = windowAlpha(t, 5.4, 12.6), closing = windowAlpha(t, pl.closeAt, pl.total + 1);
+  pageBackdrop(g, k, p, Math.max(couple, closing));
   sceneInviteTop(g, input, p, t, windowAlpha(t, -1, 6));
+  const behind = Math.max(couple, closing);
   if (behind > 0) { g.save(); g.globalAlpha = behind; frame(g, k); g.restore(); }
-  if (pl.n) sceneCards(g, input, p, t, pl, events);
-  else scenePageEvents(g, p, t, events);
   petals(g, k, t);
-  // The couple's scene runs 1.4 s later than in the drawn style; the closing whenever the functions end.
+  // The couple's scene runs 1.4 s later than in the drawn style.
   sceneCouple(g, input, t - 1.4, couple);
   sceneClosing(g, input, t - (pl.closeAt - 20.2), closing);
+  sceneFunctions(g, input, t);
 }
 
 /** Our mark, small, on every frame (not a link: it's for anyone who wants an invite like it). */
@@ -524,10 +563,10 @@ export function drawVideoFrame(g: Ctx, input: VideoInput, t: number) {
     frame(g, input.colors);
     petals(g, input.colors, t);
     sceneOpening(g, input, t, windowAlpha(t, -1, 4.6));
-    sceneCouple(g, input, t, windowAlpha(t, 4.0, 11.2));
-    sceneDate(g, input, t, windowAlpha(t, 10.6, 15.9));
-    sceneFunctions(g, input, t, windowAlpha(t, 15.3, 21.0));
-    sceneClosing(g, input, t, windowAlpha(t, 20.4, VIDEO_SECONDS + 1));
+    sceneCouple(g, input, t, windowAlpha(t, 4.0, 12.6));
+    const pl = plan(input);
+    sceneClosing(g, input, t - (pl.closeAt - 20.2), windowAlpha(t, pl.closeAt, pl.total + 1));
+    sceneFunctions(g, input, t);
   }
   // Fade to the darkest colour at the very end.
   const total = videoSeconds(input);

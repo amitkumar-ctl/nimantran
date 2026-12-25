@@ -148,7 +148,7 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
         )}
 
         <Countdown date={invite.weddingDate} time={invite.weddingTime} compact={framed} />
-        <a href="#celebrations" className="absolute bottom-9 text-xs tracking-[0.2em] opacity-70 transition hover:opacity-100">
+        <a href="#celebrations" data-video-skip className="absolute bottom-9 text-xs tracking-[0.2em] opacity-70 transition hover:opacity-100">
           <Say text={t.scroll.toUpperCase()} lang={t.lang} /> ↓
         </a>
       </header>
