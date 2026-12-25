@@ -56,7 +56,7 @@ export function videoInput(inv: InviteData, fonts: VideoFonts, photos: Photos, s
     closing: inv.rsvpEnabled !== false ? t.willYouJoin : t.f.withBlessings,
     and: t.weds,
     events: videoEvents(inv, t),
-    colors: design.colors, photos, fonts, sample, page,
+    colors: design.colors, look: { layout: design.layout, ornament: design.ornament, frame: design.frame }, photos, fonts, sample, page,
   };
 }
 

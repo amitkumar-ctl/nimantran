@@ -40,17 +40,6 @@ export function fnKind(name: string, tradition: Tradition): FnKind {
   return best;
 }
 
-/** Colours for the card over each backdrop. */
-export const FN_THEME: Record<FnKind, { ink: string; accent: string; paper: string }> = {
-  haldi: { ink: '#5a3200', accent: '#b86f00', paper: 'rgba(255,250,232,0.92)' },
-  mehndi: { ink: '#0d3a33', accent: '#a87522', paper: 'rgba(250,246,233,0.92)' },
-  sangeet: { ink: '#3a1048', accent: '#b0782c', paper: 'rgba(253,246,240,0.92)' },
-  puja: { ink: '#6a1a00', accent: '#b8701c', paper: 'rgba(255,248,234,0.92)' },
-  wedding: { ink: '#6b0a18', accent: '#b0802a', paper: 'rgba(255,248,236,0.93)' },
-  reception: { ink: '#2b1838', accent: '#ad7f34', paper: 'rgba(252,246,236,0.92)' },
-  general: { ink: '#5c1630', accent: '#b07a3a', paper: 'rgba(255,248,244,0.92)' },
-};
-
 // ---------------------------------------------------------------- painting
 
 export const BACK_W = 800, BACK_H = 1422;

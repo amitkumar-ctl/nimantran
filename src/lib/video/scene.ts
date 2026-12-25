@@ -12,11 +12,11 @@
  *   last 4s  "Will you join us?" and the couple, then a fade out
  * See plan() for the timing.
  */
-import type { Colors } from '@/lib/templates/types';
+import type { Colors, Frame, Layout, Ornament } from '@/lib/templates/types';
 import type { PhotoCrop } from '@/lib/types';
 import { scriptOf } from '@/lib/templates/languages';
 import { diamond, fitSize, withAlpha } from '@/lib/family-card';
-import { BACK_H, BACK_W, backdrop, FN_THEME, type FnKind } from './backdrops';
+import { BACK_H, BACK_W, backdrop, type FnKind } from './backdrops';
 
 export const VIDEO_W = 720;
 export const VIDEO_H = 1280;
@@ -40,6 +40,9 @@ export type VideoPage = {
   backdrop: CanvasImageSource;
 };
 
+/** The design's shape: it decides how the functions' scenes look and move. */
+export type VideoLook = { layout: Layout; ornament: Ornament; frame: Frame };
+
 export type VideoFonts = { script: string; display: string; body: string; blessing: string; lang: string };
 
 export type VideoInput = {
@@ -54,6 +57,7 @@ export type VideoInput = {
   /** Every function, in order; the wedding day itself when the invite lists none. */
   events: { name: string; date: string; time: string; place: string; kind: FnKind }[];
   colors: Colors;
+  look: VideoLook;
   /** The couple's photos, with the round crop they chose (fractions of each photo). */
   photos: { groom?: VideoPhoto; bride?: VideoPhoto };
   fonts: VideoFonts;
@@ -294,153 +298,326 @@ function wrapLines(g: Ctx, s: string, font: (px: number) => string, size: number
   return { lines: [words.slice(0, half).join(' '), `${second}…`], size: px };
 }
 
-/** The painted backdrop for a function, drifting and zooming in slowly. */
-function fnBackdrop(g: Ctx, kind: FnKind, u: number) {
-  const img = backdrop(kind);
+// ---------------------------------------------------------------- the functions, in the invite's own style
+
+/** How a design moves between functions, and how its cards arrive. */
+type Motion = 'ring' | 'doors' | 'curtain' | 'bloom' | 'film';
+const MOTION: Partial<Record<Layout, Motion>> = {
+  rajwada: 'ring', kovil: 'ring', monogram: 'ring',
+  haveli: 'doors', mandap: 'doors', jaali: 'doors', lifafa: 'doors',
+  patrika: 'curtain', pichwai: 'curtain', mehfil: 'curtain', chikan: 'curtain',
+  bagh: 'bloom', phulkari: 'bloom', madhubani: 'bloom', warli: 'bloom',
+  filmy: 'film',
+};
+/** Classic designs move by their ornament. */
+const ORNAMENT_MOTION: Partial<Record<Ornament, Motion>> = {
+  marigold: 'bloom', lotus: 'bloom', leaves: 'bloom', hearts: 'bloom', paisley: 'curtain',
+  arch: 'doors', kalash: 'doors', lamp: 'curtain', moon: 'ring', sun: 'ring',
+};
+const motionOf = (look: VideoLook): Motion => MOTION[look.layout] ?? ORNAMENT_MOTION[look.ornament] ?? 'ring';
+/** The cards' entrances for each motion, used in turn. */
+const ENTRANCES: Record<Motion, Entrance[]> = {
+  ring: ['rise', 'pop'], doors: ['unfold', 'flip'], curtain: ['drop', 'unfold'], bloom: ['twirl', 'rise'], film: ['swoop', 'swoop-back'],
+};
+type Entrance = 'rise' | 'pop' | 'unfold' | 'flip' | 'drop' | 'twirl' | 'swoop' | 'swoop-back';
+
+/** Relative brightness of a #rrggbb colour, 0 (black) to 1 (white). */
+function lum(hex: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return 0.5;
+  const n = parseInt(m[1], 16);
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+}
+
+/** The card's colours, from the design: its page colour, headings and gold. */
+function cardColours(k: Colors) {
+  const light = lum(k.surface) > 0.55;
+  const paper = light ? k.surface : '#fffaf0';
+  const ink = lum(k.heading) < 0.55 ? k.heading : k.primary;
+  // The accent where it reads on paper, else the button colour.
+  const accent = lum(k.accent) < 0.75 ? k.accent : k.primary;
+  return { paper, ink: lum(ink) < 0.6 ? ink : '#3a2a1a', accent };
+}
+
+/** The painted backdrop, drifting and zooming in slowly, washed in the design's colours. */
+function fnBackdrop(g: Ctx, input: VideoInput, kind: FnKind, u: number) {
+  const img = backdrop(kind), k = input.colors;
   const z = 1 + 0.07 * clamp01(u / (FN_SLOT + 1));
   const w = VIDEO_W * 1.1 * z, h = VIDEO_W * 1.1 * z * (BACK_H / BACK_W);
   g.drawImage(img, (VIDEO_W - w) / 2 + Math.sin(u * 0.25) * 10, (VIDEO_H - h) / 2, w, h);
+  g.save();
+  // A wash of the design's hero colours (soft light keeps the scene's own detail)…
+  g.globalCompositeOperation = 'soft-light';
+  const wash = g.createLinearGradient(0, 0, 0, VIDEO_H);
+  wash.addColorStop(0, k.heroFrom); wash.addColorStop(0.5, k.heroVia); wash.addColorStop(1, k.heroTo);
+  g.globalAlpha = 0.75; g.fillStyle = wash; g.fillRect(0, 0, VIDEO_W, VIDEO_H);
+  // …and its deepest colour rising from the bottom and falling from the top.
+  g.globalCompositeOperation = 'source-over';
+  const edge = g.createLinearGradient(0, 0, 0, VIDEO_H);
+  edge.addColorStop(0, withAlpha(k.heroTo, 0.55)); edge.addColorStop(0.22, withAlpha(k.heroTo, 0));
+  edge.addColorStop(0.75, withAlpha(k.heroTo, 0)); edge.addColorStop(1, withAlpha(k.heroTo, 0.7));
+  g.globalAlpha = 1; g.fillStyle = edge; g.fillRect(0, 0, VIDEO_W, VIDEO_H);
+  g.restore();
+  frame(g, k);
 }
 
-/** What falls in each kind of scene: marigold petals, rose petals, twinkles or soft lights. */
-function fnParticles(g: Ctx, kind: FnKind, i: number, u: number, a: number) {
+/** What falls in each scene, in the scene's and the design's colours. */
+function fnParticles(g: Ctx, input: VideoInput, kind: FnKind, i: number, u: number, a: number) {
   if (a <= 0) return;
+  const k = input.colors;
   g.save();
-  for (let k = 0; k < 30; k++) {
-    const r = (n: number) => rand(k * 7 + i * 131 + n);
+  for (let n = 0; n < 30; n++) {
+    const r = (m: number) => rand(n * 7 + i * 131 + m);
     const speed = 40 + r(1) * 70, size = 5 + r(2) * 8;
     const y = ((r(3) * (VIDEO_H + 80) + speed * u) % (VIDEO_H + 80)) - 40;
     const x = r(4) * VIDEO_W + Math.sin(u * 1.3 + r(5) * 6) * 30;
     if (kind === 'reception' || kind === 'sangeet' || kind === 'mehndi') {
-      // Soft lights rising (or twinkling, for Mehndi).
-      const tw = kind === 'mehndi' ? (Math.sin(u * 4 + k) + 1) / 2 : 1;
-      const gx = x, gy = kind === 'mehndi' ? (r(6) * VIDEO_H) : VIDEO_H - y;
-      const gr = g.createRadialGradient(gx, gy, 0, gx, gy, size * 2.6);
-      const col = kind === 'sangeet' && k % 2 ? '255,130,220' : '255,220,150';
-      gr.addColorStop(0, `rgba(${col},${0.7 * a * tw})`); gr.addColorStop(1, `rgba(${col},0)`);
-      g.fillStyle = gr; g.fillRect(gx - size * 3, gy - size * 3, size * 6, size * 6);
+      // Soft lights rising (or twinkling, for Mehndi), in the design's accent.
+      const tw = kind === 'mehndi' ? (Math.sin(u * 4 + n) + 1) / 2 : 1;
+      const gy = kind === 'mehndi' ? r(6) * VIDEO_H : VIDEO_H - y;
+      const gr = g.createRadialGradient(x, gy, 0, x, gy, size * 2.6);
+      gr.addColorStop(0, withAlpha(n % 2 ? k.accent : (k.alt ?? '#ffdc96'), 0.75 * a * tw)); gr.addColorStop(1, withAlpha(k.accent, 0));
+      g.fillStyle = gr; g.fillRect(x - size * 3, gy - size * 3, size * 6, size * 6);
       continue;
     }
-    const cols = kind === 'haldi' ? ['#ffb000', '#ffd400'] : kind === 'puja' ? ['#ff8a00', '#ffc400', '#e53935'] : kind === 'general' ? ['#e91e63', '#ffffff', '#f48fb1'] : ['#d3122c', '#ff8fa3', '#ff8a00'];
+    const own = kind === 'haldi' ? ['#ffb000', '#ffd400'] : kind === 'puja' ? ['#ff8a00', '#ffc400'] : kind === 'general' ? ['#e91e63', '#ffffff'] : ['#d3122c', '#ff8fa3'];
+    const cols = [...own, k.accent, k.alt ?? k.accent];
     g.globalAlpha = 0.85 * a;
-    g.save(); g.translate(x, y); g.rotate(u * 2 + k);
-    g.fillStyle = cols[k % cols.length];
+    g.save(); g.translate(x, y); g.rotate(u * 2 + n);
+    g.fillStyle = cols[n % cols.length];
     g.beginPath(); g.ellipse(0, 0, size, size * 0.55, 0, 0, Math.PI * 2); g.fill();
     g.restore();
   }
   g.restore();
 }
 
+/** The card's outline, in the shape of the design's frame. */
+function cardPath(g: Ctx, fr: Frame, w: number, h: number) {
+  const x = -w / 2, y = -h / 2;
+  g.beginPath();
+  if (fr === 'arch') {
+    const rise = Math.min(w * 0.3, h * 0.3);
+    g.moveTo(x, y + h); g.lineTo(x, y + rise);
+    g.ellipse(0, y + rise, w / 2, rise, 0, Math.PI, 0);
+    g.lineTo(x + w, y + h); g.closePath();
+  } else if (fr === 'toran') {
+    // Scallops along the top edge.
+    const n = 9, sw = w / n;
+    g.moveTo(x, y + h); g.lineTo(x, y + 12);
+    for (let i = 0; i < n; i++) g.arc(x + sw * (i + 0.5), y + 12, sw / 2, Math.PI, 0);
+    g.lineTo(x + w, y + h); g.closePath();
+  } else {
+    g.roundRect(x, y, w, h, fr === 'single' ? 10 : fr === 'kasavu' || fr === 'corners' ? 4 : 26);
+  }
+}
+
+/** The card's inner decoration, after the design's frame. */
+function cardBorder(g: Ctx, fr: Frame, w: number, h: number, accent: string) {
+  g.save(); g.strokeStyle = accent; g.fillStyle = accent;
+  const x = -w / 2, y = -h / 2;
+  if (fr === 'corners') {
+    g.lineWidth = 1; g.strokeRect(x + 22, y + 22, w - 44, h - 44);
+    g.lineWidth = 4; const L = 46;
+    for (const [cx, cy, sx, sy] of [[x + 14, y + 14, 1, 1], [x + w - 14, y + 14, -1, 1], [x + 14, y + h - 14, 1, -1], [x + w - 14, y + h - 14, -1, -1]]) {
+      g.beginPath(); g.moveTo(cx, cy + sy * L); g.lineTo(cx, cy); g.lineTo(cx + sx * L, cy); g.stroke();
+      diamond(g, cx + sx * 12, cy + sy * 12, 5);
+    }
+  } else if (fr === 'kasavu') {
+    // Gold bands top and bottom, like a Kerala sari border.
+    g.fillRect(x, y + 16, w, 12); g.fillRect(x, y + h - 28, w, 12);
+    g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y + 34); g.lineTo(x + w, y + 34); g.moveTo(x, y + h - 34); g.lineTo(x + w, y + h - 34); g.stroke();
+  } else if (fr === 'single') {
+    g.lineWidth = 2; g.beginPath(); g.roundRect(x + 14, y + 14, w - 28, h - 28, 6); g.stroke();
+  } else if (fr === 'arch' || fr === 'toran') {
+    g.lineWidth = 2; g.save(); g.scale((w - 32) / w, (h - 32) / h); cardPath(g, fr === 'toran' ? 'single' : fr, w, h); g.restore(); g.stroke();
+    if (fr === 'toran') for (let i = 0; i < 12; i++) { const bx = x + 40 + (i * (w - 80)) / 11; g.beginPath(); g.moveTo(bx - 9, y + 34); g.lineTo(bx + 9, y + 34); g.lineTo(bx, y + 52); g.fill(); }
+  } else {
+    g.lineWidth = 2.5; g.beginPath(); g.roundRect(x + 14, y + 14, w - 28, h - 28, 18); g.stroke();
+    g.lineWidth = 1; g.beginPath(); g.roundRect(x + 22, y + 22, w - 44, h - 44, 14); g.stroke();
+  }
+  g.restore();
+}
+
+/** A small mark of the design's ornament above the function's name. */
+function cardMark(g: Ctx, look: VideoLook, k: Colors, accent: string, y: number) {
+  g.save(); g.translate(0, y); g.fillStyle = accent; g.strokeStyle = accent; g.lineWidth = 2;
+  const o = look.ornament;
+  if (o === 'mandala' || o === 'sun' || o === 'marigold' || o === 'lotus') {
+    const n = o === 'lotus' ? 7 : 10;
+    for (let i = 0; i < n; i++) {
+      g.save(); g.rotate(o === 'lotus' ? -Math.PI / 2 + ((i - 3) / 6) * Math.PI * 0.9 : (i / n) * Math.PI * 2);
+      g.beginPath(); g.ellipse(0, -11, 4, 10, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    }
+    g.fillStyle = k.alt ?? accent; g.beginPath(); g.arc(0, 0, 5, 0, Math.PI * 2); g.fill();
+  } else if (o === 'rings' || o === 'monogram' || o === 'hearts') {
+    g.beginPath(); g.arc(-9, 0, 12, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(9, 0, 12, 0, Math.PI * 2); g.stroke();
+  } else if (o === 'moon') {
+    g.beginPath(); g.arc(0, 0, 14, 0, Math.PI * 2); g.fill();
+    g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(6, -4, 12, 0, Math.PI * 2); g.fill();
+  } else if (o === 'lamp' || o === 'kalash') {
+    g.beginPath(); g.ellipse(0, 8, 18, 7, 0, 0, Math.PI); g.fill();
+    g.beginPath(); g.moveTo(0, -18); g.quadraticCurveTo(8, -4, 0, 4); g.quadraticCurveTo(-8, -4, 0, -18); g.fill();
+  } else {
+    diamond(g, 0, 0, 9); diamond(g, -22, 0, 5); diamond(g, 22, 0, 5);
+  }
+  g.restore();
+}
+
 /**
- * One function: its backdrop, the couple's names at the top, and a card with
- * the name, date, time and place. Cards arrive in turn by rising, flipping,
- * unfolding or popping in; a gold shine crosses each, and dots count them off.
+ * One function: its backdrop in the design's colours, the couple's names at
+ * the top, and a card in the design's frame, colours and fonts with the
+ * name, date, time and place. Cards arrive in the design's own way.
  */
 function sceneFunction(g: Ctx, input: VideoInput, i: number, u: number, pl: ReturnType<typeof plan>) {
-  const ev = input.events[i], f = input.fonts, th = FN_THEME[ev.kind];
-  fnBackdrop(g, ev.kind, u);
-  fnParticles(g, ev.kind, i, u, clamp01((u - 0.3) / 0.6));
+  const ev = input.events[i], f = input.fonts, k = input.colors, look = input.look;
+  const th = cardColours(k), fr = look.frame;
+  fnBackdrop(g, input, ev.kind, u);
+  fnParticles(g, input, ev.kind, i, u, clamp01((u - 0.3) / 0.6));
 
-  // The couple, small, at the top.
+  // The couple, small, at the top, on the design's dark colour.
   const couple = `${input.partner1} & ${input.partner2}`;
   g.save(); g.globalAlpha = clamp01((u - 0.5) / 0.6);
-  g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.roundRect(VIDEO_W / 2 - 230, 92, 460, 92, 46); g.fill();
-  textAt(g, couple, VIDEO_W / 2, 156, { font: (px) => `${px}px ${fontFor(f, couple, 'script')}`, size: 58, width: 400, color: '#fff3d0', min: 30 });
+  // The design's darkest colour behind light letters, so the names read on light designs too.
+  const dark = [k.heroTo, k.heroFrom, k.heading, k.deep ?? k.heroTo].reduce((x, y) => (lum(y) < lum(x) ? y : x));
+  g.fillStyle = withAlpha(lum(dark) < 0.35 ? dark : '#2a1a10', 0.72); g.beginPath(); g.roundRect(VIDEO_W / 2 - 230, 92, 460, 92, 46); g.fill();
+  g.strokeStyle = withAlpha(k.accent, 0.8); g.lineWidth = 1.5; g.stroke();
+  textAt(g, couple, VIDEO_W / 2, 156, { font: (px) => `${px}px ${fontFor(f, couple, 'script')}`, size: 58, width: 400, color: lum(k.heroText) > 0.6 ? k.heroText : '#fff3d0', min: 30 });
   g.restore();
 
   // The card's lines, measured first so the card fits them.
   const cw = 580, inner = cw - 90;
+  const top = fr === 'arch' ? 120 : fr === 'toran' || fr === 'kasavu' ? 62 : 40;
   const nameFont = (px: number) => `${scriptOf(ev.name) === 'latin' ? '600 ' : ''}${px}px ${fontFor(f, ev.name, 'display')}`;
   const placeFont = (px: number) => `600 ${px}px ${fontFor(f, ev.place, 'display')}`;
-  g.save(); fitSize(g, ev.name, nameFont, 80, inner, 40); const nameSize = parseInt(g.font.match(/(\d+)px/)?.[1] ?? '80', 10); g.restore();
-  const place = ev.place ? wrapLines(g, ev.place, placeFont, 36, inner) : { lines: [], size: 32 };
+  g.save(); const nameSize = fitSize(g, ev.name, nameFont, 80, inner, 40); g.restore();
+  const place = ev.place ? wrapLines(g, ev.place, placeFont, 36, inner) : { lines: [], size: 36 };
   const rows: { h: number; draw: (y: number) => void }[] = [];
+  rows.push({ h: 44, draw: (y) => cardMark(g, look, k, th.accent, y + 20) });
   rows.push({ h: nameSize * 1.15, draw: (y) => textAt(g, ev.name, 0, y + nameSize * 0.9, { font: nameFont, size: 80, width: inner, color: th.ink, min: 40 }) });
   rows.push({ h: 36, draw: (y) => {
     g.strokeStyle = th.accent; g.lineWidth = 1.5;
     g.beginPath(); g.moveTo(-150, y + 18); g.lineTo(-14, y + 18); g.moveTo(14, y + 18); g.lineTo(150, y + 18); g.stroke();
-    g.fillStyle = th.accent; diamond(g, 0, y + 18, 8);
+    g.fillStyle = th.accent; diamond(g, 0, y + 18, 7);
   } });
   if (ev.date) rows.push({ h: 50, draw: (y) => textAt(g, ev.date, 0, y + 38, { font: (px) => `600 ${px}px ${fontFor(f, ev.date, 'body')}`, size: 34, width: inner, color: th.ink, min: 20 }) });
-  if (ev.time) rows.push({ h: 48, draw: (y) => textAt(g, ev.time, 0, y + 38, { font: (px) => (scriptOf(ev.time) === 'latin' ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`), size: 38, width: inner, color: th.accent, min: 20 }) });
+  if (ev.time) rows.push({ h: 48, draw: (y) => textAt(g, ev.time, 0, y + 38, { font: (px) => (scriptOf(ev.time) === 'latin' ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`), size: 38, width: inner, color: lum(th.accent) < 0.5 ? th.accent : th.ink, min: 20 }) });
   if (place.lines.length) rows.push({ h: 14 + place.lines.length * place.size * 1.25, draw: (y) => {
     g.font = placeFont(place.size); g.fillStyle = th.ink;
-    place.lines.forEach((l, k) => g.fillText(l, 0, y + 14 + place.size + k * place.size * 1.25));
+    place.lines.forEach((l, n) => g.fillText(l, 0, y + 14 + place.size + n * place.size * 1.25));
   } });
-  const ch = 70 + rows.reduce((s, r) => s + r.h, 0);
-  const cy = Math.min(820, 1070 - ch / 2);
+  const ch = top + 40 + rows.reduce((s, r) => s + r.h, 0);
+  const cy = Math.min(800, 1070 - ch / 2);
 
-  // Arrive (in turn: rise, flip, unfold, pop), hold, then lift away before the next.
+  // Arrive in the design's way, hold, then lift away before the next.
   const v = u - 0.35, p = clamp01(v / 0.7);
   const out = i === pl.n - 1 ? 0 : clamp01((u - (pl.slot - 0.1)) / 0.4);
+  const list = ENTRANCES[motionOf(look)], how = list[i % list.length];
   g.save();
   g.globalAlpha = clamp01(v / 0.25) * (1 - out);
   g.translate(VIDEO_W / 2, cy - out * 80);
-  const style = i % 4;
-  if (style === 0) g.translate(0, (1 - easeOutBack(p)) * 420);
-  else if (style === 1) g.scale(Math.max(0.001, easeOutBack(p)), 1);
-  else if (style === 2) { g.translate(0, -ch / 2); g.scale(1, Math.max(0.001, easeOut(p))); g.translate(0, ch / 2); }
-  else { const z = 0.5 + 0.5 * easeOutBack(p); g.scale(z, z); g.rotate((1 - easeOut(p)) * -0.12); }
+  if (how === 'rise') g.translate(0, (1 - easeOutBack(p)) * 420);
+  else if (how === 'drop') g.translate(0, -(1 - easeOutBack(p)) * 560);
+  else if (how === 'flip') g.scale(Math.max(0.001, easeOutBack(p)), 1);
+  else if (how === 'unfold') { g.translate(0, -ch / 2); g.scale(1, Math.max(0.001, easeOut(p))); g.translate(0, ch / 2); }
+  else if (how === 'pop') { const z = 0.5 + 0.5 * easeOutBack(p); g.scale(z, z); }
+  else if (how === 'twirl') { const z = 0.3 + 0.7 * easeOutBack(p); g.scale(z, z); g.rotate((1 - easeOut(p)) * -0.9); }
+  else { const e = easeOut(p), side = how === 'swoop' ? 1 : -1; g.translate((1 - e) * 820 * side, 0); g.rotate((1 - e) * 0.25 * side); }
   g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 40; g.shadowOffsetY = 16;
-  g.fillStyle = th.paper; g.beginPath(); g.roundRect(-cw / 2, -ch / 2, cw, ch, 26); g.fill();
+  g.fillStyle = withAlpha(th.paper, 0.94); cardPath(g, fr, cw, ch); g.fill();
   g.shadowColor = 'transparent';
-  g.strokeStyle = th.accent; g.lineWidth = 2.5; g.beginPath(); g.roundRect(-cw / 2 + 14, -ch / 2 + 14, cw - 28, ch - 28, 18); g.stroke();
-  g.lineWidth = 1; g.beginPath(); g.roundRect(-cw / 2 + 22, -ch / 2 + 22, cw - 44, ch - 44, 14); g.stroke();
+  cardBorder(g, fr, cw, ch, th.accent);
   // The lines appear one after another.
-  let y = -ch / 2 + 35;
+  let y = -ch / 2 + top;
   const base = g.globalAlpha;
-  rows.forEach((r, k) => {
-    const q = clamp01((v - 0.45 - k * 0.12) / 0.35);
+  rows.forEach((r, n) => {
+    const q = clamp01((v - 0.45 - n * 0.12) / 0.35);
     g.save(); g.globalAlpha = base * q; g.translate(0, (1 - easeOut(q)) * 14); r.draw(y); g.restore();
     y += r.h;
   });
-  // A gold shine once it has landed.
+  // A shine in the design's accent once it has landed.
   const sh = clamp01((v - 0.9) / 0.8);
   if (sh > 0 && sh < 1) {
-    g.save(); g.globalAlpha = base * 0.55;
-    g.beginPath(); g.roundRect(-cw / 2, -ch / 2, cw, ch, 26); g.clip();
+    g.save(); g.globalAlpha = base * 0.5;
+    cardPath(g, fr, cw, ch); g.clip();
     const x = -cw / 2 - 200 + sh * (cw + 400);
     g.rotate(-0.25);
     const gr = g.createLinearGradient(x - 90, 0, x + 90, 0);
-    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,240,190,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    gr.addColorStop(0, withAlpha('#ffffff', 0)); gr.addColorStop(0.5, withAlpha(lum(k.accent) > 0.5 ? k.accent : '#fff0be', 0.9)); gr.addColorStop(1, withAlpha('#ffffff', 0));
     g.fillStyle = gr; g.fillRect(x - 90, -ch, 180, ch * 2);
     g.restore();
   }
   g.restore();
 
-  // Dots counting the functions off.
+  // Dots counting the functions off, in the design's accent.
   if (pl.n > 1) {
     const gap = Math.min(26, 520 / pl.n), x0 = VIDEO_W / 2 - (gap * (pl.n - 1)) / 2;
     g.save(); g.globalAlpha = clamp01((u - 0.3) / 0.4);
-    for (let k = 0; k < pl.n; k++) {
-      g.beginPath(); g.arc(x0 + k * gap, 1112, k === i ? 7 : 5, 0, Math.PI * 2);
-      g.fillStyle = k === i ? '#ffd56b' : 'rgba(255,255,255,0.45)'; g.fill();
+    for (let n = 0; n < pl.n; n++) {
+      g.beginPath(); g.arc(x0 + n * gap, 1112, n === i ? 7 : 5, 0, Math.PI * 2);
+      g.fillStyle = n === i ? k.accent : withAlpha(k.heroText, 0.45); g.fill();
     }
     g.restore();
   }
 }
 
+/** Clip to the part of the frame the next scene has reached, `e` from 0 to 1, and stroke its edge. */
+function revealShape(g: Ctx, m: Motion, e: number, accent: string, apply: () => void) {
+  const W = VIDEO_W, H = VIDEO_H;
+  g.save();
+  g.beginPath();
+  if (m === 'doors') {
+    const half = (W / 2) * e;
+    g.rect(W / 2 - half, 0, half * 2, H);
+  } else if (m === 'curtain') {
+    // Falls from the top with a scalloped hem.
+    const yy = -60 + (H + 120) * e, n = 8, sw = W / n;
+    g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, yy);
+    for (let i = n - 1; i >= 0; i--) g.arc(sw * (i + 0.5), yy, sw / 2, 0, Math.PI);
+    g.closePath();
+  } else if (m === 'bloom') {
+    // A six-petal flower opening and turning.
+    const R = Math.hypot(W, H) * 0.7 * e, cx = W / 2, cy = H * 0.45;
+    for (let s = 0; s <= 120; s++) {
+      const a = (s / 120) * Math.PI * 2, r = R * (0.72 + 0.28 * Math.cos(6 * (a + e * 0.8)));
+      const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+      if (s) g.lineTo(px, py); else g.moveTo(px, py);
+    }
+    g.closePath();
+  } else {
+    g.arc(W / 2, H * 0.45, Math.max(1, Math.hypot(W, H) * 0.62 * e), 0, Math.PI * 2);
+  }
+  g.save(); g.clip(); apply(); g.restore();
+  g.strokeStyle = accent; g.lineWidth = 6; g.stroke();
+  g.restore();
+}
+
 /**
- * Every function, in turn. Each scene opens through a growing circle with a
- * gold edge over what came before (the couple, or the previous function);
- * the last fades out into the closing.
+ * Every function, in turn, moving the design's way: a gold ring opening,
+ * doors parting, a curtain falling, a flower blooming, or a film sliding
+ * on. The last fades out into the closing.
  */
 function sceneFunctions(g: Ctx, input: VideoInput, t: number) {
   const pl = plan(input);
   if (!pl.n || t < FN_START || t > pl.closeAt + 0.7) return;
   const i = Math.min(pl.n - 1, Math.floor((t - FN_START) / pl.slot));
   const u = t - (FN_START + i * pl.slot);
-  const fade = 1 - clamp01((t - pl.closeAt) / 0.6);
-  g.save(); g.globalAlpha = fade;
-  if (u < FN_IRIS) {
+  const m = motionOf(input.look), accent = input.colors.accent;
+  g.save(); g.globalAlpha = 1 - clamp01((t - pl.closeAt) / 0.6);
+  if (u >= FN_IRIS) sceneFunction(g, input, i, u, pl);
+  else if (m === 'film') {
+    // The next scene slides on from the right, pushing the last one off, with a strip of film between.
+    const e = easeInOut(u / FN_IRIS), off = VIDEO_W * e;
+    if (i > 0) { g.save(); g.translate(-off, 0); sceneFunction(g, input, i - 1, u + pl.slot, pl); g.restore(); }
+    g.save(); g.translate(VIDEO_W - off, 0);
+    if (i === 0) { g.beginPath(); g.rect(0, 0, VIDEO_W, VIDEO_H); g.clip(); }
+    sceneFunction(g, input, i, u, pl); g.restore();
+    const sx = VIDEO_W - off - 18;
+    g.fillStyle = '#111'; g.fillRect(sx, 0, 36, VIDEO_H);
+    g.fillStyle = accent; for (let y = 10; y < VIDEO_H; y += 40) g.fillRect(sx + 10, y, 16, 22);
+  } else {
     if (i > 0) sceneFunction(g, input, i - 1, u + pl.slot, pl);
-    const r = Math.max(1, easeInOut(u / FN_IRIS) * Math.hypot(VIDEO_W, VIDEO_H) * 0.62), cx = VIDEO_W / 2, cy = VIDEO_H * 0.45;
-    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
-    sceneFunction(g, input, i, u, pl);
-    g.restore();
-    g.strokeStyle = 'rgba(255,214,120,0.9)'; g.lineWidth = 6;
-    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-  } else sceneFunction(g, input, i, u, pl);
+    revealShape(g, m, easeInOut(u / FN_IRIS), accent, () => sceneFunction(g, input, i, u, pl));
+  }
   g.restore();
 }
 
