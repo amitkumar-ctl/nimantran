@@ -106,10 +106,15 @@ export function VideoStudio({ id }: { id: string }) {
 /** Where in the looping song part the video's moment `at` falls. */
 const partAt = (a: HTMLAudioElement, at: number) => (a.duration > 0 ? at % a.duration : at);
 
+/** The frame the preview shows before it's played: the couple's photos and names. */
+const COVER_AT = 6.5;
+
 function Preview({ input, music }: { input: VideoInput | null; music: string | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
-  const [time, setTime] = useState(6.5); // starts on the couple, the most telling frame
+  const [time, setTime] = useState(0);
+  // Until it's played or moved, the preview shows the couple as its cover (the most telling frame); it plays from the start.
+  const [cover, setCover] = useState(true);
   const [playing, setPlaying] = useState(false);
   const clock = useRef<{ start: number; from: number } | null>(null);
   // Longer with more functions: each gets its own moment.
@@ -119,7 +124,7 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
     const g = canvas.current?.getContext('2d');
     if (g && input) drawVideoFrame(g, input, at);
   }, [input]);
-  useEffect(() => { if (!playing) draw(time); }, [draw, time, playing]);
+  useEffect(() => { if (!playing) draw(cover ? COVER_AT : time); }, [draw, time, playing, cover]);
 
   // The song, held in memory so the preview can start it from any point.
   useEffect(() => {
@@ -166,11 +171,13 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
   }, [playing, draw, SECONDS]);
 
   const play = () => {
+    setCover(false);
     startAt(time >= SECONDS - 0.05 ? 0 : time);
     setPlaying(true);
   };
   // Picking a point on the bar: show that moment, and keep playing from there if it was playing.
   const seek = (at: number) => {
+    setCover(false);
     setTime(at);
     if (playing) startAt(at);
   };
@@ -192,7 +199,7 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
         </button>
         <input type="range" min={0} max={SECONDS} step={0.1} value={time} aria-label="Position in the video" className="min-w-0 flex-1 accent-maroon"
           onChange={(e) => seek(Number(e.target.value))} />
-        <span className="w-10 text-right text-xs text-muted tabular-nums">0:{String(Math.floor(time)).padStart(2, '0')}</span>
+        <span className="w-10 text-right text-xs text-muted tabular-nums">{Math.floor(time / 60)}:{String(Math.floor(time % 60)).padStart(2, '0')}</span>
       </div>
     </section>
   );
