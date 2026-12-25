@@ -64,7 +64,7 @@ export function VideoStudio({ id }: { id: string }) {
         </p>
         <h1 className="relative mt-2 flex items-center gap-2.5 font-display text-4xl font-semibold text-gold-200 sm:text-5xl"><Clapperboard className="h-8 w-8" /> Video invite</h1>
         <p className="relative mt-2 max-w-2xl text-cream/80">
-          Your invite as a short film, in the design you chose: your photos, your song and every function, ready for WhatsApp Status and chats. Changes you make to your invite show up here.
+          Your invite as a short film: it opens with the design you chose, then your photos, your song and every function in its own decorated scene with its date, time and place, ready for WhatsApp Status and chats. Changes you make to your invite show up here.
         </p>
       </header>
       {sample && plan && (

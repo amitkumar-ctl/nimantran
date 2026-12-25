@@ -9,7 +9,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getTemplate } from '@/lib/themes';
-import { guestTextFor } from '@/lib/i18n/guest';
+import { guestTextFor, type GuestText } from '@/lib/i18n/guest';
+import { fnKind } from '@/lib/video/backdrops';
 import { getLanguage, scriptProps } from '@/lib/templates/languages';
 import { formatTime } from '@/lib/format';
 import type { VideoFonts, VideoInput, VideoPage } from '@/lib/video/scene';
@@ -19,6 +20,25 @@ import { InviteView } from '@/components/invite/InviteView';
 import type { InviteData, InvitePhoto } from '@/lib/types';
 
 type Photos = VideoInput['photos'];
+
+/**
+ * The functions as the video shows them, each with its kind (for its painted
+ * backdrop), long date, time and place (its own venue, else the invite's).
+ * An invite without functions shows the wedding day itself.
+ */
+function videoEvents(inv: InviteData, t: GuestText): VideoInput['events'] {
+  const where = (venue: string) => [venue || inv.venue, inv.city].filter(Boolean).join(', ');
+  const list = inv.events.length
+    ? inv.events.map((e) => ({ name: e.name, date: e.date, time: e.time, venue: e.venue }))
+    : [{ name: t.weddingCelebrations, date: inv.weddingDate, time: inv.weddingTime ?? '', venue: '' }];
+  return list.map((e) => ({
+    name: e.name,
+    kind: fnKind(inv.events.length ? e.name : 'wedding', t.tradition),
+    date: e.date ? t.longDate(e.date) : '',
+    time: e.time ? formatTime(e.time) : '',
+    place: where(e.venue),
+  }));
+}
 
 /** Everything the scene draws, from the saved invite. */
 export function videoInput(inv: InviteData, fonts: VideoFonts, photos: Photos, sample: boolean, page?: VideoPage): VideoInput {
@@ -35,7 +55,7 @@ export function videoInput(inv: InviteData, fonts: VideoFonts, photos: Photos, s
     celebrations: t.celebrations,
     closing: inv.rsvpEnabled !== false ? t.willYouJoin : t.f.withBlessings,
     and: t.weds,
-    events: inv.events.map((e) => ({ name: e.name, when: [t.shortDate(e.date), e.time ? formatTime(e.time) : ''].filter(Boolean).join(' · ') })),
+    events: videoEvents(inv, t),
     colors: design.colors, photos, fonts, sample, page,
   };
 }

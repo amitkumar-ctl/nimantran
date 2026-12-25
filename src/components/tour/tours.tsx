@@ -128,7 +128,7 @@ export const BLESSINGS_TOUR: TourStep[] = [
 export const VIDEO_TOUR: TourStep[] = [
   {
     title: 'Your video invite 🎬',
-    body: <>A short film made from your own invite: the same design, your photos, your song and each function in turn. It’s made on this device in about half a minute.</>,
+    body: <>A short film that opens with your own invite design, then your photos, your song and each function in its own decorated scene (Haldi, Mehndi, Sangeet, wedding, reception…) with its date, time and place. It’s made on this device in about half a minute.</>,
   },
   { target: 'vs-preview', title: 'Watch the preview', body: <>Press play, or tap anywhere on the bar to jump to that moment. Changes you make show up here straight away.</> },
   { target: 'vs-design', title: 'Matches your invite design', body: <>The video uses the design you chose. Want a different look? <b>Change design</b> takes you to the editor and brings you back here.</> },

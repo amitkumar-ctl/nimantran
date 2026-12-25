@@ -119,13 +119,6 @@ export async function capturePage(node: HTMLElement, outWidth: number = VIDEO_W)
   const section = node.querySelector('#celebrations');
   const ev = section?.getBoundingClientRect();
   const total = node.offsetHeight * k;
-  // Each function's card (the items of the section's list), with a little room for borders and shadows.
-  const PAD = 8;
-  const cards = [...(section?.querySelector('ol')?.children ?? [])].map((li) => {
-    const r = li.getBoundingClientRect();
-    const x = Math.max(0, r.left - box.left - PAD), y = Math.max(0, r.top - box.top - PAD);
-    return { x: x * k, y: y * k, w: Math.min(cssW - x, r.width + 2 * PAD) * k, h: (r.height + 2 * PAD) * k };
-  }).filter((c) => c.w > 40 && c.h > 40);
   const options = { pixelRatio: outWidth / cssW, fontEmbedCSS: await fontEmbedCSS(node.ownerDocument, families) };
   if (isSafari()) await toCanvas(node, options).catch(() => {});
   const img = await toCanvas(node, options);
@@ -133,8 +126,6 @@ export async function capturePage(node: HTMLElement, outWidth: number = VIDEO_W)
     img,
     scale: img.width / VIDEO_W,
     eventsTop: ev ? (ev.top - box.top) * k : total,
-    eventsEnd: ev ? (ev.bottom - box.top) * k : total,
-    cards,
     backdrop: backdrop(img),
   };
 }
