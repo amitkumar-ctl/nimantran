@@ -21,7 +21,7 @@ import { sharePath } from '@/lib/links';
 import { getTemplate } from '@/lib/themes';
 import { useVideoInput } from '@/components/video/useVideoInput';
 import { MAX_CLIP_SECONDS } from '@/lib/video/song';
-import { drawVideoFrame, VIDEO_H, VIDEO_SECONDS, VIDEO_W, type VideoInput } from '@/lib/video/scene';
+import { drawVideoFrame, VIDEO_H, VIDEO_SECONDS, VIDEO_W, videoSeconds, type VideoInput } from '@/lib/video/scene';
 import { shrinkPhoto } from '@/lib/video/photo';
 import { loadVideo, saveVideo, videoKey } from '@/lib/video/saved';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
@@ -64,7 +64,7 @@ export function VideoStudio({ id }: { id: string }) {
         </p>
         <h1 className="relative mt-2 flex items-center gap-2.5 font-display text-4xl font-semibold text-gold-200 sm:text-5xl"><Clapperboard className="h-8 w-8" /> Video invite</h1>
         <p className="relative mt-2 max-w-2xl text-cream/80">
-          Your invite as a {VIDEO_SECONDS}-second film, in the design you chose: your photos, your song and every function, ready for WhatsApp Status and chats. Changes you make to your invite show up here.
+          Your invite as a short film, in the design you chose: your photos, your song and every function, ready for WhatsApp Status and chats. Changes you make to your invite show up here.
         </p>
       </header>
       {sample && plan && (
@@ -112,6 +112,8 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
   const [time, setTime] = useState(6.5); // starts on the couple, the most telling frame
   const [playing, setPlaying] = useState(false);
   const clock = useRef<{ start: number; from: number } | null>(null);
+  // Longer with more functions: each gets its own moment.
+  const SECONDS = input ? videoSeconds(input) : VIDEO_SECONDS;
 
   const draw = useCallback((at: number) => {
     const g = canvas.current?.getContext('2d');
@@ -137,7 +139,7 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
   const startAt = (from: number) => {
     clock.current = { start: performance.now(), from };
     const a = audio.current;
-    if (a) { a.currentTime = partAt(a, from); a.volume = Math.max(0, Math.min(1, from / 0.6, (VIDEO_SECONDS - from) / 2)); a.play().catch(() => {}); }
+    if (a) { a.currentTime = partAt(a, from); a.volume = Math.max(0, Math.min(1, from / 0.6, (SECONDS - from) / 2)); a.play().catch(() => {}); }
   };
   const stop = () => { audio.current?.pause(); setPlaying(false); };
 
@@ -149,9 +151,9 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
       const at = c.from + (performance.now() - c.start) / 1000;
       const a = audio.current;
       // The end: the picture and the song stop together.
-      if (at >= VIDEO_SECONDS) { a?.pause(); setPlaying(false); setTime(VIDEO_SECONDS); return; }
+      if (at >= SECONDS) { a?.pause(); setPlaying(false); setTime(SECONDS); return; }
       if (a) {
-        a.volume = Math.max(0, Math.min(1, at / 0.6, (VIDEO_SECONDS - at) / 2));
+        a.volume = Math.max(0, Math.min(1, at / 0.6, (SECONDS - at) / 2));
         // The part loops: keep it where the video is, allowing for the wrap-around.
         const want = partAt(a, at), d = Math.abs(a.currentTime - want);
         if (!a.paused && Math.min(d, (a.duration || Infinity) - d) > 0.3) a.currentTime = want;
@@ -161,10 +163,10 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, draw]);
+  }, [playing, draw, SECONDS]);
 
   const play = () => {
-    startAt(time >= VIDEO_SECONDS - 0.05 ? 0 : time);
+    startAt(time >= SECONDS - 0.05 ? 0 : time);
     setPlaying(true);
   };
   // Picking a point on the bar: show that moment, and keep playing from there if it was playing.
@@ -188,7 +190,7 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
         <button type="button" className="btn btn-outline btn-sm px-2.5" disabled={!input} onClick={playing ? stop : play} aria-label={playing ? 'Pause' : 'Play'}>
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </button>
-        <input type="range" min={0} max={VIDEO_SECONDS} step={0.1} value={time} aria-label="Position in the video" className="min-w-0 flex-1 accent-maroon"
+        <input type="range" min={0} max={SECONDS} step={0.1} value={time} aria-label="Position in the video" className="min-w-0 flex-1 accent-maroon"
           onChange={(e) => seek(Number(e.target.value))} />
         <span className="w-10 text-right text-xs text-muted tabular-nums">0:{String(Math.floor(time)).padStart(2, '0')}</span>
       </div>

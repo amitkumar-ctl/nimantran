@@ -65,7 +65,7 @@ export const INVITE_TOUR: TourStep[] = [
   { target: 'ov-preview', title: 'Exactly what guests see', body: <>Your invite as it opens on a guest’s phone, in their language. Scroll it to check every function, the reply form and shagun.</> },
   { target: 'ov-edit', title: 'Change anything, anytime', body: <>Names, date, functions, design and language. Your link stays the same, so guests always see the latest version.</> },
   { target: 'ov-share', title: 'Publish and share', body: <>Get your link for WhatsApp, a link in each family’s language, and a QR code for printed cards.</> },
-  { target: 'video-card', title: 'Your video invite ✨', body: <>A 24-second film made from <b>your own invite design</b>, with your photos and your song, for WhatsApp Status and chats.</> },
+  { target: 'video-card', title: 'Your video invite ✨', body: <>A short film made from <b>your own invite design</b>, with your photos and your song, for WhatsApp Status and chats.</> },
   { target: 'nav-cards', title: 'A card for every family', body: <>Each family gets a card with their name and a personal link that greets them, in the language they read.</> },
   { target: 'nav-guests', title: 'Who’s coming', body: <>Every reply, the headcount for each function, and food preferences.</> },
   { target: 'nav-shagun', title: 'Shagun register', body: <>UPI shagun guests report, cash envelopes and gifts, all in one place.</> },
@@ -128,7 +128,7 @@ export const BLESSINGS_TOUR: TourStep[] = [
 export const VIDEO_TOUR: TourStep[] = [
   {
     title: 'Your video invite 🎬',
-    body: <>A 24-second film made from your own invite: the same design, your photos and your song. It’s made on this device in about half a minute.</>,
+    body: <>A short film made from your own invite: the same design, your photos, your song and each function in turn. It’s made on this device in about half a minute.</>,
   },
   { target: 'vs-preview', title: 'Watch the preview', body: <>Press play, or tap anywhere on the bar to jump to that moment. Changes you make show up here straight away.</> },
   { target: 'vs-design', title: 'Matches your invite design', body: <>The video uses the design you chose. Want a different look? <b>Change design</b> takes you to the editor and brings you back here.</> },

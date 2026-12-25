@@ -274,6 +274,7 @@
   /* The video invite's picture of the invite: still, with the envelope already open */
   .nm-capture, .nm-capture * { animation: none !important; transition: none !important; }
   .nm-capture .lf-cover { display: none !important; }
+  .nm-capture [data-video-skip] { visibility: hidden !important; }
   .nm-capture .lf-card { opacity: 1; transform: none; }
 
   /* Haveli: the carved doors swing open on their hinges a moment after load */

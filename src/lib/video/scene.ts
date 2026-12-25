@@ -3,7 +3,9 @@
  * function of time, so the live preview and the exported MP4 are identical,
  * and any frame can be drawn in any order.
  *
- * 720×1280 (9:16, for WhatsApp Status, Reels and chats), about 24 seconds:
+ * 720×1280 (9:16, for WhatsApp Status, Reels and chats), 24 seconds or more
+ * (made from the invite page, each function gets its own moment: see plan()).
+ * The drawn style, used when the invite can't be pictured:
  *   0–4.6s    the top line, a blooming mandala, "you are cordially invited"
  *   4–11s     the couple: photos slide in inside gold rings, names below
  *   10.6–16s  the date, large, with weekday, time and place
@@ -34,6 +36,8 @@ export type VideoPage = {
   scale: number;
   /** Where the functions section starts and ends, in video pixels from the top. */
   eventsTop: number; eventsEnd: number;
+  /** Each function's card on the page, in video pixels: shown one by one. */
+  cards: { x: number; y: number; w: number; h: number }[];
   /** A soft, blurred copy of the top of the invite, behind the couple and the closing. */
   backdrop: CanvasImageSource;
 };
@@ -67,6 +71,30 @@ const easeOut = (x: number) => 1 - (1 - clamp01(x)) ** 3;
 const easeInOut = (x: number) => { const k = clamp01(x); return k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; };
 /** 0 → 1 over [start, start + dur]. */
 const prog = (t: number, start: number, dur: number) => clamp01((t - start) / dur);
+/** Overshoots a little and settles: for things that pop into place. */
+const easeOutBack = (x: number) => { const k = clamp01(x), c = 1.5; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };
+
+// The functions, one by one (video made from the invite page).
+const EV_START = 11.6, EV_HEAD = 1.8, EV_SLOT = 2.8, CLOSE_LEN = 4.4, MAX_SECONDS = 60;
+
+/**
+ * When things happen. With the invite page, the functions section opens at
+ * 11.6 s with its own heading, then each function card gets `slot` seconds,
+ * then the closing. Short lists keep the 24 s video (with longer slots);
+ * long lists make it longer, up to a minute.
+ */
+function plan(input: VideoInput) {
+  const n = input.page?.cards.length ?? 0;
+  if (!input.page || !n) return { n: 0, slot: 0, cardsAt: 0, closeAt: 20.2, total: VIDEO_SECONDS };
+  const fill = (VIDEO_SECONDS - CLOSE_LEN + 0.4 - EV_START - EV_HEAD) / n;
+  const slot = Math.max(EV_SLOT, Math.min(fill, 4.5));
+  const cardsAt = EV_START + EV_HEAD;
+  const closeAt = Math.min(cardsAt + n * slot - 0.4, MAX_SECONDS - CLOSE_LEN);
+  return { n, slot: Math.min(slot, (closeAt + 0.4 - cardsAt) / n), cardsAt, closeAt, total: Math.max(VIDEO_SECONDS, closeAt + CLOSE_LEN) };
+}
+
+/** How long this video runs, in seconds. */
+export const videoSeconds = (input: VideoInput) => plan(input).total;
 /** Visible between `from` and `to`, fading over `fade` seconds at each end. */
 const windowAlpha = (t: number, from: number, to: number, fade = 0.6) =>
   Math.min(clamp01((t - from) / fade), clamp01((to - t) / fade));
@@ -102,7 +130,7 @@ function background(g: Ctx, k: Colors, t: number) {
   g.fillStyle = bg; g.fillRect(0, 0, VIDEO_W, VIDEO_H);
   // A slow light sweep, so the background is never quite still.
   const sweep = g.createLinearGradient(0, 0, VIDEO_W, VIDEO_H);
-  const p = (t / VIDEO_SECONDS) * 1.4 - 0.2;
+  const p = ((t % VIDEO_SECONDS) / VIDEO_SECONDS) * 1.4 - 0.2;
   sweep.addColorStop(clamp01(p - 0.15), 'rgba(255,255,255,0)');
   sweep.addColorStop(clamp01(p), 'rgba(255,255,255,0.06)');
   sweep.addColorStop(clamp01(p + 0.15), 'rgba(255,255,255,0)');
@@ -360,7 +388,68 @@ function sceneInviteTop(g: Ctx, input: VideoInput, p: VideoPage, t: number, a: n
   g.restore();
 }
 
-/** Scroll through the invite's own functions section. */
+/**
+ * The functions, one at a time: the section's own heading first (it then
+ * rises to the top), then each card from the invite flies in (a flip, a pop
+ * or a swoop, in turn), gets a gold shine across it, holds, and lifts away
+ * as the next arrives. Dots underneath count them off.
+ */
+function sceneCards(g: Ctx, input: VideoInput, p: VideoPage, t: number, pl: ReturnType<typeof plan>, a: number) {
+  if (a <= 0) return;
+  const k = input.colors, s = p.scale;
+  // The heading: the section from its top to the first card.
+  const headH = Math.max(0, p.cards[0].y - p.eventsTop);
+  if (headH > 24) {
+    const rise = easeInOut(prog(t, pl.cardsAt - 0.5, 0.7));
+    const sc = Math.min(1, 640 / VIDEO_W) * (1 - 0.42 * rise);
+    const cy = 600 - (600 - 150) * rise, h = Math.min(headH, 520);
+    g.save(); g.globalAlpha = a * easeOut(prog(t, EV_START, 0.6));
+    g.translate(VIDEO_W / 2, cy); g.scale(sc * (0.92 + 0.08 * easeOutBack(prog(t, EV_START, 0.7))), sc * (0.92 + 0.08 * easeOutBack(prog(t, EV_START, 0.7))));
+    g.drawImage(p.img, 0, p.eventsTop * s, VIDEO_W * s, h * s, -VIDEO_W / 2, -h / 2, VIDEO_W, h);
+    g.restore();
+  }
+  p.cards.forEach((c, i) => {
+    const u = t - (pl.cardsAt + i * pl.slot);
+    if (u < 0 || u > pl.slot + 0.5) return;
+    const enter = prog(u, 0, 0.65), exit = i === pl.n - 1 ? 0 : easeOut(prog(u, pl.slot - 0.1, 0.5));
+    const fit = Math.min(640 / c.w, 760 / c.h, 1.2);
+    const dw = c.w * fit, dh = c.h * fit;
+    g.save();
+    g.globalAlpha = a * (1 - exit) * Math.min(1, enter * 3);
+    g.translate(VIDEO_W / 2, 690 - exit * 110);
+    const style = i % 3;
+    if (style === 0) g.scale(Math.max(0.02, easeOutBack(enter)), 1);                          // flip open
+    else if (style === 1) { const z = 0.4 + 0.6 * easeOutBack(enter); g.scale(z, z); }       // pop
+    else { const e = easeOut(enter); g.translate((1 - e) * 820 * (i % 2 ? -1 : 1), 0); g.rotate((1 - e) * 0.3 * (i % 2 ? 1 : -1)); } // swoop
+    g.scale(1 - 0.08 * exit, 1 - 0.08 * exit);
+    g.shadowColor = 'rgba(0,0,0,0.38)'; g.shadowBlur = 46; g.shadowOffsetY = 20;
+    g.drawImage(p.img, c.x * s, c.y * s, c.w * s, c.h * s, -dw / 2, -dh / 2, dw, dh);
+    g.shadowColor = 'transparent';
+    // A gold shine sweeps across once it lands.
+    const q = prog(u, 0.55, 0.9);
+    if (q > 0 && q < 1) {
+      g.beginPath(); g.rect(-dw / 2, -dh / 2, dw, dh); g.clip();
+      const x = -dw / 2 - 200 + (dw + 400) * q;
+      const sh = g.createLinearGradient(x - 120, -dh / 2, x + 120, dh / 2);
+      sh.addColorStop(0, 'rgba(255,240,200,0)'); sh.addColorStop(0.5, 'rgba(255,240,200,0.42)'); sh.addColorStop(1, 'rgba(255,240,200,0)');
+      g.fillStyle = sh; g.fillRect(-dw / 2, -dh / 2, dw, dh);
+    }
+    g.restore();
+  });
+  // Dots counting the functions off.
+  if (pl.n > 1 && t >= pl.cardsAt - 0.2) {
+    const cur = Math.min(pl.n - 1, Math.floor((t - pl.cardsAt) / pl.slot));
+    const gap = Math.min(30, 560 / pl.n), x0 = VIDEO_W / 2 - (gap * (pl.n - 1)) / 2;
+    g.save(); g.globalAlpha = a * easeOut(prog(t, pl.cardsAt - 0.2, 0.5));
+    for (let i = 0; i < pl.n; i++) {
+      g.beginPath(); g.arc(x0 + i * gap, 1135, i === cur ? 8 : 5, 0, Math.PI * 2);
+      g.fillStyle = i === cur ? k.accent : withAlpha(k.heroText, i < cur ? 0.7 : 0.3); g.fill();
+    }
+    g.restore();
+  }
+}
+
+/** Scroll through the invite's own functions section (when its cards couldn't be found). */
 function scenePageEvents(g: Ctx, p: VideoPage, t: number, a: number) {
   if (a <= 0) return;
   const h = p.eventsEnd - p.eventsTop;
@@ -381,17 +470,18 @@ function pageBackdrop(g: Ctx, k: Colors, p: VideoPage, a: number) {
 }
 
 function drawFromPage(g: Ctx, input: VideoInput, p: VideoPage, t: number) {
-  const k = input.colors;
-  const couple = windowAlpha(t, 5.4, 12.2), events = windowAlpha(t, 11.6, 20.6), closing = windowAlpha(t, 20.2, VIDEO_SECONDS + 1);
-  const behind = Math.max(couple, closing);
+  const k = input.colors, pl = plan(input);
+  const couple = windowAlpha(t, 5.4, 12.2), events = windowAlpha(t, EV_START, pl.closeAt + 0.4), closing = windowAlpha(t, pl.closeAt, pl.total + 1);
+  const behind = Math.max(couple, closing, pl.n ? events : 0);
   pageBackdrop(g, k, p, behind);
   sceneInviteTop(g, input, p, t, windowAlpha(t, -1, 6));
-  scenePageEvents(g, p, t, events);
   if (behind > 0) { g.save(); g.globalAlpha = behind; frame(g, k); g.restore(); }
+  if (pl.n) sceneCards(g, input, p, t, pl, events);
+  else scenePageEvents(g, p, t, events);
   petals(g, k, t);
-  // The couple's scene runs 1.4 s later than in the drawn style.
+  // The couple's scene runs 1.4 s later than in the drawn style; the closing whenever the functions end.
   sceneCouple(g, input, t - 1.4, couple);
-  sceneClosing(g, input, t, closing);
+  sceneClosing(g, input, t - (pl.closeAt - 20.2), closing);
 }
 
 /** Our mark, small, on every frame (not a link: it's for anyone who wants an invite like it). */
@@ -440,7 +530,8 @@ export function drawVideoFrame(g: Ctx, input: VideoInput, t: number) {
     sceneClosing(g, input, t, windowAlpha(t, 20.4, VIDEO_SECONDS + 1));
   }
   // Fade to the darkest colour at the very end.
-  const out = prog(t, VIDEO_SECONDS - 0.8, 0.8);
+  const total = videoSeconds(input);
+  const out = prog(t, total - 0.8, 0.8);
   if (out > 0) { g.fillStyle = withAlpha(input.colors.heroTo, out); g.fillRect(0, 0, VIDEO_W, VIDEO_H); }
   brand(g, input.fonts, input.sample);
   if (input.sample) watermark(g, input.fonts);
