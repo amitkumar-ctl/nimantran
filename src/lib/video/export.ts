@@ -3,21 +3,21 @@
  * with WebCodecs via Mediabunny. Nothing is uploaded and no server renders it.
  * Browsers without a built-in AAC encoder (Firefox, Linux) use a WebAssembly one.
  */
-import { drawVideoFrame, VIDEO_FPS, VIDEO_H, VIDEO_SECONDS, VIDEO_W, type VideoInput } from './scene';
+import { drawVideoFrame, VIDEO_FPS, VIDEO_H, VIDEO_SECONDS, VIDEO_W, videoSeconds, type VideoInput } from './scene';
 
 /** Decode a music track and shape it for the video: looped to length, faded in and out. */
-export async function mixMusic(url: string): Promise<AudioBuffer> {
+export async function mixMusic(url: string, seconds = VIDEO_SECONDS): Promise<AudioBuffer> {
   const data = await (await fetch(url)).arrayBuffer();
   const rate = 44100;
   const decoded = await new OfflineAudioContext(2, rate, rate).decodeAudioData(data);
-  const ctx = new OfflineAudioContext(2, Math.ceil(VIDEO_SECONDS * rate), rate);
+  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
   const src = ctx.createBufferSource();
   src.buffer = decoded; src.loop = true;
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0, 0);
   gain.gain.linearRampToValueAtTime(1, 0.6);
-  gain.gain.setValueAtTime(1, VIDEO_SECONDS - 2);
-  gain.gain.linearRampToValueAtTime(0, VIDEO_SECONDS - 0.05);
+  gain.gain.setValueAtTime(1, seconds - 2);
+  gain.gain.linearRampToValueAtTime(0, seconds - 0.05);
   src.connect(gain).connect(ctx.destination);
   src.start(0);
   return ctx.startRendering();
@@ -30,7 +30,8 @@ export async function exportVideo(input: VideoInput, musicUrl: string | null, on
   if (typeof VideoEncoder === 'undefined' || !(await mb.canEncodeVideo('avc', { width: VIDEO_W, height: VIDEO_H }))) {
     throw new VideoUnsupportedError('This browser can’t make videos. Please open this page in Chrome (on Android or a computer) or Safari on an iPhone.');
   }
-  const music = musicUrl ? await mixMusic(musicUrl) : null;
+  const seconds = videoSeconds(input);
+  const music = musicUrl ? await mixMusic(musicUrl, seconds) : null;
   if (music && !(await mb.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 44100 }))) {
     (await import('@mediabunny/aac-encoder')).registerAacEncoder();
   }
@@ -47,7 +48,7 @@ export async function exportVideo(input: VideoInput, musicUrl: string | null, on
   await output.start();
 
   try {
-    const frames = VIDEO_SECONDS * VIDEO_FPS;
+    const frames = Math.round(seconds * VIDEO_FPS);
     for (let i = 0; i < frames; i++) {
       if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
       g.clearRect(0, 0, VIDEO_W, VIDEO_H);

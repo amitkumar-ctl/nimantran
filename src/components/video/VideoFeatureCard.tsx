@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react';
 import { Check, Clapperboard, ImagePlus, Music, Sparkles } from 'lucide-react';
 import { PageLink } from '@/components/ui/PageLink';
 import { useCanShare } from '@/components/premium/Upgrade';
-import { drawVideoFrame, VIDEO_H, VIDEO_SECONDS, VIDEO_W, type VideoInput } from '@/lib/video/scene';
+import { drawVideoFrame, VIDEO_H, VIDEO_W, videoSeconds, type VideoInput } from '@/lib/video/scene';
 import { useVideoInput } from './useVideoInput';
 import type { InviteData } from '@/lib/types';
 
@@ -36,7 +36,7 @@ export function VideoFeatureCard({ inv, from }: { inv: InviteData; from: 'invite
           </p>
           <h2 id="vf-title" className="mt-2 font-display text-3xl leading-tight font-semibold text-gold-200 sm:text-4xl">Your invite, as a film</h2>
           <p className="mt-2 text-sm text-cream/80">
-            {VIDEO_SECONDS} seconds of your names, your photos, your song and every function, ready for WhatsApp Status and chats.
+            A short film of your names, your photos, your song and every function, one by one, ready for WhatsApp Status and chats.
           </p>
           <ul className="mt-3 space-y-1 text-sm">
             <Item done={photos === 2} icon={<ImagePlus className="h-3.5 w-3.5" />}>{photos === 2 ? 'Your photos are in' : photos === 1 ? 'One photo added' : 'Add your photos'}</Item>
@@ -74,7 +74,7 @@ function MiniPlayer({ input }: { input: VideoInput | null }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(7.5); return; }
     let raf = 0, visible = true;
     const start = performance.now() - 4000; // begin as the couple arrive
-    const tick = () => { if (visible) draw(((performance.now() - start) / 1000) % VIDEO_SECONDS); raf = requestAnimationFrame(tick); };
+    const tick = () => { if (visible) draw(((performance.now() - start) / 1000) % videoSeconds(input)); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     io.observe(c);

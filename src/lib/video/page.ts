@@ -108,28 +108,33 @@ async function fontEmbedCSS(doc: Document, families: Set<string>): Promise<strin
 
 /**
  * Picture of `node` (the invite's root, laid out PAGE_CSS_WIDTH wide), `outWidth`
- * pixels across. Elements marked `data-video-skip` (the live countdown) are left out.
+ * pixels across. Elements marked `data-video-skip` (the live countdown) are
+ * hidden (not removed, so nothing moves: see .nm-capture in globals.css).
  */
 export async function capturePage(node: HTMLElement, outWidth: number = VIDEO_W): Promise<VideoPage> {
   const cssW = node.offsetWidth;
   const families = await loadFonts(node);
   const k = VIDEO_W / cssW;
-  const top = node.getBoundingClientRect().top;
-  const ev = node.querySelector('#celebrations')?.getBoundingClientRect();
+  const box = node.getBoundingClientRect();
+  const section = node.querySelector('#celebrations');
+  const ev = section?.getBoundingClientRect();
   const total = node.offsetHeight * k;
-  const options = {
-    pixelRatio: outWidth / cssW,
-    fontEmbedCSS: await fontEmbedCSS(node.ownerDocument, families),
-    // (Elements in the frame aren't `instanceof HTMLElement` of this window, so check for dataset.)
-    filter: (n: HTMLElement) => n.dataset?.videoSkip === undefined,
-  };
+  // Each function's card (the items of the section's list), with a little room for borders and shadows.
+  const PAD = 8;
+  const cards = [...(section?.querySelector('ol')?.children ?? [])].map((li) => {
+    const r = li.getBoundingClientRect();
+    const x = Math.max(0, r.left - box.left - PAD), y = Math.max(0, r.top - box.top - PAD);
+    return { x: x * k, y: y * k, w: Math.min(cssW - x, r.width + 2 * PAD) * k, h: (r.height + 2 * PAD) * k };
+  }).filter((c) => c.w > 40 && c.h > 40);
+  const options = { pixelRatio: outWidth / cssW, fontEmbedCSS: await fontEmbedCSS(node.ownerDocument, families) };
   if (isSafari()) await toCanvas(node, options).catch(() => {});
   const img = await toCanvas(node, options);
   return {
     img,
     scale: img.width / VIDEO_W,
-    eventsTop: ev ? (ev.top - top) * k : total,
-    eventsEnd: ev ? (ev.bottom - top) * k : total,
+    eventsTop: ev ? (ev.top - box.top) * k : total,
+    eventsEnd: ev ? (ev.bottom - box.top) * k : total,
+    cards,
     backdrop: backdrop(img),
   };
 }
