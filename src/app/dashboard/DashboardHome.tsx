@@ -9,6 +9,7 @@ import { PriceLine, UpgradeButton, usePlan } from '@/components/premium/Upgrade'
 import { canShareWith, rupees } from '@/lib/payments/plan';
 import { api, queryKeys } from '@/lib/api-client';
 import { isTheme, type Theme } from '@/lib/themes';
+import { isOccasion } from '@/lib/occasions';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 import { formatLongDate } from '@/lib/format';
 import { DeleteInvite } from '@/components/invite/DeleteInvite';
@@ -22,7 +23,10 @@ export function DashboardHome() {
   const params = useSearchParams();
   const raw = params.get('template');
   // Arriving from "Start designing free" while logged in (/dashboard?new=1).
-  const [wantsNew, setWantsNew] = useState(params.get('new') === '1');
+  // Arriving from an occasion card on the home page (/dashboard?occasion=engagement): skip that question.
+  const rawOccasion = params.get('occasion');
+  const occasion = rawOccasion && isOccasion(rawOccasion) ? rawOccasion : null;
+  const [wantsNew, setWantsNew] = useState(params.get('new') === '1' || !!occasion);
   const dropNew = () => { setWantsNew(false); window.history.replaceState(null, '', '/dashboard'); };
   const template = raw && isTheme(raw) ? raw : null;
   const count = invites?.length ?? 0;
@@ -37,7 +41,7 @@ export function DashboardHome() {
   if (isError) return <div className="container-page py-8 sm:py-12"><p className="card p-6 text-red-800" role="alert">{error.message}</p></div>;
 
   // No invite yet: a few questions, then names, date and design.
-  if (count === 0) return <StartInvite template={template} />;
+  if (count === 0) return <StartInvite template={template} occasion={occasion} />;
 
   // Asked for a new invite but already has one: explain, and offer edit / view / delete and start again.
   if (wantsNew && !template) {

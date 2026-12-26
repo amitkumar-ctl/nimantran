@@ -55,7 +55,8 @@ export function InviteMaker() {
     partner1: p1.trim() || 'Ananya', partner2: p2.trim() || 'Aarav', guestLang: lang,
   }), [theme, p1, p2, lang]);
   const design = getTemplate(theme);
-  const start = `/signup?next=${encodeURIComponent(`/dashboard?template=${theme}`)}`;
+  // This is the wedding invite maker, so the occasion is known: Start your invite skips that question.
+  const start = `/signup?next=${encodeURIComponent(`/dashboard?template=${theme}&occasion=wedding`)}`;
   const touch = () => setTouched(true);
 
   return (
