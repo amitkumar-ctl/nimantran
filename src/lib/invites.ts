@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { connectDB } from './db';
 import { Invite } from './models/Invite';
 import type { InviteData, InvitePhoto, PhotoCrop } from './types';
-import { canShare } from './payments/config';
+import { canShare, fullPerks } from './payments/config';
 
 export const inviteTag = (slug: string) => `invite:${slug}`;
 
@@ -55,6 +55,7 @@ export function toInviteData(doc: InviteLike): InviteData {
       groom: photoUrl(doc._id.toString(), 'groom', d.photos?.groom),
     },
     premium: d.premium === true,
+    perks: fullPerks({ premium: d.premium, createdAt: doc.createdAt }),
     customSlug: d.customSlug ?? '',
     updatedAt: (doc.updatedAt ?? new Date()).toISOString(),
     createdAt: (doc.createdAt ?? new Date(0)).toISOString(),

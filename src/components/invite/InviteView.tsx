@@ -57,7 +57,7 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
   const t = guestTextFor(invite, design);
   const theme = design.id;
   // Premium: the animated opening, petals and the couple's song (not in the editor's preview).
-  const intro = invite.premium && invite.animated !== false && !framed && (
+  const intro = (invite.premium || invite.perks) && invite.animated !== false && !framed && (
     <InviteIntro partner1={invite.partner1} partner2={invite.partner2} blessing={invite.blessing}
       music={invite.song?.url ?? null} opening={design.layout !== 'lifafa' && design.layout !== 'haveli'} />
   );

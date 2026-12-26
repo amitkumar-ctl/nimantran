@@ -15,8 +15,12 @@ export const PREMIUM_PERKS = [
   { key: 'download', title: 'Guest list download', detail: 'Everyone who replied, with headcount and functions, as a spreadsheet for caterers and the venue.' },
 ] as const;
 
+/** What the launch offer gives free: all of Premium except removing the footer (it's how other couples find us). */
+export const OFFER_PERKS = PREMIUM_PERKS.filter((p) => p.key !== 'footer');
+
 /** What the browser needs to know (from GET /api/payments/plan). */
-export type PlanInfo = { enabled: boolean; price: number; mrp: number; freeFamilyCards: number; maxInvites: number; paywallStart: string };
+/** `freeUntil`: when the launch offer ends (ISO), or '' when there is none. */
+export type PlanInfo = { enabled: boolean; price: number; mrp: number; freeFamilyCards: number; maxInvites: number; paywallStart: string; freeUntil: string };
 
 type Shareable = { premium?: boolean | null; createdAt?: string | Date | null };
 /**

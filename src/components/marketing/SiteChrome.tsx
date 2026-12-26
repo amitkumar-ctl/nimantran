@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FEATURES, type FeatureSlug } from '@/lib/features';
 import { Logo } from '@/components/ui/Logo';
 import { site } from '@/config/site';
 import { FEATURED_IDS, getTemplate, templateCount } from '@/lib/themes';
@@ -61,6 +62,7 @@ export function SiteFooter() {
           <h2 className="mb-3 font-display text-lg font-semibold text-gold-200">Guides</h2>
           <ul className="space-y-2 text-sm">
             <li><Link className="hover:text-white" href="/wedding-invitation-wording">Wedding invitation wording</Link></li>
+            {(Object.keys(FEATURES) as FeatureSlug[]).map((f) => <li key={f}><Link className="hover:text-white" href={`/${f}`}>{FEATURES[f].name}</Link></li>)}
             <li><Link className="hover:text-white" href="/#faq">FAQ</Link></li>
             <li><Link className="hover:text-white" href="/contact">Help &amp; contact</Link></li>
           </ul>

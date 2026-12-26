@@ -7,6 +7,7 @@ import { site, absoluteUrl, ogImage } from '@/config/site';
 import { FEATURED_IDS, getTemplate, templateCount } from '@/lib/themes';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 import { InviteMaker } from '@/components/marketing/InviteMaker';
+import { Trust } from '@/components/marketing/Trust';
 import { Diya, Garland, Petals } from '@/components/marketing/Festive';
 import { RevealOnScroll } from '@/components/marketing/RevealOnScroll';
 import { JsonLd } from '@/components/marketing/JsonLd';
@@ -55,7 +56,7 @@ const FAQ = [
   { q: 'How do guests reply to the invitation?', a: 'Guests open your link, enter their name, choose whether they are attending, how many people are coming and which functions they will join. You see every response instantly in your guest list and can download it as an Excel-compatible CSV file.' },
   { q: 'Can I edit the invitation after sharing it?', a: 'Yes. Change venues, timings or add a function anytime. Everyone who opens the same link sees the latest details, with no need to resend anything.' },
   { q: 'Is my wedding invitation private?', a: 'Your invite is only visible to people who have the link. Invitation pages are hidden from Google and other search engines, and the link contains a random code so it cannot be guessed.' },
-  { q: 'How much does it cost?', a: 'Designing your invite and previewing it is free. To share it with guests, you publish it with Premium: a one-time payment for your wedding, which also adds your own short link, family cards for everyone and the guest list download. See the Pricing page for the current price. Full refund within 7 days.' },
+  { q: 'How much does it cost?', a: 'Right now, nothing: during our launch offer (till 31 March 2027) you can publish free, with family cards for everyone, the video invite and your own short link, and invites made before it ends stay free for good. After the offer, designing and previewing stay free, and publishing a new invite is a one-time Premium payment for your wedding. See the Pricing page for details.' },
   { q: 'Can guests send shagun online?', a: 'Yes. Add your UPI ID and guests get a “Send Shagun” button that opens Google Pay, PhonePe, Paytm or any UPI app on their phone. Money goes directly to your account; we never touch it.' },
   { q: 'Can I make a video wedding invitation for WhatsApp?', a: 'Yes. Nimantran turns your invite into a short video (24 seconds or more, depending on your functions) in the design you chose, with your photos and a part of your favourite song. It is made on your phone in about half a minute, and you send it on WhatsApp together with your invite link so guests can reply and send blessings.' },
   { q: 'Is the invitation available in Hindi, Tamil and other Indian languages?', a: 'Yes. Guests can read your invite in 14 languages: Hindi, Bhojpuri, Marathi, Gujarati, Punjabi, Bengali, Assamese, Odia, Tamil, Telugu, Kannada, Malayalam, Urdu and English. You can also send each family a link in the language they read, and the words follow your tradition (for example Shagun or Salami, Aashirwad or Duas).' },
@@ -172,6 +173,7 @@ export default function HomePage() {
       </section>
 
       <Suspense fallback={null}><HomePricing /></Suspense>
+      <Suspense fallback={null}><Trust /></Suspense>
 
       {/* ── FAQ ── */}
       <section id="faq" className="container-page max-w-3xl py-16" aria-labelledby="faq-title">
@@ -195,7 +197,7 @@ export default function HomePage() {
           <Garland swags={6} className="opacity-90" />
           <Petals count={10} />
           <h2 className="relative mt-4 font-display text-4xl font-semibold text-gold-200 sm:text-5xl">Start your invitation today</h2>
-          <p className="relative mx-auto mt-3 max-w-xl text-cream/80">Design it free in about five minutes, and publish it when it’s ready. Your guests will love it.</p>
+          <p className="relative mx-auto mt-3 max-w-xl text-cream/80">Design it in about five minutes and share it free during our launch offer. Your guests will love it.</p>
           <Link href="/signup" className="btn btn-shine animate-glow relative mt-8 bg-gold-200 px-8 py-4 text-base text-maroon-900 hover:bg-gold">Start designing free</Link>
         </div>
       </section>
