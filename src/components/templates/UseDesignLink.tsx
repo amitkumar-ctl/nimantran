@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useLoggedInHint } from '@/components/marketing/HeaderAuth';
+import { getTemplate } from '@/lib/themes';
 
 /**
  * Logged in → straight to the create form with this design picked.
@@ -10,6 +11,8 @@ import { useLoggedInHint } from '@/components/marketing/HeaderAuth';
  */
 export function UseDesignLink({ id, className, children }: { id: string; className?: string; children: React.ReactNode }) {
   const loggedIn = useLoggedInHint();
-  const target = `/dashboard?template=${id}`;
+  // A design made for an occasion (Griha Pravesh) starts that occasion's invite.
+  const occasion = getTemplate(id).occasion;
+  const target = `/dashboard?template=${id}${occasion ? `&occasion=${occasion}` : ''}`;
   return <Link href={loggedIn ? target : `/signup?next=${encodeURIComponent(target)}`} className={className}>{children}</Link>;
 }

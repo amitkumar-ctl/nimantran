@@ -19,10 +19,14 @@ import { monogram } from './Monogram';
 import { sheesh } from './Sheesh';
 import { chinar } from './Chinar';
 import { banarasi } from './Banarasi';
+import { dwaar } from './Dwaar';
+import { mangal } from './Mangal';
+import { aangan } from './Aangan';
 
 /** Every styled look; 'classic' is rendered by InviteView/ThemeSwatch themselves. */
 export const STYLE_VIEWS: Record<Exclude<Layout, 'classic'>, StyleView> = {
   rajwada, bagh, patrika, mehfil, filmy, lifafa, kovil, jaali,
   warli, madhubani, phulkari, chikan, mandap, haveli, pichwai, monogram,
   sheesh, chinar, banarasi,
+  dwaar, mangal, aangan,
 };

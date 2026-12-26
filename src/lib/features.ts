@@ -4,7 +4,7 @@
  * register"…), and kept to what the feature really does.
  */
 
-export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation';
+export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation';
 
 type Feature = {
   /** Short name, for links and breadcrumbs. */
@@ -163,5 +163,34 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
       { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Engagement invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
     ],
     closing: 'Start with the engagement. Keep it for the wedding.',
+  },
+  'griha-pravesh-invitation': {
+    name: 'Griha Pravesh invitation',
+    title: 'Griha Pravesh Invitation Online, in 14 Indian Languages',
+    description: 'Make a griha pravesh (housewarming) invitation online: designs made for a new home, wording in 14 Indian languages, the puja and lunch times, a map to your new address, replies and a video for WhatsApp.',
+    h1: 'Griha Pravesh invitations',
+    lede: 'An invitation for your new home, called what your family calls it: Griha Pravesh, Vastu Shanti, Gruhapravesh, Pudhumanai Puguvizha, Gruhapravesam or Paalukaachal. Designs drawn for a housewarming, with a map so guests find the new address.',
+    cta: 'Make your griha pravesh invite',
+    steps: [
+      { title: 'Choose Griha Pravesh', text: 'Start your invite, choose Griha Pravesh, then your tradition and the language your family reads.' },
+      { title: 'Pick what you call it', text: 'Griha Pravesh, Vastu Shanti, Satyanarayan Katha, Paal Kaaichal and more. The name goes on top of the invite and on the puja.' },
+      { title: 'Add the new address', text: 'Add your new home’s address and a map pin, then share the invite on WhatsApp. Guests reply on the invite.' },
+    ],
+    getTitle: 'What you get',
+    points: [
+      'Three looks drawn for a new home: a doorway with a toran, a brass kalash on a lotus, and a courtyard rangoli that draws itself',
+      'The puja and the lunch, each with its time; add a havan, a katha or a dinner if you like',
+      'Wording in 14 Indian languages, with the name your family uses',
+      'A map to your new home, so nobody gets lost on the way',
+      'A kalash pressed into the wax seal on every family’s envelope',
+      'A video for WhatsApp where the doorway glows and a row of diyas lights up',
+    ],
+    faq: [
+      { q: 'Can I call it Vastu Shanti or Housewarming instead?', a: 'Yes. You choose the name your family uses, in your language. In the editor you can change the top line and the function names to any words you like.' },
+      { q: 'Can guests find our new home?', a: 'Add the address and a Google Maps link for each function. Guests get a Map button that opens directions on their phone.' },
+      { q: 'Can I add a katha, havan or dinner?', a: 'Yes. Your invite starts with the puja and a lunch; add as many functions as you like, each with its own time.' },
+      { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Griha Pravesh invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
+    ],
+    closing: 'Welcome everyone to your new home.',
   },
 };

@@ -16,17 +16,19 @@ import { sampleInvite } from '@/lib/sample';
 import { getTemplate } from '@/lib/themes';
 import { LANGUAGES, type LangCode } from '@/lib/templates/languages';
 import { getStyle } from '@/lib/templates/styles';
-import { ENGAGEMENT, ENGAGEMENT_MESSAGE, engagementEvents, type Occasion } from '@/lib/occasions';
+import { occasionEvents, occasionLang, occasionMessage, type Occasion } from '@/lib/occasions';
 
 /** What the maker can make now, and what's coming. */
 const OCCASIONS: { id: Occasion; label: string; note: string }[] = [
   { id: 'wedding', label: 'Wedding', note: 'Shaadi · Nikah' },
   { id: 'engagement', label: 'Engagement', note: 'Roka · Sagai' },
+  { id: 'griha-pravesh', label: 'Griha Pravesh', note: 'New home' },
 ];
-const SOON = ['Griha Pravesh', 'Birthday', 'Godh Bharai', 'Naamkaran', 'Anniversary', 'Shradhanjali'];
+const SOON = ['Birthday', 'Godh Bharai', 'Naamkaran', 'Anniversary', 'Shradhanjali'];
 /** The heading and lede for each occasion. */
 const WORDS: Record<Occasion, { what: string; lede: string }> = {
   wedding: { what: 'Your wedding invite', lede: 'Type your names, pick the language your family reads and a look you love. That’s your invite, with every function, RSVP, maps, shagun and a video invite, shared in one WhatsApp message.' },
+  'griha-pravesh': { what: 'Your griha pravesh invite', lede: 'Type your names, pick your family’s language and a look made for a new home. The puja, the meal, the address and a map, shared in one WhatsApp message.' },
   engagement: { what: 'Your engagement invite', lede: 'Roka, Sagai, Mangni or Ring ceremony: type your names, pick your family’s language and a look you love. After the engagement, the same invite becomes your wedding invite.' },
 };
 
@@ -35,17 +37,22 @@ const CULTURE: Record<LangCode, string> = {
   en: 'modern', hi: 'hindu', bho: 'bhojpuri', mr: 'marathi', gu: 'gujarati', pa: 'punjabi', bn: 'bengali',
   as: 'assamese', or: 'odia', ta: 'tamil', te: 'telugu', kn: 'kannada', ml: 'malayali', ur: 'muslim',
 };
-/** The looks on offer, each with its first colourway. */
-const LOOKS = [
+type LookChoice = { look: string; palette: string };
+/** The looks on offer: wedding looks (engagements too), or the looks made for an occasion. */
+const WEDDING_LOOKS: LookChoice[] = [
   { look: 'sheesh', palette: 'teal' }, { look: 'banarasi', palette: 'purple' }, { look: 'chinar', palette: 'autumn' },
   { look: 'haveli', palette: 'sandstone' }, { look: 'rajwada', palette: 'maroon' }, { look: 'bagh', palette: 'blush' },
-] as const;
+];
+const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
+  wedding: WEDDING_LOOKS, engagement: WEDDING_LOOKS,
+  'griha-pravesh': [{ look: 'dwaar', palette: 'haldi' }, { look: 'mangal', palette: 'kesar' }, { look: 'aangan', palette: 'terracotta' }, { look: 'dwaar', palette: 'neel' }, { look: 'mangal', palette: 'gulabi' }, { look: 'aangan', palette: 'neela' }],
+};
 const QUICK_LANGS: LangCode[] = ['hi', 'en', 'ta', 'bn', 'gu', 'pa', 'mr', 'te'];
 const EVERY_MS = 3600;
 
 /** The design id for a look in a language's tradition (or the look's modern version where that tradition isn't offered). */
-function themeFor(i: number, lang: LangCode) {
-  const { look, palette } = LOOKS[i];
+function themeFor(looks: LookChoice[], i: number, lang: LangCode) {
+  const { look, palette } = looks[i % looks.length];
   const id = `s-${look}-${CULTURE[lang]}-${palette}`;
   return getTemplate(id).id === id ? id : `s-${look}-modern-${palette}`;
 }
@@ -61,17 +68,19 @@ export function InviteMaker() {
   // Show the range until the visitor picks something.
   useEffect(() => {
     if (touched || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => { if (!document.hidden) setLook((n) => (n + 1) % LOOKS.length); }, EVERY_MS);
+    const t = setInterval(() => { if (!document.hidden) setLook((n) => n + 1); }, EVERY_MS);
     return () => clearInterval(t);
   }, [touched]);
 
-  const theme = themeFor(look, lang);
+  const looks = LOOKS_FOR[occasion];
+  const at = look % looks.length;
+  const theme = themeFor(looks, at, lang);
   const invite = useMemo(() => {
     const base = { ...sampleInvite(theme), partner1: p1.trim() || 'Ananya', partner2: p2.trim() || 'Aarav', guestLang: lang };
-    if (occasion !== 'engagement') return base;
-    // An engagement: the language's usual name for it on top, the ceremony and a dinner.
-    const name = ENGAGEMENT[lang].names[0];
-    return { ...base, occasion, blessing: name.top, message: ENGAGEMENT_MESSAGE, events: engagementEvents(lang, name.event, base.weddingDate) };
+    if (occasion === 'wedding') return { ...base, occasion };
+    // Another occasion: the language's usual name for it on top, its ceremony and a meal.
+    const name = occasionLang(occasion, lang).names[0];
+    return { ...base, occasion, blessing: name.top, message: occasionMessage(occasion, lang), events: occasionEvents(occasion, lang, name.event, base.weddingDate) };
   }, [theme, p1, p2, lang, occasion]);
   const design = getTemplate(theme);
   // The occasion is chosen here, so Start your invite skips that question.
@@ -85,7 +94,7 @@ export function InviteMaker() {
         <p id="maker-occasion" className="text-sm font-semibold text-muted">What are you inviting for?</p>
         <div className="mt-2 inline-flex rounded-2xl border border-gold/50 bg-white p-1 shadow-sm" role="radiogroup" aria-labelledby="maker-occasion">
           {OCCASIONS.map((o) => (
-            <button key={o.id} type="button" role="radio" aria-checked={occasion === o.id} onClick={() => { setOccasion(o.id); touch(); }}
+            <button key={o.id} type="button" role="radio" aria-checked={occasion === o.id} onClick={() => { setOccasion(o.id); setLook(0); touch(); }}
               className={`rounded-xl px-4 py-2 text-left transition sm:px-5 ${occasion === o.id ? 'bg-maroon text-white shadow' : 'text-ink hover:bg-cream-2'}`}>
               <span className="block font-display text-xl font-semibold leading-tight sm:text-2xl">{o.label}</span>
               <span className={`block text-xs ${occasion === o.id ? 'text-cream/80' : 'text-muted'}`}>{o.note}</span>
@@ -122,12 +131,15 @@ export function InviteMaker() {
 
           <p id="maker-look" className="mt-4 text-sm font-semibold text-muted">Look</p>
           <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-labelledby="maker-look">
-            {LOOKS.map((l, i) => {
-              const t = getTemplate(themeFor(i, lang));
+            {looks.map((l, i) => {
+              const t = getTemplate(themeFor(looks, i, lang));
+              const style = getStyle(l.look);
+              // A look offered twice (in two colours) is told apart by its colour's name.
+              const twice = looks.filter((x) => x.look === l.look).length > 1;
               return (
-                <Chip key={l.look} on={look === i} onClick={() => setLook(i)}>
+                <Chip key={`${l.look}-${l.palette}`} on={at === i} onClick={() => setLook(i)}>
                   <span className="mr-1.5 inline-block h-3 w-3 rounded-full align-[-1px] ring-1 ring-black/10" style={{ background: t.colors.heroVia }} aria-hidden="true" />
-                  {getStyle(l.look)?.name}
+                  {style?.name}{twice && <span className="font-normal opacity-75"> · {style?.palettes.find((p) => p.id === l.palette)?.name}</span>}
                 </Chip>
               );
             })}

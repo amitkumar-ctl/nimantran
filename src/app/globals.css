@@ -325,6 +325,17 @@
   .bn-row { animation: bn-row .5s ease-out both; }
   .bn-sheen { animation: bn-sheen 9s ease-in-out infinite; }
 }
+/* Griha Pravesh looks (Dwaar, Mangal Kalash, Aangan): stilled by reduced motion and in the video's snapshot */
+.gp-sway { animation: gp-sway 5s ease-in-out infinite; }
+.gp-flame { animation: gp-flame 1.4s ease-in-out infinite alternate; transform-box: view-box; }
+.gp-turn { animation: gp-turn 80s linear infinite; transform-box: view-box; }
+.gp-glow { animation: gp-glow 6s ease-in-out infinite; transform-box: view-box; }
+.gp-draw { animation: gp-draw 1s ease-out both; }
+@keyframes gp-sway { 50% { rotate: .6deg; } }
+@keyframes gp-flame { from { scale: 1 1; } to { scale: .82 1.15; opacity: .85; } }
+@keyframes gp-turn { to { rotate: 360deg; } }
+@keyframes gp-glow { 50% { opacity: .55; scale: 1.04; } }
+@keyframes gp-draw { from { opacity: 0; } }
 @keyframes sm-glint { 0% { translate: -120px 0; } 60%, 100% { translate: 760px 0; } }
 @keyframes sm-twinkle { 0%, 70%, 100% { opacity: 0; scale: .3; } 80% { opacity: .95; scale: 1; } }
 @keyframes ch-leaf { from { translate: 0 0; rotate: 0deg; } 50% { translate: 26px 450px; } to { translate: -10px 900px; rotate: 300deg; } }

@@ -5,7 +5,7 @@
  * Server code calls `guestText(lang, tradition)`. Client components read the
  * same object from <GuestTextProvider> with `useGuestText()`.
  */
-import { ENGAGEMENT, isOccasion, type Occasion } from '@/lib/occasions';
+import { isOccasion, OCCASION_EMOJI, occasionLang, type Occasion } from '@/lib/occasions';
 import { getLanguage, inviteLanguage, isLangCode, isTradition, traditionOfCulture, type LangCode, type Tradition } from '@/lib/templates/languages';
 import { en, type FaithWords, type GuestDict } from './en';
 import { hi } from './hi';
@@ -81,7 +81,7 @@ export function guestText(lang: LangCode = 'en', tradition: Tradition = 'hindu',
       return `${d.daysShort[p.weekday]} · ${String(p.day).padStart(2, '0')} ${d.monthsShort[p.month]} · ${p.year}`;
     },
   };
-  if (occasion === 'engagement') Object.assign(t, engagementWords(d, lang));
+  if (occasion !== 'wedding') Object.assign(t, occasionWords(d, lang, occasion));
   cache.set(key, t);
   return t;
 }
@@ -126,13 +126,13 @@ export const guestTextFor = (invite: InviteLike, design: DesignLike) =>
  * The family message and link preview keep the language's own closing
  * sentence; only the invitation sentence changes.
  */
-function engagementWords(d: GuestDict, lang: LangCode): Partial<GuestText> {
-  const e = ENGAGEMENT[lang];
+function occasionWords(d: GuestDict, lang: LangCode, occasion: Exclude<Occasion, 'wedding'>): Partial<GuestText> {
+  const e = occasionLang(occasion, lang);
   const comma = lang === 'ur' ? '، ' : ', ';
   const when = (date: string, city: string) => `${date}${city ? `${comma}${city}` : ''}`;
   return {
     timeUntil: e.timeUntil, justMarried: e.done, weddingCelebrations: e.celebrations, theWeddingOf: e.ofLine, weds: '&',
-    shareMessage: (couple, link) => `${e.invited(couple)} 💍\n${link}`,
+    shareMessage: (couple, link) => `${e.invited(couple)} ${OCCASION_EMOJI[occasion]}\n${link}`,
     familyMessage: (a) => {
       const lines = d.familyMessage(a).split('\n');
       lines[1] = e.familyLine(a.couple, when(a.date, a.city));

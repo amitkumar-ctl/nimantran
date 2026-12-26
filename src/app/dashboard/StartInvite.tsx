@@ -17,7 +17,8 @@ import { api, ApiError, queryKeys } from '@/lib/api-client';
 import { createInviteSchema, fieldErrors } from '@/lib/validation';
 import { DEFAULT_THEME, getTemplate, searchTemplates, type Theme } from '@/lib/themes';
 import { getLanguage, LANGUAGES, scriptProps, type LangCode } from '@/lib/templates/languages';
-import { ENGAGEMENT, type EngagementName, type Occasion } from '@/lib/occasions';
+import { dateLabel, OCCASION_INFO, occasionLang, type EngagementName, type Occasion } from '@/lib/occasions';
+import { firstDesign, forOccasion, getTemplate as templateOf } from '@/lib/themes';
 import { communityLang, TRADITION_CHOICES, type Community, type TraditionChoice } from '@/lib/templates/communities';
 import { TemplateBrowser } from '@/components/templates/TemplateBrowser';
 import { pastDateErrors, todayIST } from '@/lib/format';
@@ -45,14 +46,20 @@ function undoFrom(step: Step, a: Answers): Answers {
 }
 
 /** What's on offer now, and what's coming. */
-const OCCASION_CHOICES: { id: Occasion; title: string; note: string }[] = [
-  { id: 'wedding', title: 'Wedding', note: 'Shaadi, vivah, nikah, Anand Karaj' },
-  { id: 'engagement', title: 'Engagement', note: 'Roka, Sagai, Mangni, ring ceremony' },
-];
+const OCCASION_CHOICES = (['wedding', 'engagement', 'griha-pravesh'] as const).map((id) => ({ id, title: OCCASION_INFO[id].title, note: OCCASION_INFO[id].note }));
 const COMING = [
-  ['Griha Pravesh', 'House warming'], ['Birthday', 'For any age'], ['Godh Bharai', 'Baby shower, Seemantham'],
+  ['Birthday', 'For any age'], ['Godh Bharai', 'Baby shower, Seemantham'],
   ['Naamkaran & more', 'Mundan, Annaprashan'], ['Anniversary', 'Silver, golden and every year'], ['Shradhanjali', 'Prayer meeting'],
 ] as const;
+
+/** Whether an occasion has designs for a tradition (Griha Pravesh, for one, isn't offered for Nikah). */
+const designsFor = new Map<string, boolean>();
+function hasDesigns(culture: string, occasion: Occasion = 'wedding') {
+  if (occasion === 'wedding' || occasion === 'engagement') return true;
+  const k = `${occasion}:${culture}`;
+  if (!designsFor.has(k)) designsFor.set(k, searchTemplates('', { culture, occasion }).length > 0);
+  return designsFor.get(k)!;
+}
 
 /** lang, dir and font for a word in any script. */
 function scriptAttrs(text: string) {
@@ -71,8 +78,8 @@ function Native({ code, className = '' }: { code: LangCode; className?: string }
 /** The first question: the occasion, unless it was chosen already (a home page card). */
 function firstStep(template: Theme | null, occasion: Occasion | null): Step {
   if (!occasion) return 'occasion';
-  // With a design picked too, its tradition is known: straight to the engagement's name, or the details.
-  if (template) return occasion === 'engagement' ? 'name' : 'details';
+  // With a design picked too, its tradition is known: straight to the occasion's name (Roka, Vastu Shanti…), or the details.
+  if (template) return occasion !== 'wedding' ? 'name' : 'details';
   return 'tradition';
 }
 
@@ -97,12 +104,13 @@ export function StartInvite({ template, occasion = null }: { template: Theme | n
     window.scrollTo({ top: 0 });
   };
 
-  const engagement = a.occasion === 'engagement';
-  /** After the language (or skipping ahead): the engagement's name, else the details. */
-  const afterLanguage = (): Step => (engagement ? 'name' : 'details');
+  // Occasions other than weddings ask what the family calls it (Roka, Vastu Shanti…).
+  const named = !!a.occasion && a.occasion !== 'wedding';
+  /** After the language (or skipping ahead): the occasion's name, else the details. */
+  const afterLanguage = (): Step => (named ? 'name' : 'details');
   function pickOccasion(o: Occasion) {
     setA({ occasion: o });
-    go(template ? (o === 'engagement' ? 'name' : 'details') : 'tradition');
+    go(template ? (o !== 'wedding' ? 'name' : 'details') : 'tradition');
   }
   function pickTradition(t: TraditionChoice) {
     if (t.communities.length === 1) {
@@ -119,7 +127,7 @@ export function StartInvite({ template, occasion = null }: { template: Theme | n
     go('language');
   }
 
-  const STEPS = ALL_STEPS.filter((s) => (s.id !== 'name' || engagement) && (s.id !== 'occasion' || !occasion) && (!template || ['occasion', 'name', 'details'].includes(s.id)));
+  const STEPS = ALL_STEPS.filter((s) => (s.id !== 'name' || named) && (s.id !== 'occasion' || !occasion) && (!template || ['occasion', 'name', 'details'].includes(s.id)));
   const index = STEPS.findIndex((s) => s.id === step);
   const skippedCommunity = a.tradition?.communities.length === 1;
   // On the first question, Back leaves the page (to wherever the visitor came from, else home).
@@ -170,11 +178,11 @@ export function StartInvite({ template, occasion = null }: { template: Theme | n
       )}
 
       {step === 'tradition' && (
-        <Question title={`Which tradition is the ${engagement ? 'family' : 'wedding'}?`} hint="It decides the functions your invite starts with, and words like Shagun or Salami, Aashirwad or Duas." onBack={back}>
+        <Question title={`Which tradition is the ${named ? 'family' : 'wedding'}?`} hint="It decides the functions your invite starts with, and words like Shagun or Salami, Aashirwad or Duas." onBack={back}>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {TRADITION_CHOICES.map((t) => (
+            {TRADITION_CHOICES.filter((t) => t.communities.some((c) => hasDesigns(c.culture, a.occasion))).map((t) => (
               <li key={t.id}>
-                <ChoiceCard on={a.tradition?.id === t.id} onClick={() => pickTradition(t)} title={t.name} note={t.note} />
+                <ChoiceCard on={a.tradition?.id === t.id} onClick={() => pickTradition(t)} title={t.name} note={named ? undefined : t.note} />
               </li>
             ))}
           </ul>
@@ -185,7 +193,7 @@ export function StartInvite({ template, occasion = null }: { template: Theme | n
       {step === 'community' && a.tradition && (
         <Question title={`Which ${a.tradition.id === 'hindu' ? 'community or region' : 'community'}?`} hint="We’ll show its designs first, with the top line and functions families there use." onBack={back}>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-            {a.tradition.communities.map((c) => {
+            {a.tradition.communities.filter((c) => hasDesigns(c.culture, a.occasion)).map((c) => {
               const lang = communityLang(c);
               return (
                 <li key={`${c.culture}-${c.name}`}>
@@ -207,7 +215,7 @@ export function StartInvite({ template, occasion = null }: { template: Theme | n
       {step === 'name' && (
         <Question title="What does your family call it?" hint="It becomes your invite’s top line and its first function. You can change both later." onBack={back}>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {[...ENGAGEMENT[nameLang].names, ...(nameLang === 'en' ? [] : ENGAGEMENT.en.names.slice(0, 1))].map((nm) => (
+            {a.occasion && a.occasion !== 'wedding' && [...occasionLang(a.occasion, nameLang).names, ...(nameLang === 'en' ? [] : occasionLang(a.occasion, 'en').names.slice(0, 1))].map((nm) => (
               <li key={`${nm.label}-${nm.top}`}>
                 <ChoiceCard on={a.name === nm} onClick={() => { setA((x) => ({ ...x, name: nm })); go('details'); }} title={nm.label}
                   native={nm.native !== nm.label ? <span {...scriptAttrs(nm.native)}>{nm.native}</span> : undefined} note={nm.top !== nm.native && nm.top !== nm.label ? nm.top : undefined} />
@@ -220,10 +228,10 @@ export function StartInvite({ template, occasion = null }: { template: Theme | n
       {step === 'details' && (
         <>
           <GuidedTour id="dashboard" steps={DASHBOARD_TOUR} />
-          {(a.tradition || engagement) && (
+          {(a.tradition || named) && (
             <div data-tour="create-choices" className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-white px-4 py-3 text-sm">
               <span className="text-muted">Your invite:</span>
-              {engagement && <span className="chip">Engagement{a.name ? <>: <span {...scriptAttrs(a.name.native)} className={`ml-1 ${scriptAttrs(a.name.native).className}`}>{a.name.native}</span></> : ''}</span>}
+              {named && a.occasion && <span className="chip">{OCCASION_INFO[a.occasion].title}{a.name ? <>: <span {...scriptAttrs(a.name.native)} className={`ml-1 ${scriptAttrs(a.name.native).className}`}>{a.name.native}</span></> : ''}</span>}
               {a.tradition && <span className="chip">{a.tradition.name}</span>}
               {a.community && <span className="chip">{a.community.name}</span>}
               {a.lang && <span className="chip">Guests read <Native code={a.lang} className="ml-1" /></span>}
@@ -298,6 +306,16 @@ function LanguageStep({ recommended, chosen, onPick, onBack }: { recommended: La
   );
 }
 
+/**
+ * The design a new invite starts with: the one picked on the Designs page if it suits the occasion,
+ * else the community's first design for the occasion, else the occasion's first design in the picked design's language.
+ */
+function startTheme(template: Theme | null, culture: string | undefined, occasion: Occasion): Theme {
+  if (template && forOccasion(templateOf(template), occasion)) return template;
+  if (occasion === 'wedding' || occasion === 'engagement') return (culture && searchTemplates('', { culture })[0]?.id) || DEFAULT_THEME;
+  return firstDesign(occasion, culture ? { culture } : template ? { lang: templateOf(template).lang } : {}) ?? DEFAULT_THEME;
+}
+
 function CreateInviteCard({ template, answers }: { template: Theme | null; answers: Answers }) {
   const qc = useQueryClient();
   const plan = usePlan();
@@ -305,7 +323,7 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
   const [form, setForm] = useState(() => ({
     partner1: '', partner2: '', weddingDate: '',
     // The community's first design, unless one was already picked on the Designs page.
-    theme: template ?? ((culture && searchTemplates('', { culture })[0]?.id) as Theme | undefined) ?? DEFAULT_THEME,
+    theme: startTheme(template, culture, answers.occasion ?? 'wedding'),
   }));
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -326,10 +344,10 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
       guestLang: answers.lang ?? '',
       tradition: answers.tradition?.id ?? '',
       occasion: answers.occasion ?? 'wedding',
-      // An engagement: the name the family chose is its top line and first function.
-      ...(answers.occasion === 'engagement' && answers.name ? { blessing: answers.name.top, eventName: answers.name.event } : {}),
+      // Another occasion: the name the family chose is its top line and first function.
+      ...(answers.occasion && answers.occasion !== 'wedding' && answers.name ? { blessing: answers.name.top, eventName: answers.name.event } : {}),
       // A wedding: only when the community needs a different top line than its designs (e.g. Gujarati Jain).
-      ...(answers.occasion !== 'engagement' && answers.community?.blessing ? { blessing: answers.community.blessing } : {}),
+      ...((answers.occasion ?? 'wedding') === 'wedding' && answers.community?.blessing ? { blessing: answers.community.blessing } : {}),
     });
     if (!parsed.success) return setErrors(fieldErrors(parsed.error));
     const past = pastDateErrors({ weddingDate: parsed.data.weddingDate });
@@ -345,14 +363,14 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
       <div className="grid gap-4 sm:grid-cols-2">
         {(['partner1', 'partner2'] as const).map((k, i) => (
           <div key={k} data-tour={i === 0 ? 'create-names' : undefined}>
-            <label htmlFor={k} className="label">{i === 0 ? "Groom's / partner's name" : "Bride's / partner's name"}</label>
-            <input id={k} className="input" value={form[k]} placeholder={i === 0 ? 'Aarav' : 'Meera'} aria-invalid={!!errors[k]}
+            <label htmlFor={k} className="label">{OCCASION_INFO[answers.occasion ?? 'wedding'].people[i]}</label>
+            <input id={k} className="input" value={form[k]} placeholder={OCCASION_INFO[answers.occasion ?? 'wedding'].placeholders[i]} aria-invalid={!!errors[k]}
               onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))} />
             {errors[k] && <p className="mt-1 text-xs text-red-700">{errors[k]}</p>}
           </div>
         ))}
         <div data-tour="create-date">
-          <label htmlFor="weddingDate" className="label">{answers.occasion === 'engagement' ? 'Engagement date' : 'Wedding date'}</label>
+          <label htmlFor="weddingDate" className="label">{dateLabel(answers.occasion ?? 'wedding')}</label>
           <input id="weddingDate" type="date" className="input" min={todayIST()} value={form.weddingDate} aria-invalid={!!errors.weddingDate}
             onChange={(e) => setForm((f) => ({ ...f, weddingDate: e.target.value }))} />
           {errors.weddingDate && <p className="mt-1 text-xs text-red-700">{errors.weddingDate}</p>}
@@ -363,7 +381,7 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
         <legend className="label">Choose a design</legend>
         <TemplateBrowser
           mode="pick" className="mt-1" selected={form.theme}
-          onSelect={(theme) => setForm((f) => ({ ...f, theme }))}
+          onSelect={(theme) => setForm((f) => ({ ...f, theme }))} occasion={answers.occasion ?? 'wedding'}
           names={form.partner1 && form.partner2 ? [form.partner1, form.partner2] : undefined}
           initialFilters={culture && !template ? { culture } : undefined}
           cultureLabel={answers.community && answers.tradition ? communityLabel(answers.tradition, answers.community) : undefined}

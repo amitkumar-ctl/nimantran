@@ -8,12 +8,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { InviteView } from '@/components/invite/InviteView';
 import { sampleEngagementInvite, sampleInvite } from '@/lib/sample';
+import { SealMark } from '@/components/invite/InviteIntro';
+import type { Occasion } from '@/lib/occasions';
 import { themeVars } from '@/lib/themes';
 
 const OPEN_MS = 3900;
 
-export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal', engagement = false }: { theme?: string; engagement?: boolean }) {
-  const inv = useMemo(() => (engagement ? sampleEngagementInvite(theme) : { ...sampleInvite(theme), partner1: 'Ananya', partner2: 'Aarav' }), [theme, engagement]);
+export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal', occasion = 'wedding' }: { theme?: string; occasion?: Occasion }) {
+  // An occasion look's sample is already that occasion's (see sampleInvite); an engagement uses a wedding look.
+  const inv = useMemo(() => (occasion === 'engagement' ? sampleEngagementInvite(theme) : occasion === 'griha-pravesh' ? { ...sampleInvite(theme), partner1: 'Rohit', partner2: 'Priya' } : { ...sampleInvite(theme), partner1: 'Ananya', partner2: 'Aarav' }), [theme, occasion]);
+  const seal = occasion === 'engagement' ? 'rings' : occasion === 'griha-pravesh' ? 'kalash' : 'initials';
   const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>('closed');
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -46,12 +50,7 @@ export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal', engagement = 
                 {(['l', 'r'] as const).map((side) => (
                   <span key={side} className={`nm-seal-half nm-seal-${side}`} aria-hidden="true">
                     <span className="nm-seal-wax" /><span className="nm-seal-ring" />
-                    {engagement ? (
-                      <svg viewBox="0 0 60 40" className="nm-seal-mono m-auto h-full w-[62%]" aria-hidden="true">
-                        <circle cx="23" cy="22" r="12" fill="none" stroke="currentColor" strokeWidth="3.2" /><circle cx="37" cy="22" r="12" fill="none" stroke="currentColor" strokeWidth="3.2" />
-                        <path d="M37 6.5l3-4.5 3 4.5-3 3z" fill="currentColor" />
-                      </svg>
-                    ) : <span className="nm-seal-mono font-script">A<span className="text-xl">&amp;</span>A</span>}
+                    <SealMark seal={seal} a="A" b="A" />
                   </span>
                 ))}
               </button>

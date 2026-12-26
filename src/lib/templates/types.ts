@@ -15,7 +15,9 @@ export type EventSet =
  */
 export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'filmy' | 'lifafa' | 'kovil' | 'jaali'
   | 'warli' | 'madhubani' | 'phulkari' | 'chikan' | 'mandap' | 'haveli' | 'pichwai' | 'monogram'
-  | 'sheesh' | 'chinar' | 'banarasi';
+  | 'sheesh' | 'chinar' | 'banarasi'
+  // Griha Pravesh looks
+  | 'dwaar' | 'mangal' | 'aangan';
 export type Category = 'Traditional' | 'Regional' | 'Pastel & modern' | 'Destination';
 
 export type Colors = {
@@ -52,6 +54,8 @@ export type TemplateInfo = {
   culture?: string;
   /** Colour family shown in the filters. */
   family?: string;
+  /** A look made for another occasion (offered only for it); none = weddings and engagements. */
+  occasion?: 'griha-pravesh';
 };
 
 /** Shape of the hand-written featured entries (id/tags/etc. are filled in). */

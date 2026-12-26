@@ -1,6 +1,7 @@
 import { CULTURES, getCulture, getLanguage, type Culture } from './languages';
 import { hash } from './generator';
 import type { Category, Colors, Layout, NameStyle, Ornament, Frame, TemplateInfo } from './types';
+import { GRIHA_PRAVESH } from '../occasions';
 
 /*
  * Styled designs: eight complete layouts, each drawn its own way (a palace
@@ -35,6 +36,8 @@ export type StyleInfo = {
   words: string[];
   /** Traditions offered in this look ('*' = all). */
   cultures: string[] | '*';
+  /** Made for an occasion other than weddings (offered only for that one). */
+  occasion?: 'griha-pravesh';
   palettes: StylePalette[];
 };
 
@@ -313,6 +316,46 @@ export const STYLES: StyleInfo[] = [
       pal('rani', 'Rani Pink', 'Pink', true, ['pink', 'rani', 'magenta'], { heroFrom: '#7a0c3a', heroVia: '#c2185b', heroTo: '#9a1048', heroText: '#fff0c8', accent: '#f2c24a', primary: '#3b0f4a', heading: '#9a1048', surface: '#fff4f8', chip: 'rgba(255,240,200,.1)', alt: '#ffd98a', deep: '#3a0418' }),
     ],
   },
+  // ── Griha Pravesh (housewarming) looks: offered only for that occasion ──
+  {
+    id: 'dwaar', name: 'Dwaar', tagline: 'The front door, dressed for the first welcome', occasion: 'griha-pravesh',
+    description: 'The front door of the new home: a mango-leaf and marigold toran sways across a carved wooden frame, the doors stand open on a warm lit room, and brass kalash and diyas wait at the threshold beside a rangoli. Each function is a brass name plate.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Griha Pravesh and housewarming',
+    words: ['griha pravesh', 'griha', 'pravesh', 'housewarming', 'new home', 'door', 'dwaar', 'toran', 'kalash', 'diya', 'vastu'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'punjabi', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('haldi', 'Turmeric Dusk', 'Orange', true, ['turmeric', 'haldi', 'orange', 'yellow'], { heroFrom: '#3a1a08', heroVia: '#6a3410', heroTo: '#a85a1a', heroText: '#fff2d6', accent: '#f4c04a', primary: '#8a2a12', heading: '#6a2410', surface: '#fbf1df', chip: 'rgba(255,255,255,.08)', alt: '#e8742a', deep: '#2a1206' }),
+      pal('neel', 'Indigo Evening', 'Blue & teal', true, ['indigo', 'blue', 'neela', 'evening'], { heroFrom: '#0d1430', heroVia: '#1d2a5a', heroTo: '#3a4a86', heroText: '#f3efe2', accent: '#f2c766', primary: '#a8321e', heading: '#1d2a5a', surface: '#f4f0e6', chip: 'rgba(255,255,255,.08)', alt: '#e8742a', deep: '#070b1e' }),
+      pal('hara', 'Leaf Green', 'Green', true, ['green', 'hara', 'leaf'], { heroFrom: '#08221a', heroVia: '#124232', heroTo: '#2a6a4c', heroText: '#f4f1e0', accent: '#f0c75e', primary: '#9a2a1a', heading: '#124232', surface: '#f2f4ea', chip: 'rgba(255,255,255,.08)', alt: '#f08a2a', deep: '#04140e' }),
+      pal('sindoor', 'Vermilion', 'Red', true, ['red', 'sindoor', 'vermilion', 'lal'], { heroFrom: '#3a0608', heroVia: '#7a1414', heroTo: '#b8361e', heroText: '#fff0d8', accent: '#f6c454', primary: '#1f5a3a', heading: '#7a1414', surface: '#fdf2e6', chip: 'rgba(255,255,255,.08)', alt: '#ff9a2a', deep: '#240405' }),
+    ],
+  },
+  {
+    id: 'mangal', name: 'Mangal Kalash', tagline: 'A brass kalash on a lotus, light and auspicious', occasion: 'griha-pravesh',
+    description: 'A light, auspicious card: a brass kalash crowned with mango leaves and a coconut rises from a lotus, while a lotus mandala turns slowly behind it and soft rays glow. Each function is a card topped with a little kalash.',
+    category: 'Pastel & modern', nameStyle: 'serif', bestFor: 'Griha Pravesh, Vastu Shanti and puja invitations',
+    words: ['griha pravesh', 'housewarming', 'new home', 'kalash', 'mangal', 'lotus', 'mandala', 'puja', 'vastu shanti', 'light', 'pastel'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'punjabi', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('kesar', 'Saffron Cream', 'Orange', false, ['saffron', 'kesar', 'cream', 'yellow'], { heroFrom: '#fffaf0', heroVia: '#fbe9c8', heroTo: '#f2c98a', heroText: '#4a2410', accent: '#c9881a', primary: '#a8321e', heading: '#5a2a10', surface: '#fffaf0', chip: 'rgba(74,36,16,.06)', alt: '#c99a3a', deep: '#4a2410' }),
+      pal('gulabi', 'Lotus Pink', 'Pink', false, ['pink', 'gulabi', 'lotus'], { heroFrom: '#fff8f8', heroVia: '#fbe3e6', heroTo: '#f0b8c2', heroText: '#4a1a2a', accent: '#c2536e', primary: '#9a2a4a', heading: '#5a1a32', surface: '#fff8fa', chip: 'rgba(74,26,42,.06)', alt: '#c99a3a', deep: '#4a1a2a' }),
+      pal('tulsi', 'Tulsi Green', 'Green', false, ['green', 'tulsi', 'mint'], { heroFrom: '#fbfdf6', heroVia: '#e8f2dc', heroTo: '#bcd9a8', heroText: '#1e3a20', accent: '#3f8a3a', primary: '#a8541e', heading: '#1e3a20', surface: '#fbfdf6', chip: 'rgba(30,58,32,.06)', alt: '#c99a3a', deep: '#1e3a20' }),
+      pal('chandan', 'Sandalwood', 'Gold & cream', false, ['sandalwood', 'chandan', 'beige', 'gold'], { heroFrom: '#fffbf4', heroVia: '#f3e4cc', heroTo: '#d9b98a', heroText: '#3e2a1a', accent: '#a8742a', primary: '#7a2a1a', heading: '#3e2a1a', surface: '#fffbf4', chip: 'rgba(62,42,26,.06)', alt: '#c99a3a', deep: '#3e2a1a' }),
+    ],
+  },
+  {
+    id: 'aangan', name: 'Aangan', tagline: 'A courtyard rangoli that draws itself', occasion: 'griha-pravesh',
+    description: 'The courtyard of the new home seen from above: a rangoli draws itself ring by ring in bright powder colours, ringed by flickering diyas. Names in round, festive letters; each function is a card with rangoli corners.',
+    category: 'Regional', nameStyle: 'serif', bestFor: 'Griha Pravesh, Gruhapravesam and housewarming',
+    words: ['griha pravesh', 'gruhapravesam', 'housewarming', 'new home', 'rangoli', 'kolam', 'aangan', 'courtyard', 'diya', 'colourful', 'animated'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'punjabi', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('terracotta', 'Terracotta', 'Orange', true, ['terracotta', 'clay', 'orange', 'brown'], { heroFrom: '#3a160c', heroVia: '#7a3420', heroTo: '#a24a2a', heroText: '#fff3e2', accent: '#ffc93c', primary: '#d6336c', heading: '#7a3420', surface: '#fdf3ea', chip: 'rgba(255,255,255,.08)', alt: '#ff7a1a', deep: '#200a04' }),
+      pal('neela', 'Night Blue', 'Blue & teal', true, ['blue', 'neela', 'night', 'navy'], { heroFrom: '#0a1230', heroVia: '#1a2a6a', heroTo: '#2a3d8a', heroText: '#f5f1ff', accent: '#ffd23c', primary: '#e8407a', heading: '#1a2a6a', surface: '#f3f2fb', chip: 'rgba(255,255,255,.08)', alt: '#ff8a2a', deep: '#050a1e' }),
+      pal('mitti', 'Clay Earth', 'Gold & cream', true, ['earth', 'mitti', 'brown', 'mud'], { heroFrom: '#2a2014', heroVia: '#5a4426', heroTo: '#7a5e36', heroText: '#fff6e6', accent: '#ffcf3a', primary: '#e0483a', heading: '#5a4426', surface: '#fbf5ea', chip: 'rgba(255,255,255,.08)', alt: '#3aa86a', deep: '#160f08' }),
+      pal('jamuni', 'Jamuni Purple', 'Purple', true, ['purple', 'jamuni', 'violet'], { heroFrom: '#1e0a2a', heroVia: '#45185a', heroTo: '#6a2a7a', heroText: '#fff0fa', accent: '#ffcc3a', primary: '#ff5a7a', heading: '#45185a', surface: '#faf3fb', chip: 'rgba(255,255,255,.08)', alt: '#ff8a2a', deep: '#10041a' }),
+    ],
+  },
 ];
 
 const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
@@ -335,6 +378,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   chikan: { ornament: 'paisley', frame: 'single' }, mandap: { ornament: 'kalash', frame: 'toran' }, haveli: { ornament: 'arch', frame: 'arch' },
   pichwai: { ornament: 'lotus', frame: 'double' }, monogram: { ornament: 'monogram', frame: 'single' },
   sheesh: { ornament: 'arch', frame: 'arch' }, chinar: { ornament: 'leaves', frame: 'arch' }, banarasi: { ornament: 'paisley', frame: 'kasavu' },
+  dwaar: { ornament: 'kalash', frame: 'toran' }, mangal: { ornament: 'kalash', frame: 'double' }, aangan: { ornament: 'mandala', frame: 'corners' },
 };
 
 export const styledId = (style: string, culture: string, palette: string) => `s-${style}-${culture}-${palette}`;
@@ -357,11 +401,12 @@ export function buildStyled(id: string): TemplateInfo | null {
     id, layout: style.id, lang: culture.lang, culture: culture.id, family: palette.family, featured: false,
     name: `${style.name} ${palette.name} · ${culture.name}`,
     tagline: style.tagline,
-    description: `${style.description} ${culture.id === 'modern' || culture.id === 'southern' || culture.id === 'nikah' || culture.id === 'christian' || culture.id === 'parsi' ? `This version is ${languageNote}, for ${culture.name.toLowerCase()} weddings.` : `This version opens ${languageNote}.`}`,
+    description: style.occasion ? `${style.description} This version opens ${languageNote}.` : `${style.description} ${culture.id === 'modern' || culture.id === 'southern' || culture.id === 'nikah' || culture.id === 'christian' || culture.id === 'parsi' ? `This version is ${languageNote}, for ${culture.name.toLowerCase()} weddings.` : `This version opens ${languageNote}.`}`,
     category: style.category, bestFor: style.bestFor, nameStyle: style.nameStyle,
     ...PLACEHOLDER[style.id],
-    dark: palette.dark, colors: palette.colors, events: culture.events,
-    sample: { partner1, partner2, blessing: culture.blessings[(h >>> 16) % culture.blessings.length], city, venue },
+    dark: palette.dark, colors: palette.colors, events: culture.events, occasion: style.occasion,
+    // An occasion's look opens with that occasion's top line in its language (e.g. ॥ शुभ गृह प्रवेश ॥).
+    sample: { partner1, partner2, blessing: style.occasion ? GRIHA_PRAVESH[lang.code].names[0].top : culture.blessings[(h >>> 16) % culture.blessings.length], city, venue },
     tags: [
       ...style.words, style.name.toLowerCase(), ...palette.words, palette.name.toLowerCase(), palette.family.toLowerCase(),
       palette.dark ? 'dark' : 'light pastel soft', ...culture.words, culture.name.toLowerCase(), ...lang.words, lang.name.toLowerCase(),

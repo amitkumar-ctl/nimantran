@@ -28,7 +28,8 @@ export function generateStaticParams() {
 function similar(info: TemplateInfo, n = 8): TemplateInfo[] {
   if (info.layout !== 'classic') {
     // Same tradition in the other looks, then this look in other languages.
-    const pool = allTemplates().filter((t) => t.id !== info.id);
+    // Only designs for the same occasion (Griha Pravesh looks with each other).
+    const pool = allTemplates().filter((t) => t.id !== info.id && (t.occasion ?? null) === (info.occasion ?? null));
     const sameCulture = pool.filter((t) => t.culture === info.culture && t.layout !== info.layout);
     const byLook = new Map<string, TemplateInfo>();
     for (const t of sameCulture) if (!byLook.has(t.layout)) byLook.set(t.layout, t);

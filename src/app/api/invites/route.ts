@@ -6,9 +6,9 @@ import { Rsvp } from '@/lib/models/Rsvp';
 import { error, json, parseBody, requireUser } from '@/lib/api-helpers';
 import { makeSlug, toInviteData } from '@/lib/invites';
 import { createInviteSchema } from '@/lib/validation';
-import { ENGAGEMENT, ENGAGEMENT_MESSAGE, engagementEvents } from '@/lib/occasions';
+import { occasionEvents, occasionLang, occasionMessage } from '@/lib/occasions';
 import { sampleInvite } from '@/lib/sample';
-import { getTemplate } from '@/lib/themes';
+import { DEFAULT_THEME, firstDesign, forOccasion, getTemplate } from '@/lib/themes';
 import { guestLangOf, traditionOf } from '@/lib/i18n/guest';
 import type { InviteSummary } from '@/lib/types';
 
@@ -48,7 +48,11 @@ export async function POST(req: Request) {
   if ((await Invite.countDocuments({ owner: auth.userId })) >= MAX_INVITES) {
     return error('Your account already has an invite. You can change its names, dates and design in My invite. To start a new one, delete that invite first.', 403);
   }
-  const { partner1, partner2, weddingDate, theme } = body.data;
+  const { partner1, partner2, weddingDate } = body.data;
+  // A design made for another occasion (or a wedding design for a griha pravesh) is swapped for the occasion's first design in that language.
+  const asked = getTemplate(body.data.theme);
+  const theme = forOccasion(asked, body.data.occasion) ? body.data.theme
+    : firstDesign(body.data.occasion, { lang: asked.lang }) ?? firstDesign(body.data.occasion) ?? DEFAULT_THEME;
   const past = pastDateErrors({ weddingDate });
   if (past.weddingDate) return error('Please fix the highlighted fields', 422, past);
   const sample = sampleInvite(theme);
@@ -65,11 +69,11 @@ export async function POST(req: Request) {
   // Keep the start answers only where they differ from what the design implies,
   // so a later design change still updates the guest language and tradition.
   const design = getTemplate(theme);
-  const engagement = body.data.occasion === 'engagement';
-  // An engagement's language: the one chosen, else the design's.
+  const occasion = body.data.occasion;
+  // Another occasion's language (engagement, griha pravesh…): the one chosen, else the design's.
   const lang = guestLangOf({ blessing: body.data.blessing || sample.blessing, guestLang: body.data.guestLang ?? '' }, design);
-  const engagementName = ENGAGEMENT[lang].names[0];
-  const blessing = body.data.blessing || (engagement ? engagementName.top : sample.blessing);
+  const named = occasion !== 'wedding' ? occasionLang(occasion, lang).names[0] : null;
+  const blessing = body.data.blessing || (named ? named.top : sample.blessing);
   const auto = { blessing, guestLang: '', tradition: '' };
   const guestLang = body.data.guestLang && body.data.guestLang !== guestLangOf(auto, design) ? body.data.guestLang : '';
   const tradition = body.data.tradition && body.data.tradition !== traditionOf(auto, design) ? body.data.tradition : '';
@@ -78,14 +82,13 @@ export async function POST(req: Request) {
     owner: new Types.ObjectId(auth.userId),
     slug: makeSlug(partner1, partner2),
     theme, partner1, partner2, weddingDate,
-    blessing, // the community's or design's default (e.g. "Nikah Mubarak"), or the engagement's name
-    guestLang, tradition,
-    occasion: engagement ? 'engagement' : 'wedding',
-    message: engagement ? ENGAGEMENT_MESSAGE : sample.message,
+    blessing, // the community's or design's default (e.g. "Nikah Mubarak"), or the occasion's name the family chose
+    guestLang, tradition, occasion,
+    message: occasion !== 'wedding' ? occasionMessage(occasion, lang) : sample.message,
     // A wedding: ceremonies typical for the design's tradition (Nikah/Walima, Muhurtham…).
-    // An engagement: the ceremony the family named, then a meal, on the day.
-    events: engagement
-      ? engagementEvents(lang, body.data.eventName || engagementName.event, weddingDate)
+    // Another occasion: the ceremony the family named, then a meal, on the day.
+    events: named && occasion !== 'wedding'
+      ? occasionEvents(occasion, lang, body.data.eventName || named.event, weddingDate)
       : sample.events.map((e) => ({ ...e, date: shift(e.date), venue: '', note: '' })),
   });
   return json({ invite: toInviteData(invite.toObject()) }, 201);

@@ -5,6 +5,7 @@
  * app lands here rather than in the editor, so couples see their invite first
  * and edit only when they mean to.
  */
+import { OCCASION_INFO, occasionOf } from '@/lib/occasions';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, Compass, ExternalLink, Languages, MapPin, Pencil, Send } from 'lucide-react';
@@ -113,7 +114,7 @@ function Facts({ inv }: { inv: InviteData }) {
   const noVenue = inv.events.filter((e) => !e.venue).length;
   return (
     <dl className="mt-6 space-y-3 rounded-2xl border border-line bg-white p-4 text-sm">
-      <Fact icon={<CalendarDays className="h-4 w-4" />} label={inv.occasion === 'engagement' ? 'Engagement' : 'Wedding'}>
+      <Fact icon={<CalendarDays className="h-4 w-4" />} label={OCCASION_INFO[occasionOf(inv)].title}>
         {formatLongDate(inv.weddingDate)}{inv.city ? `, ${inv.city}` : ''}
       </Fact>
       <Fact icon={<MapPin className="h-4 w-4" />} label={`${inv.events.length} ${inv.events.length === 1 ? 'function' : 'functions'}`}>
@@ -121,7 +122,7 @@ function Facts({ inv }: { inv: InviteData }) {
         {noVenue > 0 && <span className="mt-0.5 block text-amber-700">{noVenue === inv.events.length ? 'Add venues so guests can find them' : `${noVenue} without a venue yet`}</span>}
       </Fact>
       <Fact icon={<Languages className="h-4 w-4" />} label="Guests read">
-        {lang.name}{tradition ? ` · ${tradition.name} ${inv.occasion === 'engagement' ? 'engagement' : 'wedding'}` : ''}
+        {lang.name}{tradition ? ` · ${tradition.name} ${OCCASION_INFO[occasionOf(inv)].noun}` : ''}
       </Fact>
       <Fact icon={<span aria-hidden="true">🎨</span>} label="Design">{design.name}</Fact>
     </dl>

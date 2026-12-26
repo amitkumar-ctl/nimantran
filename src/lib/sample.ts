@@ -1,8 +1,9 @@
 import type { InviteData } from './types';
+import type { LangCode } from './templates/languages';
 import type { InviteEvent } from './validation';
 import { getTemplate, type EventSet, type Theme } from './themes';
 import { guestLangOf } from './i18n/guest';
-import { ENGAGEMENT, ENGAGEMENT_MESSAGE, engagementEvents } from './occasions';
+import { ENGAGEMENT, ENGAGEMENT_MESSAGE, engagementEvents, occasionEvents, occasionLang, occasionMessage } from './occasions';
 
 // Demo content for template previews and for pre-filling a new invite.
 
@@ -126,7 +127,13 @@ export function sampleInvite(theme: Theme = 'royal'): InviteData {
     song: null,
     photos: { bride: null, groom: null },
     updatedAt: '2026-10-20T00:00:00.000Z',
+    // A look made for another occasion shows that occasion's message and functions.
+    ...(t.occasion ? occasionSample(t.occasion, t.lang) : {}),
   };
+}
+
+function occasionSample(occasion: 'griha-pravesh', lang: LangCode) {
+  return { occasion, message: occasionMessage(occasion, lang), weddingTime: '09:00', events: occasionEvents(occasion, lang, occasionLang(occasion, lang).names[0].event, '2027-12-12') };
 }
 
 /** The sample couple as an engagement invite, in the design's language (the engagement page's demos). */

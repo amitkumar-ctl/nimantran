@@ -17,8 +17,8 @@ export default function Page() {
   return (
     <FeaturePage slug="engagement-invitation" demo={
       <div className="flex flex-wrap justify-center gap-5 [&_figure]:!w-[220px] [&_figure>div:first-child]:!h-[377px]">
-        <EnvelopeDemo theme="s-rajwada-hindu-maroon" engagement />
-        <VideoDemo theme="s-rajwada-hindu-maroon" engagement />
+        <EnvelopeDemo theme="s-rajwada-hindu-maroon" occasion="engagement" />
+        <VideoDemo theme="s-rajwada-hindu-maroon" occasion="engagement" />
       </div>
     } />
   );
