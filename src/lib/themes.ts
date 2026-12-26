@@ -65,6 +65,7 @@ export const colourFamily = (t: TemplateInfo) => t.family ?? FAMILY[t.id.split('
 /** One of each new look (in a different tradition each), shown first in the catalogue. */
 export const SHOWCASE_IDS = [
   // Newest looks first
+  's-sheesh-rajasthani-teal', 's-chinar-hindu-autumn', 's-banarasi-bhojpuri-purple',
   's-haveli-rajasthani-sandstone', 's-warli-marathi-terracotta', 's-madhubani-bhojpuri-classic', 's-phulkari-punjabi-lal',
   's-chikan-muslim-powder', 's-mandap-hindu-marigold', 's-pichwai-gujarati-green', 's-monogram-modern-noir',
   's-lifafa-hindu-maroon', 's-rajwada-rajasthani-indigo', 's-kovil-tamil-leaf', 's-filmy-hindu-pink',

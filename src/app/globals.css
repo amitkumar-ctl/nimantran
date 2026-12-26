@@ -308,5 +308,110 @@
   to { transform: none; opacity: 1; }
 }
 
+/*
+ * Sheesh Mahal, Chinar and Banarasi move by themselves. Their still state is
+ * the finished picture, so reduced motion and the video's snapshot (which
+ * turns animations off) show the look complete.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Sheesh Mahal: a sheen sweeping over the mirrors, and single mirrors twinkling */
+  .sm-glint { animation: sm-glint 5.5s ease-in-out infinite; }
+  .sm-twinkle { transform-box: fill-box; transform-origin: center; animation: sm-twinkle 5s ease-in-out infinite; }
+  /* Chinar: leaves drifting down, ripples sliding, boats bobbing */
+  .ch-leaf { animation: ch-leaf 11s linear infinite; }
+  .ch-ripple { animation: ch-ripple 9s linear infinite; }
+  .ch-bob { animation: ch-bob 4s ease-in-out infinite; }
+  /* Banarasi: brocade woven row by row once, then a slow sheen */
+  .bn-row { animation: bn-row .5s ease-out both; }
+  .bn-sheen { animation: bn-sheen 9s ease-in-out infinite; }
+}
+@keyframes sm-glint { 0% { translate: -120px 0; } 60%, 100% { translate: 760px 0; } }
+@keyframes sm-twinkle { 0%, 70%, 100% { opacity: 0; scale: .3; } 80% { opacity: .95; scale: 1; } }
+@keyframes ch-leaf { from { translate: 0 0; rotate: 0deg; } 50% { translate: 26px 450px; } to { translate: -10px 900px; rotate: 300deg; } }
+@keyframes ch-ripple { to { translate: 300px 0; } }
+@keyframes ch-bob { 50% { translate: 0 3px; } }
+@keyframes bn-row { from { opacity: 0; translate: 0 6px; } }
+@keyframes bn-sheen { 0% { translate: -100px 0; } 70%, 100% { translate: 800px 0; } }
+/* The video's snapshot can't draw gradient text: plain gold there. */
+.nm-capture .bn-zari { background: none; color: var(--color-inv-accent); filter: none; }
+.bn-zari { background: linear-gradient(180deg, #fff3c8 0%, var(--color-inv-accent) 55%, #f8dc8f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+
+/*
+ * The premium opening (InviteIntro): a sealed envelope. Tapping the wax seal
+ * adds .is-opening: the seal cracks, the flap opens, the card rises and grows
+ * while the names write themselves, and the cover fades to the invite.
+ * Every timing below is within the 3.9 s that InviteIntro waits (OPEN_MS).
+ */
+.nm-env { max-width: 360px; aspect-ratio: 1.45; perspective: 1400px; animation: nm-env-float 4s ease-in-out infinite; }
+@keyframes nm-env-float { 50% { transform: translateY(-8px) rotate(-.6deg); } }
+.nm-env-back, .nm-env-front, .nm-env-flap { position: absolute; inset: 0; border-radius: 10px; }
+.nm-env-back { background: color-mix(in srgb, var(--color-inv-surface) 82%, var(--color-inv-accent)); box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+.nm-env-front {
+  z-index: 3;
+  background:
+    linear-gradient(to top right, transparent 49.6%, color-mix(in srgb, var(--color-inv-surface) 88%, var(--color-inv-accent)) 50%) left / 50.5% 100% no-repeat,
+    linear-gradient(to top left, transparent 49.6%, color-mix(in srgb, var(--color-inv-surface) 88%, var(--color-inv-accent)) 50%) right / 50.5% 100% no-repeat,
+    color-mix(in srgb, var(--color-inv-surface) 94%, var(--color-inv-accent));
+  clip-path: polygon(0 35%, 50% 72%, 100% 35%, 100% 100%, 0 100%);
+}
+.nm-env-front::after { content: ''; position: absolute; inset: 10px; border: 1px solid color-mix(in srgb, var(--color-inv-accent) 70%, transparent); border-radius: 6px; clip-path: polygon(0 33%, 50% 70%, 100% 33%, 100% 100%, 0 100%); }
+.nm-env-flap {
+  z-index: 4; transform-origin: top center;
+  background: color-mix(in srgb, var(--color-inv-surface) 80%, var(--color-inv-accent));
+  clip-path: polygon(0 0, 100% 0, 50% 64%); filter: drop-shadow(0 4px 4px rgba(0,0,0,.2));
+  transition: transform 1s cubic-bezier(.6,.05,.3,1) .3s, z-index 0s .8s;
+}
+.nm-env-card {
+  position: absolute; left: 6%; right: 6%; top: 8%; height: 84%; z-index: 2; border-radius: 8px; overflow: hidden;
+  background: var(--color-inv-surface); color: var(--color-inv-heading); box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+.nm-env-card::before { content: ''; position: absolute; inset: 7px; border: 1.5px solid var(--color-inv-accent); border-radius: 5px; }
+.nm-env-card-in { padding: 16px 12px; }
+.nm-write { clip-path: inset(0 100% 0 0); }
+
+.nm-seal { position: absolute; z-index: 6; left: 50%; top: 52%; width: 92px; height: 92px; translate: -50% -50%; border-radius: 50%; cursor: pointer; }
+.nm-seal:focus-visible { outline: 3px solid var(--color-inv-hero-text); outline-offset: 6px; }
+.nm-seal::after { content: ''; position: absolute; inset: -14px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--color-inv-accent) 80%, transparent); animation: nm-seal-pulse 2s ease-out infinite; }
+@keyframes nm-seal-pulse { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.nm-seal-half { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.3,.6,.3,1), opacity .8s; }
+.nm-seal-l { clip-path: polygon(0 0, 52% 0, 44% 35%, 56% 60%, 46% 100%, 0 100%); }
+.nm-seal-r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 46% 100%, 56% 60%, 44% 35%); }
+.nm-seal-wax {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--color-inv-primary) 70%, #fff), var(--color-inv-primary) 55%, color-mix(in srgb, var(--color-inv-primary) 60%, #000));
+  box-shadow: inset 0 -4px 8px rgba(0,0,0,.35), inset 0 3px 6px rgba(255,255,255,.2);
+  clip-path: polygon(50% 0, 62% 5%, 75% 3%, 82% 13%, 95% 18%, 96% 32%, 100% 45%, 96% 58%, 99% 72%, 88% 82%, 82% 95%, 68% 96%, 56% 100%, 44% 97%, 30% 99%, 20% 88%, 6% 82%, 5% 68%, 0 55%, 4% 42%, 1% 28%, 12% 18%, 18% 5%, 32% 4%);
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.45));
+}
+.nm-seal-ring { position: absolute; inset: 14px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--color-inv-accent) 70%, transparent); }
+.nm-seal-mono { position: absolute; inset: 0; display: grid; place-items: center; grid-auto-flow: column; justify-content: center; align-items: center; gap: 1px; font-size: 30px; color: var(--color-inv-accent); text-shadow: 0 1px 0 rgba(0,0,0,.4); }
+.nm-env-label, .nm-env-hint { transition: opacity .5s; }
+
+.is-opening { animation: nm-cover-out 3.9s forwards; }
+@keyframes nm-cover-out { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
+.is-opening .nm-env { animation: none; }
+.is-opening .nm-seal { pointer-events: none; }
+.is-opening .nm-seal::after { display: none; }
+.is-opening .nm-seal-l { transform: translate(-70px, 120px) rotate(-50deg); opacity: 0; }
+.is-opening .nm-seal-r { transform: translate(70px, 140px) rotate(60deg); opacity: 0; }
+.is-opening .nm-env-flap { transform: rotateX(180deg); z-index: 1; }
+.is-opening .nm-env-label, .is-opening .nm-env-hint { opacity: 0; }
+.is-opening .nm-env-card { animation: nm-card-out 3.9s cubic-bezier(.5,.05,.25,1) forwards; }
+@keyframes nm-card-out {
+  0%, 22% { transform: none; }
+  45% { transform: translateY(-62%); z-index: 2; }
+  46% { z-index: 7; }
+  62%, 100% { transform: translateY(-12%) scale(1.28); z-index: 7; }
+}
+.is-opening .nm-env-back, .is-opening .nm-env-front, .is-opening .nm-env-flap { animation: nm-env-drop 3.9s ease-in forwards; }
+@keyframes nm-env-drop { 0%, 46% { translate: 0 0; opacity: 1; } 64%, 100% { translate: 0 75%; opacity: 0; } }
+.is-opening .nm-write { animation: nm-write .9s ease forwards 2.1s; }
+.is-opening .nm-write-2 { animation-delay: 2.6s; animation-duration: .4s; }
+.is-opening .nm-write-3 { animation-delay: 2.8s; }
+@keyframes nm-write { to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .nm-env, .nm-seal::after { animation: none; }
+}
+
 @keyframes hv-open-l { to { transform: rotateY(-104deg); opacity: .55; } }
 @keyframes hv-open-r { to { transform: rotateY(104deg); opacity: .55; } }

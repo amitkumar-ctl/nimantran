@@ -201,6 +201,12 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
           onChange={(e) => seek(Number(e.target.value))} />
         <span className="w-10 text-right text-xs text-muted tabular-nums">{Math.floor(time / 60)}:{String(Math.floor(time % 60)).padStart(2, '0')}</span>
       </div>
+      {input && !input.photos.groom && !input.photos.bride && (
+        <a href="#vs-1" className="mx-auto mt-3 flex max-w-[340px] items-center gap-3 rounded-2xl border border-dashed border-gold/60 bg-cream/60 px-4 py-3 text-sm text-ink hover:bg-cream">
+          <ImagePlus className="h-5 w-5 shrink-0 text-maroon" aria-hidden="true" />
+          <span><b className="font-semibold text-maroon">Add your photos</b> to see them in the video, in gold rings as your names are written. Without photos, your names are shown larger instead.</span>
+        </a>
+      )}
     </section>
   );
 }

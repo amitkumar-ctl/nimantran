@@ -77,18 +77,20 @@ const prog = (t: number, start: number, dur: number) => clamp01((t - start) / du
 /** Overshoots a little and settles: for things that pop into place. */
 const easeOutBack = (x: number) => { const k = clamp01(x), c = 1.5; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2; };
 
-// Each function gets its own scene, from FN_START, then the closing.
-const FN_START = 11.6, FN_SLOT = 4.6, FN_MIN = 3.4, FN_IRIS = 0.75, CLOSE_LEN = 4.4, MAX_SECONDS = 60;
+// Each function gets its own scene, from `start`, then the closing.
+const FN_SLOT = 5.4, FN_MIN = 4, FN_IRIS = 0.75, CLOSE_LEN = 4.6, MAX_SECONDS = 60;
+/** A video made from the invite page opens with a diya before the doors, so everything after starts later. */
+const PAGE_SHIFT = 2.6;
 
 /**
- * When things happen: each function gets `slot` seconds (4.6, less when there
+ * When things happen: each function gets `slot` seconds (5.4, less when there
  * are many, so the video stays within a minute), then the closing.
  */
 function plan(input: VideoInput) {
-  const n = input.events.length;
-  const slot = n ? Math.max(FN_MIN, Math.min(FN_SLOT, (MAX_SECONDS - FN_START - CLOSE_LEN) / n)) : 0;
-  const closeAt = Math.max(VIDEO_SECONDS - CLOSE_LEN, FN_START + n * slot);
-  return { n, slot, closeAt, total: closeAt + CLOSE_LEN };
+  const n = input.events.length, start = input.page ? 11.6 + PAGE_SHIFT : 11.6;
+  const slot = n ? Math.max(FN_MIN, Math.min(FN_SLOT, (MAX_SECONDS - start - CLOSE_LEN) / n)) : 0;
+  const closeAt = Math.max(VIDEO_SECONDS - CLOSE_LEN, start + n * slot);
+  return { n, slot, start, closeAt, total: closeAt + CLOSE_LEN };
 }
 
 /** How long this video runs, in seconds. */
@@ -210,7 +212,66 @@ function sparkles(g: Ctx, k: Colors, cx: number, cy: number, p: number) {
   g.restore();
 }
 
-/** A round photo (or initials) inside a gold ring that draws itself. */
+/** Text that writes itself from left to right, `p` from 0 to 1, with a glowing pen tip. */
+function writeText(g: Ctx, s: string, x: number, y: number, o: { font: (px: number) => string; size: number; width: number; color: string; min?: number; glow?: string }, p: number) {
+  if (p <= 0) return;
+  g.save();
+  const px = fitSize(g, s, o.font, o.size, o.width, o.min ?? 24);
+  const w = g.measureText(s).width, x0 = x - w / 2 - px * 0.15, edge = x0 + (w + px * 0.3) * clamp01(p);
+  g.beginPath(); g.rect(0, y - px * 1.6, edge, px * 2.4); g.clip();
+  g.textAlign = 'center'; g.fillStyle = o.color; g.shadowColor = o.glow ?? 'rgba(255,200,90,0.55)'; g.shadowBlur = 16;
+  g.fillText(s, x, y);
+  g.restore();
+  if (p < 1) { glowAt(g, edge, y - px * 0.35, px * 0.45, 'rgba(255,236,170,1)', 0.9); glowAt(g, edge, y - px * 0.35, px * 0.12, 'rgba(255,255,255,1)', 1); }
+}
+
+function glowAt(g: Ctx, x: number, y: number, r: number, col: string, a: number) {
+  if (a <= 0 || r <= 0) return;
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.save(); g.globalAlpha *= a; g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore();
+}
+
+/** Fireworks: each burst rises from below, opens and falls. `bursts` are [start, x, y, hue]. */
+function fireworks(g: Ctx, t: number, bursts: [number, number, number, number][]) {
+  for (const [bt, bx, by, hue] of bursts) {
+    const u = t - bt;
+    if (u < 0 || u > 2.4) continue;
+    if (u < 0.45) { glowAt(g, bx, VIDEO_H + 20 - (VIDEO_H + 20 - by) * easeOut(u / 0.45), 14, `hsla(${hue},100%,75%,1)`, 1); continue; }
+    const v = u - 0.45;
+    glowAt(g, bx, by, 170, `hsla(${hue},100%,70%,1)`, clamp01(0.5 - v));
+    for (let i = 0; i < 54; i++) {
+      const a = (i / 54) * Math.PI * 2 + rand(i + bx) * 0.1, sp = 170 + rand(i * 3 + by) * 120;
+      const x = bx + Math.cos(a) * sp * easeOut(v / 1.4), y = by + Math.sin(a) * sp * easeOut(v / 1.4) + 60 * v * v;
+      glowAt(g, x, y, 9, `hsla(${hue + (i % 3) * 18},100%,${70 + (i % 2) * 15}%,1)`, clamp01(1 - v / 1.9));
+    }
+  }
+}
+
+/** A diya lights in the dark; its light rises and draws a mandala. Used to open every video. */
+function sceneDiya(g: Ctx, input: VideoInput, t: number, a: number) {
+  if (a <= 0) return;
+  const k = input.colors, cx = VIDEO_W / 2, dy = 1010;
+  g.save(); g.globalAlpha = a;
+  g.fillStyle = `rgba(8,3,6,${0.8 * (1 - clamp01((t - 0.6) / 2.4))})`; g.fillRect(0, 0, VIDEO_W, VIDEO_H);
+  g.fillStyle = '#b5651d'; g.beginPath(); g.ellipse(cx, dy, 46, 18, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#8a4410'; g.beginPath(); g.ellipse(cx, dy - 6, 40, 10, 0, 0, Math.PI * 2); g.fill();
+  const lit = prog(t, 0.3, 0.5);
+  if (lit > 0) {
+    const fl = 1 + Math.sin(t * 23) * 0.06 + Math.sin(t * 37) * 0.04;
+    glowAt(g, cx, dy - 40, 260 * lit * fl, 'rgba(255,170,60,1)', 0.55);
+    g.fillStyle = '#fff1b8'; g.beginPath(); g.ellipse(cx, dy - 34, 9 * lit, 24 * lit * fl, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffb22e'; g.beginPath(); g.ellipse(cx, dy - 28, 5 * lit, 13 * lit, 0, 0, Math.PI * 2); g.fill();
+  }
+  // The light travels up from the flame, then the mandala draws itself where it lands.
+  const rise = prog(t, 0.6, 0.5);
+  if (rise > 0 && rise < 1) glowAt(g, cx, dy - 40 - (dy - 640) * easeOut(rise), 30, 'rgba(255,230,150,1)', 1);
+  mandala(g, k, cx, 600, 200, prog(t, 0.9, 1.6), t, 1);
+  textAt(g, input.blessing, cx, 300, { font: (px) => `${px}px ${fontFor(input.fonts, input.blessing, 'blessing')}`, size: 50, width: 560, color: k.accent, alpha: easeOut(prog(t, 1.2, 0.9)) });
+  g.restore();
+}
+
+/** A round photo inside a gold ring that draws itself. */
 function portrait(g: Ctx, input: VideoInput, which: 'groom' | 'bride', cx: number, cy: number, r: number, t: number, appear: number) {
   const k = input.colors;
   const photo = input.photos[which];
@@ -248,31 +309,47 @@ function portrait(g: Ctx, input: VideoInput, which: 'groom' | 'bride', cx: numbe
 function sceneOpening(g: Ctx, input: VideoInput, t: number, a: number) {
   if (a <= 0) return;
   const { colors: k, fonts: f } = input;
+  sceneDiya(g, input, t, a);
   g.save(); g.globalAlpha = a;
-  textAt(g, input.blessing, VIDEO_W / 2, 300, { font: (px) => `${px}px ${fontFor(f, input.blessing, 'blessing')}`, size: 50, width: 560, color: k.accent, alpha: easeOut(prog(t, 0.3, 1)) });
-  mandala(g, k, VIDEO_W / 2, 600, 190, prog(t, 0.2, 1.6), t, 1);
   const inv = input.invited;
-  const rise = 20 * (1 - easeOut(prog(t, 1.8, 1)));
-  textAt(g, inv, VIDEO_W / 2, 900 + rise, { font: (px) => (scriptOf(inv) === 'latin' ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`), size: 40, width: 600, color: k.heroText, alpha: easeOut(prog(t, 1.8, 1)) });
+  const rise = 20 * (1 - easeOut(prog(t, 2.2, 1)));
+  textAt(g, inv, VIDEO_W / 2, 880 + rise, { font: (px) => (scriptOf(inv) === 'latin' ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`), size: 40, width: 600, color: k.heroText, alpha: easeOut(prog(t, 2.2, 1)) });
   g.restore();
 }
 
+/**
+ * The couple: their photos arrive in gold rings and their names write
+ * themselves. Without photos there are no empty circles: the names are
+ * written larger, over a mandala.
+ */
 function sceneCouple(g: Ctx, input: VideoInput, t: number, a: number) {
   if (a <= 0) return;
   const { colors: k, fonts: f } = input;
   g.save(); g.globalAlpha = a;
-  const r = 140, cy = 500;
-  const inL = easeOut(prog(t, 4.2, 1.1)), inR = easeOut(prog(t, 4.5, 1.1));
-  portrait(g, input, 'groom', VIDEO_W / 2 - 128 - (1 - inL) * 420, cy, r, t, prog(t, 4.6, 1.2));
-  portrait(g, input, 'bride', VIDEO_W / 2 + 128 + (1 - inR) * 420, cy, r, t, prog(t, 4.9, 1.2));
-  const name = (s: string, y: number, start: number) => {
-    const p = easeOut(prog(t, start, 0.9));
-    textAt(g, s, VIDEO_W / 2, y + 24 * (1 - p), { font: (px) => `${px}px ${fontFor(f, s, 'script')}`, size: 96, width: 600, color: k.accent, alpha: p, min: 40 });
-  };
-  name(input.partner1, 800, 5.8);
-  textAt(g, input.and, VIDEO_W / 2, 880, { font: (px) => (scriptOf(input.and) === 'latin' ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`), size: 42, width: 300, color: k.heroText, alpha: easeOut(prog(t, 6.4, 0.8)) });
-  name(input.partner2, 990, 6.8);
-  sparkles(g, k, VIDEO_W / 2, cy, prog(t, 5.6, 1.4));
+  const have = (['groom', 'bride'] as const).filter((w) => input.photos[w]);
+  const script = (s: string) => (px: number) => `${px}px ${fontFor(f, s, 'script')}`;
+  const andFont = (px: number) => (scriptOf(input.and) === 'latin' ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`);
+  if (have.length) {
+    const cy = 500;
+    if (have.length === 2) {
+      const inL = easeOut(prog(t, 4.2, 1.1)), inR = easeOut(prog(t, 4.5, 1.1));
+      portrait(g, input, 'groom', VIDEO_W / 2 - 128 - (1 - inL) * 420, cy, 140, t, prog(t, 4.6, 1.2));
+      portrait(g, input, 'bride', VIDEO_W / 2 + 128 + (1 - inR) * 420, cy, 140, t, prog(t, 4.9, 1.2));
+    } else {
+      const z = easeOutBack(prog(t, 4.2, 1.1));
+      if (z > 0) { g.save(); g.translate(VIDEO_W / 2, cy); g.scale(z, z); portrait(g, input, have[0], 0, 0, 170, t, prog(t, 4.5, 1.2)); g.restore(); }
+    }
+    sparkles(g, k, VIDEO_W / 2, cy, prog(t, 5.6, 1.4));
+    writeText(g, input.partner1, VIDEO_W / 2, 805, { font: script(input.partner1), size: 96, width: 600, color: k.accent, min: 40 }, prog(t, 5.8, 1));
+    textAt(g, input.and, VIDEO_W / 2, 885, { font: andFont, size: 42, width: 300, color: k.heroText, alpha: easeOut(prog(t, 6.7, 0.6)) });
+    writeText(g, input.partner2, VIDEO_W / 2, 995, { font: script(input.partner2), size: 96, width: 600, color: k.accent, min: 40 }, prog(t, 6.9, 1));
+  } else {
+    mandala(g, k, VIDEO_W / 2, 640, 300, prog(t, 4.0, 1.6), t, 0.55);
+    writeText(g, input.partner1, VIDEO_W / 2, 590, { font: script(input.partner1), size: 128, width: 620, color: k.accent, min: 48 }, prog(t, 4.6, 1.1));
+    textAt(g, input.and, VIDEO_W / 2, 680, { font: andFont, size: 52, width: 300, color: k.heroText, alpha: easeOut(prog(t, 5.6, 0.6)) });
+    writeText(g, input.partner2, VIDEO_W / 2, 820, { font: script(input.partner2), size: 128, width: 620, color: k.accent, min: 48 }, prog(t, 5.8, 1.1));
+    sparkles(g, k, VIDEO_W / 2, 680, prog(t, 7.0, 1.4));
+  }
   g.restore();
 }
 
@@ -307,7 +384,7 @@ const MOTION: Partial<Record<Layout, Motion>> = {
   haveli: 'doors', mandap: 'doors', jaali: 'doors', lifafa: 'doors',
   patrika: 'curtain', pichwai: 'curtain', mehfil: 'curtain', chikan: 'curtain',
   bagh: 'bloom', phulkari: 'bloom', madhubani: 'bloom', warli: 'bloom',
-  filmy: 'film',
+  filmy: 'film', sheesh: 'doors', chinar: 'bloom', banarasi: 'curtain',
 };
 /** Classic designs move by their ornament. */
 const ORNAMENT_MOTION: Partial<Record<Ornament, Motion>> = {
@@ -463,6 +540,131 @@ function cardMark(g: Ctx, look: VideoLook, k: Colors, accent: string, y: number)
   g.restore();
 }
 
+/** When each kind of function's card arrives, after its own moment (seconds into its scene, at full length). */
+const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, general: 0.7 };
+
+/** A turmeric splash: blobs with drips, growing from the centre and corners. Adds to the current path. */
+function splashPath(g: Ctx, e: number) {
+  const blobs: [number, number, number][] = [[360, 620, 1], [180, 360, 0.6], [560, 330, 0.7], [140, 980, 0.65], [600, 960, 0.75], [360, 1150, 0.55], [380, 180, 0.5]];
+  blobs.forEach(([bx, by, sz], k) => {
+    const grow = easeOut(clamp01((e - k * 0.06) / 0.7)) * 560 * sz;
+    if (grow <= 1) return;
+    g.moveTo(bx + grow, by);
+    for (let i = 1; i <= 40; i++) {
+      const a = (i / 40) * Math.PI * 2, bump = 1 + 0.16 * Math.sin(a * 7 + k) + 0.1 * Math.sin(a * 13 + k * 3);
+      g.lineTo(bx + Math.cos(a) * grow * bump, by + Math.sin(a) * grow * bump);
+    }
+    g.closePath();
+    for (let d = 0; d < 4; d++) {
+      const dx = bx + (rand(k * 9 + d) - 0.5) * grow * 1.3, len = grow * (0.3 + rand(k * 5 + d) * 0.5) + grow * 0.5;
+      g.rect(dx - 9 * sz, by, 18 * sz, len);
+      g.moveTo(dx + 12 * sz, by + len); g.arc(dx, by + len, 12 * sz, 0, Math.PI * 2);
+    }
+  });
+}
+
+/** Henna lines drawing themselves: rings of petals and a dotted border. */
+function henna(g: Ctx, p: number, alpha: number) {
+  if (alpha <= 0 || p <= 0) return;
+  g.save(); g.globalAlpha *= alpha; g.strokeStyle = '#e0913a'; g.fillStyle = '#e0913a'; g.lineWidth = 4; g.lineCap = 'round';
+  g.shadowColor = 'rgba(255,220,170,0.7)'; g.shadowBlur = 6;
+  g.translate(VIDEO_W / 2, 600);
+  for (let ring = 0; ring < 5; ring++) {
+    const rr = 40 + ring * 55, q = clamp01(p * 1.5 - ring * 0.14);
+    if (q <= 0) continue;
+    g.beginPath(); g.arc(0, 0, rr, -Math.PI / 2, -Math.PI / 2 + q * Math.PI * 2); g.stroke();
+    const n = 8 + ring * 3;
+    for (let i = 0; i < Math.floor(n * q); i++) {
+      g.save(); g.rotate((i / n) * Math.PI * 2);
+      g.beginPath(); g.moveTo(0, -rr); g.bezierCurveTo(16, -rr - 14, 12, -rr - 40, 0, -rr - 48); g.bezierCurveTo(-12, -rr - 40, -16, -rr - 14, 0, -rr); g.stroke();
+      if (ring % 2) { g.beginPath(); g.arc(0, -rr - 24, 4, 0, Math.PI * 2); g.fill(); }
+      g.restore();
+    }
+  }
+  const dots = Math.floor(clamp01(p * 1.3 - 0.3) * 36);
+  for (let i = 0; i < dots; i++) { const a = (i / 36) * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * 330, Math.sin(a) * 330, 6, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}
+
+/**
+ * Each kind of function's own moment, before its card: henna drawing itself
+ * for Mehndi, a spark circling seven times for the wedding's pheras, lights
+ * switching on and fireworks for the reception, a beat for Sangeet, diyas
+ * lighting for a puja, and a burst of petals for anything else. (Haldi's is
+ * the turmeric splash that opens its scene.) `sc` shortens it when the scene is shorter.
+ */
+function fnMoment(g: Ctx, input: VideoInput, kind: FnKind, u: number, sc: number) {
+  const k = input.colors, cx = VIDEO_W / 2;
+  const at = (x: number) => x * sc;
+  if (kind === 'haldi') {
+    // Turmeric drops still flying out from the splash.
+    const v = u / sc;
+    if (v < 1.2) for (let i = 0; i < 40; i++) {
+      const a = rand(i) * 7, sp = 300 + rand(i + 50) * 500, w = v * 1.1;
+      g.fillStyle = i % 2 ? '#ffcc00' : '#f29e00'; g.globalAlpha = clamp01(1.2 - v);
+      g.beginPath(); g.arc(cx + Math.cos(a) * sp * w, 620 + Math.sin(a) * sp * w + 200 * w * w, 6 + rand(i + 9) * 8, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1;
+    }
+  } else if (kind === 'mehndi') {
+    // Dims once the scene has opened, while the henna draws, then brightens for the card.
+    g.fillStyle = `rgba(8,3,6,${0.5 * prog(u, FN_IRIS, 0.4) * (1 - prog(u, at(2.2), 0.7))})`; g.fillRect(0, 0, VIDEO_W, VIDEO_H);
+    henna(g, (u - at(0.6)) / at(1.5), 1 - prog(u, at(2.3), 0.8) * 0.75);
+  } else if (kind === 'wedding') {
+    // Seven circles: a spark goes round seven times, a ring stays for each, seven diamonds count them.
+    const p = prog(u, at(0.5), at(1.8)), fade = 1 - prog(u, at(2.5), 0.7);
+    if (p > 0 && fade > 0) {
+      const ang = -Math.PI / 2 + p * 7 * Math.PI * 2, done = Math.floor(p * 7), r = 250 - done * 6;
+      g.save(); g.globalAlpha *= fade;
+      for (let n = 0; n < done; n++) { g.strokeStyle = withAlpha(k.accent, 0.25 + n * 0.06); g.lineWidth = 2; g.beginPath(); g.arc(cx, 600, 250 - n * 6, 0, Math.PI * 2); g.stroke(); }
+      for (let n = 0; n < 18; n++) { const a = ang - n * 0.06; glowAt(g, cx + Math.cos(a) * r, 600 + Math.sin(a) * r, 18 - n * 0.8, 'rgba(255,225,140,1)', 1 - n / 18); }
+      for (let n = 0; n < 7; n++) { g.fillStyle = n < done ? k.accent : 'rgba(255,255,255,0.3)'; diamond(g, cx + (n - 3) * 30, 600, n < done ? 8 : 5); }
+      g.restore();
+    }
+    const sh = u - at(2.4);
+    if (sh > 0) for (let i = 0; i < 60; i++) {
+      const sp = 260 + rand(i + 3) * 260, y = -40 + (sh - rand(i + 7) * 0.8) * sp;
+      if (y < -40 || y > VIDEO_H + 40) continue;
+      g.fillStyle = i % 3 ? '#ff8a00' : '#ffc400'; g.beginPath(); g.arc(rand(i) * VIDEO_W + Math.sin(sh * 3 + i) * 18, y, 9 + rand(i + 11) * 5, 0, Math.PI * 2); g.fill();
+    }
+  } else if (kind === 'reception') {
+    // The lights dim once the scene has opened, then switch on one by one.
+    const on = prog(u, at(1.0), at(1.2));
+    g.fillStyle = `rgba(8,3,6,${0.8 * prog(u, FN_IRIS - 0.1, 0.3) * (1 - on)})`; g.fillRect(0, 0, VIDEO_W, VIDEO_H);
+    for (let row = 0; row < 3; row++) for (let i = 0; i <= 22; i++) {
+      const tt = i / 22, x = tt * VIDEO_W, y = 230 + row * 64 + Math.sin(tt * Math.PI) * 70;
+      if (tt > on * 1.15 - row * 0.05) { g.fillStyle = 'rgba(80,70,60,0.9)'; g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill(); continue; }
+      glowAt(g, x, y, 28, 'rgba(255,214,130,1)', 0.9); g.fillStyle = '#fff6d6'; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
+    }
+    fireworks(g, u / sc, [[1.9, 170, 330, 45], [2.2, 560, 280, 330], [2.6, 360, 420, 190], [3.1, 230, 250, 280]]);
+  } else if (kind === 'sangeet') {
+    // The dhol's beat: rings of light pulsing out from the centre.
+    for (let b = 0; b < 6; b++) {
+      const v = u - at(0.2) - b * 0.45 * sc;
+      if (v < 0 || v > 1.2) continue;
+      g.strokeStyle = withAlpha(b % 2 ? k.accent : '#ff7ad9', 0.8 * (1 - v / 1.2)); g.lineWidth = 6 * (1 - v / 1.2) + 1;
+      g.beginPath(); g.arc(cx, 620, 60 + v * 520, 0, Math.PI * 2); g.stroke();
+    }
+  } else if (kind === 'puja') {
+    // Diyas lighting one by one along the bottom.
+    const lit = prog(u, at(0.2), at(1.2));
+    for (let i = 0; i < 9; i++) {
+      const x = 60 + i * 75, y = 1070, on = i / 9 < lit;
+      g.fillStyle = '#b5651d'; g.beginPath(); g.ellipse(x, y, 18, 8, 0, 0, Math.PI * 2); g.fill();
+      if (on) { glowAt(g, x, y - 16, 46, 'rgba(255,190,80,1)', 0.9); g.fillStyle = '#fff3c0'; g.beginPath(); g.ellipse(x, y - 14, 4, 10, 0, 0, Math.PI * 2); g.fill(); }
+    }
+  } else {
+    // A burst of petals from the centre.
+    const v = u - at(0.1);
+    if (v > 0 && v < 1.6) for (let i = 0; i < 50; i++) {
+      const a = rand(i) * 7, sp = 200 + rand(i + 30) * 450;
+      g.save(); g.globalAlpha *= clamp01(1.6 - v);
+      g.translate(cx + Math.cos(a) * sp * easeOut(v / 1.2), 620 + Math.sin(a) * sp * easeOut(v / 1.2) + 80 * v * v); g.rotate(v * 4 + i);
+      g.fillStyle = [k.accent, '#e91e63', '#ffffff', '#f48fb1'][i % 4]; g.beginPath(); g.ellipse(0, 0, 10, 6, 0, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+  }
+}
+
 /**
  * One function: its backdrop in the design's colours, the couple's names at
  * the top, and a card in the design's frame, colours and fonts with the
@@ -472,7 +674,9 @@ function sceneFunction(g: Ctx, input: VideoInput, i: number, u: number, pl: Retu
   const ev = input.events[i], f = input.fonts, k = input.colors, look = input.look;
   const th = cardColours(k), fr = look.frame;
   fnBackdrop(g, input, ev.kind, u);
-  fnParticles(g, input, ev.kind, i, u, clamp01((u - 0.3) / 0.6));
+  const sc = clamp01(pl.slot / FN_SLOT), cardAt = CARD_AT[ev.kind] * sc;
+  fnMoment(g, input, ev.kind, u, sc);
+  fnParticles(g, input, ev.kind, i, u, clamp01((u - cardAt - 0.3) / 0.6));
 
   // The couple, small, at the top, on the design's dark colour.
   const couple = `${input.partner1} & ${input.partner2}`;
@@ -509,7 +713,7 @@ function sceneFunction(g: Ctx, input: VideoInput, i: number, u: number, pl: Retu
   const cy = Math.min(800, 1070 - ch / 2);
 
   // Arrive in the design's way, hold, then lift away before the next.
-  const v = u - 0.35, p = clamp01(v / 0.7);
+  const v = u - 0.35 - cardAt, p = clamp01(v / 0.7);
   const out = i === pl.n - 1 ? 0 : clamp01((u - (pl.slot - 0.1)) / 0.4);
   const list = ENTRANCES[motionOf(look)], how = list[i % list.length];
   g.save();
@@ -561,11 +765,17 @@ function sceneFunction(g: Ctx, input: VideoInput, i: number, u: number, pl: Retu
 }
 
 /** Clip to the part of the frame the next scene has reached, `e` from 0 to 1, and stroke its edge. */
-function revealShape(g: Ctx, m: Motion, e: number, accent: string, apply: () => void) {
+function revealShape(g: Ctx, m: Motion | 'splash', e: number, accent: string, apply: () => void) {
   const W = VIDEO_W, H = VIDEO_H;
   g.save();
   g.beginPath();
-  if (m === 'doors') {
+  if (m === 'splash') {
+    splashPath(g, e);
+    g.save(); g.fillStyle = '#f5b800'; g.fill(); g.restore();
+    g.save(); g.clip(); apply(); g.restore();
+    g.restore();
+    return;
+  } else if (m === 'doors') {
     const half = (W / 2) * e;
     g.rect(W / 2 - half, 0, half * 2, H);
   } else if (m === 'curtain') {
@@ -598,10 +808,11 @@ function revealShape(g: Ctx, m: Motion, e: number, accent: string, apply: () => 
  */
 function sceneFunctions(g: Ctx, input: VideoInput, t: number) {
   const pl = plan(input);
-  if (!pl.n || t < FN_START || t > pl.closeAt + 0.7) return;
-  const i = Math.min(pl.n - 1, Math.floor((t - FN_START) / pl.slot));
-  const u = t - (FN_START + i * pl.slot);
-  const m = motionOf(input.look), accent = input.colors.accent;
+  if (!pl.n || t < pl.start || t > pl.closeAt + 0.7) return;
+  const i = Math.min(pl.n - 1, Math.floor((t - pl.start) / pl.slot));
+  const u = t - (pl.start + i * pl.slot);
+  // Haldi always opens with its turmeric splash; the others move the design's way.
+  const m: Motion | 'splash' = input.events[i].kind === 'haldi' ? 'splash' : motionOf(input.look), accent = input.colors.accent;
   g.save(); g.globalAlpha = 1 - clamp01((t - pl.closeAt) / 0.6);
   if (u >= FN_IRIS) sceneFunction(g, input, i, u, pl);
   else if (m === 'film') {
@@ -625,12 +836,13 @@ function sceneClosing(g: Ctx, input: VideoInput, t: number, a: number) {
   if (a <= 0) return;
   const { colors: k, fonts: f } = input;
   g.save(); g.globalAlpha = a;
+  fireworks(g, t, [[20.4, 180, 300, 45], [20.8, 540, 260, 20], [21.3, 360, 200, 300], [22.0, 160, 420, 190], [22.5, 580, 400, 45]]);
   mandala(g, k, VIDEO_W / 2, 330, 120, prog(t, 20.4, 1.4), t, 0.9);
   textAt(g, input.closing, VIDEO_W / 2, 600, { font: (px) => `${px}px ${fontFor(f, input.closing, 'script')}`, size: 72, width: 600, color: k.accent, alpha: easeOut(prog(t, 20.8, 0.9)) });
   const couple = `${input.partner1} & ${input.partner2}`;
-  textAt(g, couple, VIDEO_W / 2, 690, { font: (px) => `${px}px ${fontFor(f, couple, 'display')}`, size: 44, width: 600, color: k.heroText, alpha: easeOut(prog(t, 21.2, 0.9)) });
+  writeText(g, couple, VIDEO_W / 2, 700, { font: (px) => `${px}px ${fontFor(f, couple, 'script')}`, size: 70, width: 620, color: k.heroText, min: 32 }, prog(t, 21.2, 1.2));
   // A gold rule under the names (every function's date and place came before).
-  const line = easeOut(prog(t, 21.6, 0.8));
+  const line = easeOut(prog(t, 22.3, 0.8));
   g.save(); g.strokeStyle = withAlpha(k.accent, 0.8); g.lineWidth = 2;
   g.beginPath(); g.moveTo(VIDEO_W / 2 - 140 * line, 770); g.lineTo(VIDEO_W / 2 + 140 * line, 770); g.stroke();
   g.fillStyle = k.accent; diamond(g, VIDEO_W / 2, 770, 7 * line); g.restore();
@@ -688,14 +900,17 @@ function pageBackdrop(g: Ctx, k: Colors, p: VideoPage, a: number) {
 
 function drawFromPage(g: Ctx, input: VideoInput, p: VideoPage, t: number) {
   const k = input.colors, pl = plan(input);
-  const couple = windowAlpha(t, 5.4, 12.6), closing = windowAlpha(t, pl.closeAt, pl.total + 1);
+  const S = PAGE_SHIFT;
+  const couple = windowAlpha(t, 5.4 + S, 12.6 + S), closing = windowAlpha(t, pl.closeAt, pl.total + 1);
   pageBackdrop(g, k, p, Math.max(couple, closing));
-  sceneInviteTop(g, input, p, t, windowAlpha(t, -1, 6));
+  // A diya lights first, then the doors open on the invite.
+  sceneDiya(g, input, t, windowAlpha(t, -1, S + 0.4, 0.5));
+  sceneInviteTop(g, input, p, t - S, windowAlpha(t, S - 0.2, 6 + S));
   const behind = Math.max(couple, closing);
   if (behind > 0) { g.save(); g.globalAlpha = behind; frame(g, k); g.restore(); }
   petals(g, k, t);
-  // The couple's scene runs 1.4 s later than in the drawn style.
-  sceneCouple(g, input, t - 1.4, couple);
+  // The couple's scene runs later than in the drawn style.
+  sceneCouple(g, input, t - 1.4 - S, couple);
   sceneClosing(g, input, t - (pl.closeAt - 20.2), closing);
   sceneFunctions(g, input, t);
 }
