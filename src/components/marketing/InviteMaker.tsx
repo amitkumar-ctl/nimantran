@@ -4,8 +4,10 @@
  * The home page's live invite maker: a couple types their names and picks a
  * language and a look, and the phone beside it becomes their invite, the
  * real design in that language. Until they touch anything the look changes
- * by itself every few seconds, so visitors see the range. "Make this my
- * invite" starts sign-up with that design chosen.
+ * by itself every few seconds, so visitors see the range. First of all they
+ * pick the occasion (wedding or engagement), which changes the invite's
+ * wording and functions. "Make this my invite" starts sign-up with that
+ * design and occasion chosen.
  */
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -14,6 +16,19 @@ import { sampleInvite } from '@/lib/sample';
 import { getTemplate } from '@/lib/themes';
 import { LANGUAGES, type LangCode } from '@/lib/templates/languages';
 import { getStyle } from '@/lib/templates/styles';
+import { ENGAGEMENT, ENGAGEMENT_MESSAGE, engagementEvents, type Occasion } from '@/lib/occasions';
+
+/** What the maker can make now, and what's coming. */
+const OCCASIONS: { id: Occasion; label: string; note: string }[] = [
+  { id: 'wedding', label: 'Wedding', note: 'Shaadi · Nikah' },
+  { id: 'engagement', label: 'Engagement', note: 'Roka · Sagai' },
+];
+const SOON = ['Griha Pravesh', 'Birthday', 'Godh Bharai', 'Naamkaran', 'Anniversary', 'Shradhanjali'];
+/** The heading and lede for each occasion. */
+const WORDS: Record<Occasion, { what: string; lede: string }> = {
+  wedding: { what: 'Your wedding invite', lede: 'Type your names, pick the language your family reads and a look you love. That’s your invite, with every function, RSVP, maps, shagun and a video invite, shared in one WhatsApp message.' },
+  engagement: { what: 'Your engagement invite', lede: 'Roka, Sagai, Mangni or Ring ceremony: type your names, pick your family’s language and a look you love. After the engagement, the same invite becomes your wedding invite.' },
+};
 
 /** The tradition whose wording goes with each language. */
 const CULTURE: Record<LangCode, string> = {
@@ -36,6 +51,7 @@ function themeFor(i: number, lang: LangCode) {
 }
 
 export function InviteMaker() {
+  const [occasion, setOccasion] = useState<Occasion>('wedding');
   const [p1, setP1] = useState('Ananya');
   const [p2, setP2] = useState('Aarav');
   const [lang, setLang] = useState<LangCode>('hi');
@@ -50,26 +66,38 @@ export function InviteMaker() {
   }, [touched]);
 
   const theme = themeFor(look, lang);
-  const invite = useMemo(() => ({
-    ...sampleInvite(theme),
-    partner1: p1.trim() || 'Ananya', partner2: p2.trim() || 'Aarav', guestLang: lang,
-  }), [theme, p1, p2, lang]);
+  const invite = useMemo(() => {
+    const base = { ...sampleInvite(theme), partner1: p1.trim() || 'Ananya', partner2: p2.trim() || 'Aarav', guestLang: lang };
+    if (occasion !== 'engagement') return base;
+    // An engagement: the language's usual name for it on top, the ceremony and a dinner.
+    const name = ENGAGEMENT[lang].names[0];
+    return { ...base, occasion, blessing: name.top, message: ENGAGEMENT_MESSAGE, events: engagementEvents(lang, name.event, base.weddingDate) };
+  }, [theme, p1, p2, lang, occasion]);
   const design = getTemplate(theme);
-  // This is the wedding invite maker, so the occasion is known: Start your invite skips that question.
-  const start = `/signup?next=${encodeURIComponent(`/dashboard?template=${theme}&occasion=wedding`)}`;
+  // The occasion is chosen here, so Start your invite skips that question.
+  const start = `/signup?next=${encodeURIComponent(`/dashboard?template=${theme}&occasion=${occasion}`)}`;
   const touch = () => setTouched(true);
 
   return (
     // Phones: heading, then the invite, then the form (so it's seen changing). Wide screens: the invite beside both.
     <div className="grid gap-8 [grid-template-areas:'head'_'phone'_'form'] lg:grid-cols-[1.05fr_1fr] lg:gap-x-10 lg:gap-y-0 lg:[grid-template-areas:'head_phone'_'form_phone']">
       <div className="animate-fade-up [grid-area:head]">
-        <h1 className="font-display text-5xl font-semibold leading-[1.04] text-maroon-900 sm:text-6xl lg:text-7xl">
-          Your wedding invite, <span className="block font-script font-normal text-gold">in their language,</span> ready in minutes
+        <p id="maker-occasion" className="text-sm font-semibold text-muted">What are you inviting for?</p>
+        <div className="mt-2 inline-flex rounded-2xl border border-gold/50 bg-white p-1 shadow-sm" role="radiogroup" aria-labelledby="maker-occasion">
+          {OCCASIONS.map((o) => (
+            <button key={o.id} type="button" role="radio" aria-checked={occasion === o.id} onClick={() => { setOccasion(o.id); touch(); }}
+              className={`rounded-xl px-4 py-2 text-left transition sm:px-5 ${occasion === o.id ? 'bg-maroon text-white shadow' : 'text-ink hover:bg-cream-2'}`}>
+              <span className="block font-display text-xl font-semibold leading-tight sm:text-2xl">{o.label}</span>
+              <span className={`block text-xs ${occasion === o.id ? 'text-cream/80' : 'text-muted'}`}>{o.note}</span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-muted">Coming soon: {SOON.join(', ')}</p>
+
+        <h1 className="mt-6 font-display text-5xl font-semibold leading-[1.04] text-maroon-900 sm:text-6xl">
+          {WORDS[occasion].what}, <span className="block font-script font-normal text-gold">in their language,</span> ready in minutes
         </h1>
-        <p className="mt-5 max-w-xl text-lg text-ink/80">
-          Type your names, pick the language your family reads and a look you love. That’s your invite, with every function,
-          RSVP, maps, shagun and a video invite, shared in one WhatsApp message.
-        </p>
+        <p className="mt-5 max-w-xl text-lg text-ink/80">{WORDS[occasion].lede}</p>
       </div>
 
       <div className="card max-w-xl self-start p-5 [grid-area:form] lg:mt-7" onPointerDown={touch} onKeyDown={touch}>
@@ -115,7 +143,7 @@ export function InviteMaker() {
       <div className="relative self-center [grid-area:phone]">
         <div className="animate-float">
           <div className="mx-auto w-[240px] overflow-hidden rounded-[2.2rem] border-[9px] border-ink bg-ink shadow-2xl sm:w-[330px] sm:rounded-[2.4rem] sm:border-[10px]" aria-hidden="true" inert>
-            <div key={theme} className="h-[470px] animate-crossfade overflow-hidden rounded-[1.6rem] bg-white sm:h-[640px] sm:rounded-[1.8rem]">
+            <div key={`${theme}-${occasion}`} className="h-[470px] animate-crossfade overflow-hidden rounded-[1.6rem] bg-white sm:h-[640px] sm:rounded-[1.8rem]">
               <InviteView framed invite={invite} />
             </div>
           </div>
