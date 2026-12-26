@@ -23,6 +23,8 @@ import { SongPicker } from '@/components/video/SongPicker';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { EDITOR_TOUR } from '@/components/tour/tours';
 import { LinkSection } from '@/components/premium/LinkSection';
+import { ENGAGEMENT } from '@/lib/occasions';
+import type { LangCode } from '@/lib/templates/languages';
 import { BlessingsOnInvite } from '@/components/blessings/BlessingsOnInvite';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
 import { rupees } from '@/lib/payments/plan';
@@ -32,6 +34,9 @@ const contentOf = (d: InviteData) =>
   Object.fromEntries(Object.keys(inviteContentSchema.shape).map((k) => [k, d[k as keyof InviteData]]));
 
 // Site origin for share links, read without a setState-in-effect.
+
+/** Engagement top lines in every language, once each. */
+const ENGAGEMENT_TOPS = [...new Map((Object.keys(ENGAGEMENT) as LangCode[]).flatMap((lang) => ENGAGEMENT[lang].names.map((n) => [n.top, { text: n.top, lang }] as const))).values()];
 
 export function InviteEditor({ id }: { id: string }) {
   const qc = useQueryClient();
@@ -278,9 +283,9 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
           <Field id="partner2" label="Partner 2" error={errors.partner2}><input {...text('partner2')} /></Field>
           <Field id="blessing" label="Blessing (top line)">
             {/* Any language: suggestions in every script, or type your own. */}
-            <input {...text('blessing')} dir="auto" list="blessing-options" placeholder="॥ शुभ विवाह ॥" />
+            <input {...text('blessing')} dir="auto" list="blessing-options" placeholder={draft.occasion === 'engagement' ? '॥ शुभ सगाई ॥' : '॥ शुभ विवाह ॥'} />
             <datalist id="blessing-options">
-              {BLESSING_SUGGESTIONS.map((b) => <option key={b.text} value={b.text}>{getLanguage(b.lang).name}</option>)}
+              {(draft.occasion === 'engagement' ? ENGAGEMENT_TOPS : BLESSING_SUGGESTIONS).map((b) => <option key={b.text} value={b.text}>{getLanguage(b.lang).name}</option>)}
             </datalist>
             <p className="mt-1 text-xs text-muted">Pick one in your language from the list, or type your own.</p>
           </Field>
@@ -290,7 +295,7 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
         </div>
       </Section>
 
-      <Section title="Wedding day" tour="ed-day">
+      <Section title={draft.occasion === 'engagement' ? 'Engagement day' : 'Wedding day'} tour="ed-day">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="weddingDate" label="Date" error={errors.weddingDate}><input type="date" min={today} {...text('weddingDate')} /></Field>
           <Field id="weddingTime" label="Muhurat / time (for countdown)" error={errors.weddingTime}><input type="time" {...text('weddingTime')} /></Field>

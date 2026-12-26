@@ -33,7 +33,8 @@ function videoEvents(inv: InviteData, t: GuestText): VideoInput['events'] {
     : [{ name: t.weddingCelebrations, date: inv.weddingDate, time: inv.weddingTime ?? '', venue: '' }];
   return list.map((e) => ({
     name: e.name,
-    kind: fnKind(inv.events.length ? e.name : 'wedding', t.tradition),
+    // With no functions listed, the day itself: the wedding, or the engagement.
+    kind: inv.events.length ? fnKind(e.name, t.tradition) : inv.occasion === 'engagement' ? 'engagement' : fnKind('wedding', t.tradition),
     date: e.date ? t.longDate(e.date) : '',
     time: e.time ? formatTime(e.time) : '',
     place: where(e.venue),

@@ -6,6 +6,7 @@ import { Rsvp } from '@/lib/models/Rsvp';
 import { error, json, parseBody, requireUser } from '@/lib/api-helpers';
 import { makeSlug, toInviteData } from '@/lib/invites';
 import { createInviteSchema } from '@/lib/validation';
+import { ENGAGEMENT, ENGAGEMENT_MESSAGE, engagementEvents } from '@/lib/occasions';
 import { sampleInvite } from '@/lib/sample';
 import { getTemplate } from '@/lib/themes';
 import { guestLangOf, traditionOf } from '@/lib/i18n/guest';
@@ -19,7 +20,7 @@ export async function GET() {
   const invites = await Invite.find({ owner: auth.userId }).sort({ updatedAt: -1 }).lean();
   const ids = invites.map((i) => i._id);
   const counts = new Map<string, number>();
-  for (const r of await Rsvp.find({ invite: { $in: ids } }, { invite: 1 }).lean()) {
+  for (const r of await Rsvp.find({ invite: { $in: ids }, engagement: { $ne: true } }, { invite: 1 }).lean()) {
     const k = r.invite.toString();
     counts.set(k, (counts.get(k) ?? 0) + 1);
   }
@@ -63,8 +64,12 @@ export async function POST(req: Request) {
 
   // Keep the start answers only where they differ from what the design implies,
   // so a later design change still updates the guest language and tradition.
-  const blessing = body.data.blessing || sample.blessing;
   const design = getTemplate(theme);
+  const engagement = body.data.occasion === 'engagement';
+  // An engagement's language: the one chosen, else the design's.
+  const lang = guestLangOf({ blessing: body.data.blessing || sample.blessing, guestLang: body.data.guestLang ?? '' }, design);
+  const engagementName = ENGAGEMENT[lang].names[0];
+  const blessing = body.data.blessing || (engagement ? engagementName.top : sample.blessing);
   const auto = { blessing, guestLang: '', tradition: '' };
   const guestLang = body.data.guestLang && body.data.guestLang !== guestLangOf(auto, design) ? body.data.guestLang : '';
   const tradition = body.data.tradition && body.data.tradition !== traditionOf(auto, design) ? body.data.tradition : '';
@@ -73,11 +78,15 @@ export async function POST(req: Request) {
     owner: new Types.ObjectId(auth.userId),
     slug: makeSlug(partner1, partner2),
     theme, partner1, partner2, weddingDate,
-    blessing, // the community's or design's default (e.g. "Nikah Mubarak")
+    blessing, // the community's or design's default (e.g. "Nikah Mubarak"), or the engagement's name
     guestLang, tradition,
-    message: sample.message,
-    // Ceremonies typical for the design's tradition (Nikah/Walima, Muhurtham…)
-    events: sample.events.map((e) => ({ ...e, date: shift(e.date), venue: '', note: '' })),
+    occasion: engagement ? 'engagement' : 'wedding',
+    message: engagement ? ENGAGEMENT_MESSAGE : sample.message,
+    // A wedding: ceremonies typical for the design's tradition (Nikah/Walima, Muhurtham…).
+    // An engagement: the ceremony the family named, then a meal, on the day.
+    events: engagement
+      ? engagementEvents(lang, body.data.eventName || engagementName.event, weddingDate)
+      : sample.events.map((e) => ({ ...e, date: shift(e.date), venue: '', note: '' })),
   });
   return json({ invite: toInviteData(invite.toObject()) }, 201);
 }

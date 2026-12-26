@@ -9,19 +9,23 @@
  * kind from `backdrop()` instead of the painting: everything else stays.
  */
 import type { Tradition } from '@/lib/templates/languages';
+import { ENGAGEMENT } from '@/lib/occasions';
 
-export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'general';
+export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'general';
 
 // ---------------------------------------------------------------- which kind
 
 /** Words that name each kind of function, in the 14 invite languages. Checked in this order. */
 const WORDS: [FnKind, string[]][] = [
   ['general', ['nikah', 'nikaah', 'anand karaj', 'anand kaaraj', 'lavan', 'laavan', 'church', 'white wedding', 'निकाह', 'ਅਨੰਦ ਕਾਰਜ', 'ਲਾਵਾਂ', 'نکاح', 'নিকাহ']],
+  // Engagements: the names families use in every language (Roka, Sagai, साखरपुडा, நிச்சயதார்த்தம்…).
+  ['engagement', [...new Set(['engagement', 'ring ceremony', 'roka', 'sagai', 'mangni', 'kurmai', 'chhenka', 'sakharpuda', 'nischitartham', 'nichayathartham',
+    ...Object.values(ENGAGEMENT).flatMap((e) => e.names.flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 2)],
   ['haldi', ['haldi', 'haldhi', 'halad', 'pithi', 'peethi', 'mayian', 'maiyan', 'manjal', 'nalugu', 'holud', 'halud', 'ubtan', 'हल्दी', 'हलदी', 'हळद', 'पीठी', 'उबटन', 'ਹਲਦੀ', 'ਮਾਈਆਂ', 'হলুদ', 'হলদি', 'હલદી', 'પીઠી', 'ହଳଦୀ', 'மஞ்சள்', 'పసుపు', 'ಅರಿಶಿನ', 'ಹಳದಿ', 'മഞ്ഞൾ', 'ہلدی', 'مایوں']],
   ['mehndi', ['mehndi', 'mehendi', 'mehandi', 'mehedi', 'henna', 'मेहंदी', 'मेहँदी', 'मेंहदी', 'मेहेंदी', 'ਮਹਿੰਦੀ', 'ਮਹਿੰਦੀ', 'মেহেন্দি', 'মেহেদি', 'મહેંદી', 'ମେହେନ୍ଦି', 'மெஹந்தி', 'மருதாணி', 'మెహందీ', 'గోరింటాకు', 'ಮೆಹಂದಿ', 'മെഹന്തി', 'മൈലാഞ്ചി', 'مہندی']],
   ['sangeet', ['sangeet', 'sangeeth', 'sangit', 'garba', 'dandiya', 'raas', 'jaggo', 'jago', 'music', 'dance', 'dj night', 'संगीत', 'गरबा', 'डांडिया', 'ਸੰਗੀਤ', 'ਜਾਗੋ', 'সঙ্গীত', 'সংগীত', 'સંગીત', 'ગરબા', 'દાંડિયા', 'ସଙ୍ଗୀତ', 'சங்கீத்', 'సంగీత్', 'ಸಂಗೀತ', 'സംഗീത്', 'سنگیت']],
   ['puja', ['puja', 'pooja', 'poojan', 'pujan', 'path', 'havan', 'hawan', 'ganesh', 'ganpati', 'vinayak', 'tilak', 'tika', 'chowki', 'jagran', 'satyanarayan', 'katha', 'mandap muhurat', 'akhand', 'पूजा', 'पूजन', 'गणेश', 'गणपति', 'तिलक', 'हवन', 'पाठ', 'कथा', 'चौकी', 'जागरण', 'ਪਾਠ', 'ਅਖੰਡ', 'পূজা', 'গণেশ', 'પૂજા', 'ગણેશ', 'ପୂଜା', 'பூஜை', 'பூஜா', 'పూజ', 'ಪೂಜೆ', 'പൂജ']],
-  ['reception', ['reception', 'cocktail', 'party', 'dinner', 'walima', 'valima', 'engagement', 'ring', 'sagai', 'roka', 'mangni', 'रिसेप्शन', 'स्वागत', 'प्रीतिभोज', 'सगाई', 'रोका', 'मंगनी', 'ਰਿਸੈਪਸ਼ਨ', 'ਰੋਕਾ', 'ਸ਼ਗਨ', 'রিসেপশন', 'বৌভাত', 'আশীর্বাদ', 'રિસેપ્શન', 'સગાઈ', 'ରିସେପସନ', 'வரவேற்பு', 'நிச்சயதார்த்தம்', 'రిసెప్షన్', 'నిశ్చితార్థం', 'ಆರತಕ್ಷತೆ', 'ನಿಶ್ಚಿತಾರ್ಥ', 'റിസപ്ഷൻ', 'വിവാഹനിശ്ചയം', 'ولیمہ', 'منگنی']],
+  ['reception', ['reception', 'cocktail', 'party', 'dinner', 'walima', 'valima', 'रिसेप्शन', 'स्वागत', 'प्रीतिभोज', 'ਰਿਸੈਪਸ਼ਨ', 'ਰੋਕਾ', 'ਸ਼ਗਨ', 'রিসেপশন', 'বৌভাত', 'আশীর্বাদ', 'રિસેપ્શન', 'સગાઈ', 'ରିସେପସନ', 'வரவேற்பு', 'நிச்சயதார்த்தம்', 'రిసెప్షన్', 'నిశ్చితార్థం', 'ಆರತಕ್ಷತೆ', 'ನಿಶ್ಚಿತಾರ್ಥ', 'റിസപ്ഷൻ', 'വിവാഹനിശ്ചയം', 'ولیمہ', 'منگنی']],
   ['wedding', ['wedding', 'vivah', 'vivaah', 'viwah', 'shaadi', 'shadi', 'phere', 'pheras', 'saat phere', 'lagan', 'lagna', 'kalyanam', 'muhurtham', 'muhurat', 'baraat', 'barat', 'jaimala', 'varmala', 'kanyadaan', 'विवाह', 'शादी', 'फेरे', 'लग्न', 'लगन', 'बारात', 'पाणिग्रहण', 'जयमाला', 'वरमाला', 'कन्यादान', 'ਵਿਆਹ', 'ਬਰਾਤ', 'বিয়ে', 'বিবাহ', 'লগ্ন', 'લગ્ન', 'જાન', 'ବିବାହ', 'ବାହାଘର', 'கல்யாணம்', 'திருமணம்', 'முகூர்த்தம்', 'పెళ్లి', 'వివాహం', 'ముహూర్తం', 'ಮದುವೆ', 'ವಿವಾಹ', 'ಮುಹೂರ್ತ', 'കല്യാണം', 'വിവാഹം', 'താലികെട്ട്', 'شادی', 'بارات']],
 ];
 
@@ -359,9 +363,18 @@ function paintGeneral(c: C) {
   vignette(c, 0.4);
 }
 
+/** An engagement: the floral arch, with a pair of golden rings glowing in it. */
+function paintEngagement(c: C) {
+  paintGeneral(c);
+  glow(c, 400, 520, 300, 'rgba(255,236,180,1)', 0.55);
+  c.save(); c.globalAlpha = 0.35; c.lineWidth = 18;
+  for (const [x, col] of [[340, '#c9962e'], [460, '#e0b54a']] as const) { c.strokeStyle = col; c.beginPath(); c.ellipse(x, 520, 120, 120, 0, 0, TAU); c.stroke(); }
+  c.restore();
+}
+
 const PAINT: Record<FnKind, (c: C) => void> = {
   haldi: paintHaldi, mehndi: paintMehndi, sangeet: paintSangeet, puja: paintPuja,
-  wedding: paintWedding, reception: paintReception, general: paintGeneral,
+  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, general: paintGeneral,
 };
 const painted = new Map<FnKind, HTMLCanvasElement>();
 

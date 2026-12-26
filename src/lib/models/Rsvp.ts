@@ -13,6 +13,9 @@ const rsvpSchema = new Schema(
     // sha256 of the guest's private edit key (the key itself lives only in
     // the guest's browser cookie), so they can update instead of re-submitting.
     editTokenHash: { type: String, select: false, index: { sparse: true } },
+    // A reply to the engagement, kept when the invite became the wedding invite,
+    // but not counted (or shown to the guest) as a reply to the wedding.
+    engagement: { type: Boolean, default: undefined },
   },
   { timestamps: true },
 );

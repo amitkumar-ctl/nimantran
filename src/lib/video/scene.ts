@@ -541,7 +541,7 @@ function cardMark(g: Ctx, look: VideoLook, k: Colors, accent: string, y: number)
 }
 
 /** When each kind of function's card arrives, after its own moment (seconds into its scene, at full length). */
-const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, general: 0.7 };
+const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, general: 0.7 };
 
 /** A turmeric splash: blobs with drips, growing from the centre and corners. Adds to the current path. */
 function splashPath(g: Ctx, e: number) {
@@ -636,6 +636,33 @@ function fnMoment(g: Ctx, input: VideoInput, kind: FnKind, u: number, sc: number
       glowAt(g, x, y, 28, 'rgba(255,214,130,1)', 0.9); g.fillStyle = '#fff6d6'; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
     }
     fireworks(g, u / sc, [[1.9, 170, 330, 45], [2.2, 560, 280, 330], [2.6, 360, 420, 190], [3.1, 230, 250, 280]]);
+  } else if (kind === 'engagement') {
+    // Two gold rings fly in from either side, lock together and burst into sparkle.
+    const p = easeOut(prog(u, at(0.3), at(1.1))), meet = u - at(1.4), fade = 1 - prog(u, at(2.0), 0.5);
+    if (fade > 0 && u > at(0.3)) {
+      g.save(); g.globalAlpha *= fade;
+      const cy = 600, lx = cx - 40 - (1 - p) * 460, rx = cx + 40 + (1 - p) * 460;
+      const ring = (x: number, rot: number, half?: 'back' | 'front') => {
+        g.save(); g.translate(x, cy); g.rotate(rot); g.scale(1, 0.42);
+        const gr = g.createLinearGradient(-100, 0, 100, 0);
+        gr.addColorStop(0, '#8a5a12'); gr.addColorStop(0.5, '#ffe7a0'); gr.addColorStop(1, '#8a5a12');
+        g.lineWidth = 18; g.strokeStyle = gr; g.beginPath();
+        if (half === 'back') g.arc(0, 0, 100, Math.PI, Math.PI * 2); else if (half === 'front') g.arc(0, 0, 100, 0, Math.PI); else g.arc(0, 0, 100, 0, Math.PI * 2);
+        g.stroke(); g.restore();
+      };
+      // Back halves first, then front halves, so the rings look linked.
+      ring(lx, -0.25, 'back'); ring(rx, 0.25, 'back'); ring(lx, -0.25, 'front'); ring(rx, 0.25, 'front');
+      g.fillStyle = '#eaf7ff';
+      g.beginPath(); g.moveTo(rx + 26, cy - 72); g.lineTo(rx + 44, cy - 50); g.lineTo(rx + 26, cy - 32); g.lineTo(rx + 8, cy - 50); g.closePath(); g.fill();
+      if (meet > 0 && meet < 1.4) {
+        glowAt(g, cx, cy, 280 * easeOut(meet / 0.5), 'rgba(255,230,150,1)', Math.max(0, 0.8 - meet * 0.6));
+        for (let i = 0; i < 40; i++) {
+          const a = (i / 40) * Math.PI * 2, d = 70 + 280 * easeOut(meet / 1.2);
+          glowAt(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8, 9, 'rgba(255,240,190,1)', Math.max(0, 1 - meet / 1.3));
+        }
+      }
+      g.restore();
+    }
   } else if (kind === 'sangeet') {
     // The dhol's beat: rings of light pulsing out from the centre.
     for (let b = 0; b < 6; b++) {

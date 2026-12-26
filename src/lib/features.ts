@@ -4,7 +4,7 @@
  * register"…), and kept to what the feature really does.
  */
 
-export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings';
+export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation';
 
 type Feature = {
   /** Short name, for links and breadcrumbs. */
@@ -134,5 +134,34 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
       { q: 'Can I switch blessings off?', a: 'Yes. Turn them off in the editor and the button disappears from your invite.' },
     ],
     closing: 'Keep every wish, in the voices you love.',
+  },
+  'engagement-invitation': {
+    name: 'Engagement invitation',
+    title: 'Engagement, Roka & Sagai Invitation Online, in 14 Languages',
+    description: 'Make an online engagement invitation for your Roka, Sagai, Mangni, Nischayathartham or Sakharpuda, in 14 Indian languages. A sealed envelope with rings, a video for WhatsApp, RSVP and maps. Later it becomes your wedding invite.',
+    h1: 'Engagement, Roka and Sagai invitations',
+    lede: 'An invitation for your engagement, called what your family calls it: Roka, Sagai, Mangni, Sakharpuda, Nischayathartham, Ashirbad or Ring ceremony. Each family gets a sealed envelope pressed with a pair of rings, and after the engagement the same invite, with the same link, becomes your wedding invite.',
+    cta: 'Make your engagement invite',
+    steps: [
+      { title: 'Choose Engagement', text: 'Start your invite, choose Engagement, then your tradition and the language your family reads.' },
+      { title: 'Pick what you call it', text: 'Roka, Sagai, Mangni, Tilak, Chunni chadhai, Gol dhana and more. The name goes on top of the invite and on the ceremony.' },
+      { title: 'Send it on WhatsApp', text: 'Make a card for each family and share their links, or make a short video for WhatsApp Status. Guests reply on the invite.' },
+    ],
+    getTitle: 'What you get',
+    points: [
+      'The ceremony and an optional lunch or dinner, each with its time and venue; add more if you like',
+      'Wording in 14 Indian languages, with the name your community uses',
+      'A wax seal pressed with rings on every family’s envelope',
+      'A video for WhatsApp where two gold rings meet in a burst of light',
+      'Replies, guest counts and a map to the venue',
+      'After the engagement, one tap turns it into your wedding invite: the link and family cards stay',
+    ],
+    faq: [
+      { q: 'Is it the same as a wedding invite?', a: 'It uses the same designs, but the words are for an engagement: the top line, the countdown, the share message and what guests see when they open it.' },
+      { q: 'Can I call it Roka or Sagai instead of engagement?', a: 'Yes. You choose the name your family uses, in your language. In the editor you can change the top line and the function names to any words you like.' },
+      { q: 'What happens after the engagement?', a: 'On your invite’s page, choose “Turn into wedding invite” and pick the wedding date. The invite gets the wedding functions for your tradition to edit, and keeps its link, family cards, shagun register and blessings. Replies start fresh, so guests answer again for the wedding.' },
+      { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Engagement invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
+    ],
+    closing: 'Start with the engagement. Keep it for the wedding.',
   },
 };

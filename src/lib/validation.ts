@@ -1,3 +1,4 @@
+import { OCCASIONS } from '@/lib/occasions';
 import { z } from 'zod';
 import { DEFAULT_THEME, isTheme, type Theme } from './themes';
 import { isLangCode, isTradition } from './templates/languages';
@@ -37,6 +38,8 @@ export const inviteContentSchema = z.object({
   rsvpEnabled: z.boolean().default(true),
   blessingsEnabled: z.boolean().default(true),
   /** Language of the words guests see around the invite (buttons, forms, dates). '' = the invite's own language. */
+  /** What the invite is for: a wedding or an engagement (see lib/occasions). */
+  occasion: z.enum(OCCASIONS).default('wedding'),
   guestLang: z.union([z.literal(''), z.string().refine(isLangCode, 'Pick a language')]).default(''),
   /** The wedding's tradition, for words like Shagun / Salami / Gifts. '' = what the design implies. */
   tradition: z.union([z.literal(''), z.string().refine(isTradition, 'Pick a tradition')]).default(''),
@@ -46,8 +49,9 @@ export const inviteContentSchema = z.object({
 
 /** Names, date and design, plus what the start questions chose (language, tradition, top line); the rest is pre-filled. */
 export const createInviteSchema = inviteContentSchema
-  .pick({ partner1: true, partner2: true, weddingDate: true, theme: true, guestLang: true, tradition: true })
-  .extend({ blessing: trimmed(60).optional() }); // no default: the design's own top line is used unless one is sent
+  .pick({ partner1: true, partner2: true, weddingDate: true, theme: true, guestLang: true, tradition: true, occasion: true })
+  // No default top line: the design's own is used unless one is sent. An engagement also sends what the family calls it (its first function).
+  .extend({ blessing: trimmed(60).optional(), eventName: trimmed(40).optional() }); // no default: the design's own top line is used unless one is sent
 export const updateInviteSchema = inviteContentSchema.partial().extend({ published: z.boolean().optional() });
 
 export type InviteEvent = z.infer<typeof eventSchema>;

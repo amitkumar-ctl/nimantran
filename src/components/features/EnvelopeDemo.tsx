@@ -7,13 +7,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { InviteView } from '@/components/invite/InviteView';
-import { sampleInvite } from '@/lib/sample';
+import { sampleEngagementInvite, sampleInvite } from '@/lib/sample';
 import { themeVars } from '@/lib/themes';
 
 const OPEN_MS = 3900;
 
-export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal' }: { theme?: string }) {
-  const inv = useMemo(() => ({ ...sampleInvite(theme), partner1: 'Ananya', partner2: 'Aarav' }), [theme]);
+export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal', engagement = false }: { theme?: string; engagement?: boolean }) {
+  const inv = useMemo(() => (engagement ? sampleEngagementInvite(theme) : { ...sampleInvite(theme), partner1: 'Ananya', partner2: 'Aarav' }), [theme, engagement]);
   const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>('closed');
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -25,7 +25,7 @@ export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal' }: { theme?: s
   return (
     <figure className="mx-auto w-[260px] sm:w-[300px]">
       <div className="relative h-[520px] overflow-hidden rounded-[2rem] border-[9px] border-ink bg-ink shadow-2xl sm:h-[600px]" style={themeVars(theme)}>
-        <div className="absolute inset-0 overflow-hidden rounded-[1.4rem] bg-white" inert aria-hidden="true"><InviteView framed invite={inv} /></div>
+        <div className="absolute inset-0 isolate overflow-hidden rounded-[1.4rem] bg-white" inert aria-hidden="true"><InviteView framed invite={inv} /></div>
         {phase !== 'open' && (
           <div className={`absolute inset-0 flex flex-col items-center justify-center rounded-[1.4rem] bg-gradient-to-b from-inv-hero-from via-inv-hero-via to-inv-hero-to px-5 text-center text-inv-hero-text ${phase === 'opening' ? 'is-opening' : ''}`}>
             <p className="nm-env-label mb-6 text-xs opacity-85">With love, for<span className="mt-1 block font-script text-3xl text-inv-accent">Sharma Parivar</span></p>
@@ -46,7 +46,12 @@ export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal' }: { theme?: s
                 {(['l', 'r'] as const).map((side) => (
                   <span key={side} className={`nm-seal-half nm-seal-${side}`} aria-hidden="true">
                     <span className="nm-seal-wax" /><span className="nm-seal-ring" />
-                    <span className="nm-seal-mono font-script">A<span className="text-xl">&amp;</span>A</span>
+                    {engagement ? (
+                      <svg viewBox="0 0 60 40" className="nm-seal-mono m-auto h-full w-[62%]" aria-hidden="true">
+                        <circle cx="23" cy="22" r="12" fill="none" stroke="currentColor" strokeWidth="3.2" /><circle cx="37" cy="22" r="12" fill="none" stroke="currentColor" strokeWidth="3.2" />
+                        <path d="M37 6.5l3-4.5 3 4.5-3 3z" fill="currentColor" />
+                      </svg>
+                    ) : <span className="nm-seal-mono font-script">A<span className="text-xl">&amp;</span>A</span>}
                   </span>
                 ))}
               </button>
