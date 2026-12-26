@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { absoluteUrl, site, ogImage } from '@/config/site';
 import { JsonLd } from '@/components/marketing/JsonLd';
+import { WORDING } from '@/lib/wording';
+import { getLanguage, scriptProps } from '@/lib/templates/languages';
 
 export const metadata: Metadata = {
-  title: 'Wedding Invitation Wording in Hindi & English (Copy-Paste Samples)',
+  title: 'Wedding Invitation Wording in Hindi, English & 12 Indian Languages',
   description:
-    'Ready-to-use wedding invitation wording in Hindi and English: traditional, modern and WhatsApp messages, plus wording for haldi, mehndi, sangeet, reception, and lines asking guests to reply (RSVP).',
+    'Ready-to-use wedding invitation wording in Hindi and English, plus Marathi, Gujarati, Punjabi, Bengali, Tamil, Telugu, Kannada, Malayalam, Urdu, Bhojpuri, Odia and Assamese: traditional cards, WhatsApp messages, function wording and reply lines.',
   alternates: { canonical: '/wedding-invitation-wording' },
   openGraph: { type: 'article', images: [ogImage] },
 };
@@ -93,7 +95,18 @@ export default function WordingPage() {
         <p className="mt-4 text-lg">
           Finding the right words for your wedding card is harder than it looks. Below are ready-to-use samples, traditional and modern, in
           Hindi and English, plus short WhatsApp messages and lines for every function. Copy them, change the names and dates, and they’re ready.
+          Writing in another language? Pick it below for wording in Marathi, Gujarati, Punjabi, Bengali, Tamil, Telugu and more.
         </p>
+
+        <nav aria-label="Wording in your language" className="card my-8 p-5">
+          <p className="label">Wording in your language</p>
+          <ul className="!mb-0 !list-none !pl-0 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
+            {WORDING.map((w) => {
+              const nat = getLanguage(w.lang).native, p = scriptProps(nat, w.lang);
+              return <li key={w.slug} className="!m-0"><Link href={`/wedding-invitation-wording/${w.slug}`} className="text-maroon hover:underline">{w.name} <span lang={p.lang} dir={p.dir} className={`text-muted ${p.className}`}>{nat}</span></Link></li>;
+            })}
+          </ul>
+        </nav>
 
         <nav aria-label="On this page" className="card my-8 p-5">
           <p className="label">On this page</p>

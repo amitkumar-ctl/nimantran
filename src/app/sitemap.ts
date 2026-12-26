@@ -3,6 +3,7 @@ import { absoluteUrl } from '@/config/site';
 import { FEATURED_IDS } from '@/lib/themes';
 import { COLLECTIONS } from '@/lib/templates/collections';
 import { FEATURES, type FeatureSlug } from '@/lib/features';
+import { WORDING } from '@/lib/wording';
 
 const FEATURE_SLUGS = Object.keys(FEATURES) as FeatureSlug[];
 
@@ -15,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...COLLECTIONS.map((c) => ({ url: absoluteUrl(`/templates/c/${c.slug}`), changeFrequency: 'monthly' as const, priority: 0.8 })),
     ...FEATURED_IDS.map((t) => ({ url: absoluteUrl(`/templates/${t}`), changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: absoluteUrl('/wedding-invitation-wording'), changeFrequency: 'monthly', priority: 0.8 },
+    ...WORDING.map((w) => ({ url: absoluteUrl(`/wedding-invitation-wording/${w.slug}`), changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...FEATURE_SLUGS.map((f) => ({ url: absoluteUrl(`/${f}`), changeFrequency: 'monthly' as const, priority: 0.85 })),
     { url: absoluteUrl('/pricing'), changeFrequency: 'monthly', priority: 0.6 },
     { url: absoluteUrl('/refund-policy'), changeFrequency: 'yearly', priority: 0.3 },
