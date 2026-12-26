@@ -10,6 +10,8 @@ export type InviteData = InviteContent & {
   createdAt: string;
   /** Paid for Premium (custom link, no footer, unlimited family cards, guest list download). */
   premium: boolean;
+  /** Has every Premium feature (the opening, a short link…): paid, or made during the launch offer. */
+  perks?: boolean;
   /** Premium short name: getnimantran.com/<customSlug>. '' when not chosen. */
   customSlug: string;
   /** The couple's photos for the video invite (owner-only URLs), with the round crop they chose. */

@@ -13,6 +13,7 @@ import { INVITE_TOUR } from '@/components/tour/tours';
 import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { InviteView } from '@/components/invite/InviteView';
+import { ReviewCard } from '@/components/dashboard/ReviewCard';
 import { VideoFeatureCard } from '@/components/video/VideoFeatureCard';
 import { RsvpForm } from '@/components/invite/RsvpForm';
 import { Shagun } from '@/components/invite/Shagun';
@@ -73,6 +74,7 @@ export function InviteOverview({ id }: { id: string }) {
           <div className="mt-6"><VideoFeatureCard inv={inv} from="invite" /></div>
 
           <Facts inv={inv} />
+          {live && <ReviewCard inv={inv} />}
         </section>
 
         <section className="lg:order-1" aria-label="Preview of your invite" data-tour="ov-preview">

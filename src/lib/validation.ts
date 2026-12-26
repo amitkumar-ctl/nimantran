@@ -155,6 +155,18 @@ export const contactSchema = z.object({
 });
 export type ContactInput = z.infer<typeof contactSchema>;
 
+/** A couple's review of Nimantran, from their dashboard. */
+export const reviewSchema = z.object({
+  rating: z.number().int().min(1).max(5),
+  text: z.string().trim().min(10, 'Tell us a little more (10+ characters)').max(800, 'Please keep it under 800 characters'),
+  names: trimmed(80).min(2, 'Add your names'),
+  city: trimmed(60).default(''),
+  /** May we show it on the website, with their names and city? */
+  mayShow: z.boolean().default(false),
+  inviteId: trimmed(40).default(''),
+});
+export type ReviewInput = z.infer<typeof reviewSchema>;
+
 /* --------------------------- personal invites --------------------------- */
 
 const familyPhone = z.union([z.literal(''), z.string().trim().regex(/^[+\d][\d\s-]{6,18}$/, 'Enter a valid phone number')]).default('');

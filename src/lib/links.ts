@@ -7,6 +7,7 @@ const RESERVED = new Set([
   'pricing', 'premium', 'gifts', 'diary', 'blessings', 'aashirwad', 'refund-policy', 'refunds', 'wedding-invitation-wording', 'blog', 'about', 'admin', 'account',
   'settings', 'billing', 'payments', 'checkout', 'sitemap', 'robots', 'icon', 'apple-icon', 'brand', 'static', 'assets',
   'favicon', 'opengraph-image', 'nimantran', 'getnimantran', 'www', 'mail', 'app', 'invite', 'invites', 'wedding', 'weds',
+  'video-invitation', 'animated-wedding-invitation', 'shagun-register', 'wedding-blessings',
 ]);
 
 export const CUSTOM_SLUG_RULE = 'Use 3–40 small letters, numbers and single hyphens, like amit-nikita.';
@@ -25,13 +26,13 @@ export function customSlugProblem(slug: string) {
 /** A suggestion for the custom link box: "amit-nikita". */
 export const suggestSlug = (p1: string, p2: string) => tidySlug(`${p1.split(/\s+/)[0]}-${p2.split(/\s+/)[0]}`) || 'our-wedding';
 
-type Linkable = { slug: string; premium?: boolean; customSlug?: string };
+type Linkable = { slug: string; premium?: boolean; perks?: boolean; customSlug?: string };
 
 /** Path guests should be sent to: the short link for Premium invites, else /i/<slug>. */
-export const sharePath = (inv: Linkable) => (inv.premium && inv.customSlug ? `/${inv.customSlug}` : `/i/${inv.slug}`);
+export const sharePath = (inv: Linkable) => ((inv.premium || inv.perks) && inv.customSlug ? `/${inv.customSlug}` : `/i/${inv.slug}`);
 
 /** Where the invite page itself lives (the short link redirects here). */
-export const pagePath = (inv: Linkable) => `/i/${inv.premium && inv.customSlug ? inv.customSlug : inv.slug}`;
+export const pagePath = (inv: Linkable) => `/i/${(inv.premium || inv.perks) && inv.customSlug ? inv.customSlug : inv.slug}`;
 
 /**
  * The share link in a given guest language: /amit-nikita/ta or /i/<slug>/ta.

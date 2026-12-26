@@ -17,6 +17,16 @@ const useHost = () => useSyncExternalStore(noSubscribe, () => window.location.ho
 export function LinkSection({ invite }: { invite: InviteData }) {
   const plan = usePlan();
   const live = useCanShare(invite); // older free invites are already live
+  // Every feature without paying (made during the launch offer): just the short link.
+  if (!invite.premium && invite.perks) {
+    return (
+      <section data-tour="ed-premium" className="card p-5 sm:p-6">
+        <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-maroon-900"><Crown className="h-5 w-5 text-gold" /> Your own link</h2>
+        <p className="mt-1 text-sm text-muted">{plan?.freeUntil ? 'Free with our launch offer. Invites made before the offer ends keep it free.' : 'Included free: your invite was made during our launch offer.'}</p>
+        <CustomLinkForm invite={invite} />
+      </section>
+    );
+  }
   if (!invite.premium && !plan?.enabled) return null; // payments off: nothing to show
   return (
     <section data-tour="ed-premium" className={`p-5 sm:p-6 ${invite.premium ? 'card' : 'rounded-2xl border-2 border-gold bg-white shadow-[0_10px_30px_rgba(201,162,75,0.15)]'}`}>

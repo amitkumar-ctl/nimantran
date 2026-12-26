@@ -4,6 +4,7 @@ import { Invite } from '@/lib/models/Invite';
 import { inviteTag, toInviteData } from '@/lib/invites';
 import { customLinkSchema } from '@/lib/validation';
 import { customSlugProblem } from '@/lib/links';
+import { fullPerks } from '@/lib/payments/config';
 
 // PUT /api/invites/:id/custom-link { customSlug } → Premium short link (getnimantran.com/<name>).
 // The old link keeps working; changing the name later frees the previous one.
@@ -16,7 +17,7 @@ export async function PUT(req: Request, ctx: RouteContext<'/api/invites/[id]/cus
   if (!validId(id)) return error('Invite not found', 404);
   const invite = await Invite.findOne({ _id: id, owner: auth.userId });
   if (!invite) return error('Invite not found', 404);
-  if (!invite.premium) return error('Your own link comes with Premium.', 402);
+  if (!fullPerks(invite)) return error('Your own link comes with Premium.', 402);
 
   const name = body.data.customSlug;
   const problem = customSlugProblem(name);
