@@ -541,7 +541,7 @@ function cardMark(g: Ctx, look: VideoLook, k: Colors, accent: string, y: number)
 }
 
 /** When each kind of function's card arrives, after its own moment (seconds into its scene, at full length). */
-const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, general: 0.7 };
+const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, general: 0.7 };
 
 /** A turmeric splash: blobs with drips, growing from the centre and corners. Adds to the current path. */
 function splashPath(g: Ctx, e: number) {
@@ -636,6 +636,22 @@ function fnMoment(g: Ctx, input: VideoInput, kind: FnKind, u: number, sc: number
       glowAt(g, x, y, 28, 'rgba(255,214,130,1)', 0.9); g.fillStyle = '#fff6d6'; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
     }
     fireworks(g, u / sc, [[1.9, 170, 330, 45], [2.2, 560, 280, 330], [2.6, 360, 420, 190], [3.1, 230, 250, 280]]);
+  } else if (kind === 'home') {
+    // The new home: warm light spills from the doorway, then a row of diyas lights one by one at the threshold.
+    const fade = 1 - prog(u, at(2.1), 0.5);
+    if (fade > 0) {
+      g.save(); g.globalAlpha *= fade;
+      glowAt(g, cx, 520, 160 + 260 * easeOut(prog(u, at(0.2), at(1.2))), 'rgba(255,214,140,1)', 0.55);
+      for (let i = 0; i < 7; i++) {
+        const lit = prog(u, at(0.5 + i * 0.16), 0.25);
+        if (lit <= 0) continue;
+        const x = cx - 270 + i * 90, y = 900 + (i % 2) * 10, f = 1 + Math.sin(u * 14 + i) * 0.08;
+        glowAt(g, x, y - 18, 46 * lit, 'rgba(255,200,110,1)', 0.8 * lit);
+        g.fillStyle = '#b5562a'; g.beginPath(); g.ellipse(x, y, 22, 9, 0, 0, Math.PI); g.fill();
+        g.fillStyle = '#ffd36a'; g.beginPath(); g.moveTo(x, y - 34 * lit * f); g.quadraticCurveTo(x + 9, y - 10, x, y - 4); g.quadraticCurveTo(x - 9, y - 10, x, y - 34 * lit * f); g.fill();
+      }
+      g.restore();
+    }
   } else if (kind === 'engagement') {
     // Two gold rings fly in from either side, lock together and burst into sparkle.
     const p = easeOut(prog(u, at(0.3), at(1.1))), meet = u - at(1.4), fade = 1 - prog(u, at(2.0), 0.5);

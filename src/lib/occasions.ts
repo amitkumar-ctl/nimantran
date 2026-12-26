@@ -7,7 +7,7 @@
  */
 import type { LangCode } from '@/lib/templates/languages';
 
-export const OCCASIONS = ['wedding', 'engagement'] as const;
+export const OCCASIONS = ['wedding', 'engagement', 'griha-pravesh'] as const;
 export type Occasion = (typeof OCCASIONS)[number];
 export const isOccasion = (s: unknown): s is Occasion => typeof s === 'string' && (OCCASIONS as readonly string[]).includes(s);
 /** An invite's occasion ('wedding' when not set). */
@@ -16,7 +16,7 @@ export const occasionOf = (inv: { occasion?: string | null }): Occasion => (isOc
 /** One name a family may use for the engagement: its top line and its first function. */
 export type EngagementName = { label: string; native: string; top: string; event: string };
 
-type EngagementLang = {
+export type OccasionLang = {
   /** What families commonly call it, first = suggested. */
   names: EngagementName[];
   /** The meal after the ceremony, the second function. */
@@ -32,11 +32,13 @@ type EngagementLang = {
   familyLine: (couple: string, when: string) => string;
   metaTitle: (couple: string) => string;
   metaShareTitle: (couple: string) => string;
+  /** The message under the names on a new invite (else the English engagement one). */
+  message?: string;
 };
 
 const n = (label: string, native: string, top: string, event: string): EngagementName => ({ label, native, top, event });
 
-export const ENGAGEMENT: Record<LangCode, EngagementLang> = {
+export const ENGAGEMENT: Record<LangCode, OccasionLang> = {
   en: {
     names: [n('Engagement', 'Engagement', 'Engagement Ceremony', 'Engagement'), n('Roka', 'Roka', 'Roka Ceremony', 'Roka'), n('Ring ceremony', 'Ring ceremony', 'Ring Ceremony', 'Ring ceremony'), n('Sagai', 'Sagai', 'Sagai Ceremony', 'Sagai')],
     meal: 'Dinner',
@@ -161,3 +163,163 @@ export function engagementEvents(lang: LangCode, eventName: string, date: string
 
 /** The message under the names on a new engagement invite. */
 export const ENGAGEMENT_MESSAGE = 'With the blessings of our families, we invite you to celebrate the engagement of';
+
+/*
+ * Griha Pravesh (housewarming). The "couple" in these lines is the hosts,
+ * e.g. "Rohit & Priya". Each language also has the message under the names.
+ */
+export const GRIHA_PRAVESH: Record<LangCode, OccasionLang> = {
+  en: {
+    names: [n('Griha Pravesh', 'Griha Pravesh', 'Griha Pravesh', 'Griha Pravesh Puja'), n('Housewarming', 'Housewarming', 'Housewarming', 'Housewarming'), n('Vastu Shanti', 'Vastu Shanti', 'Vastu Shanti Puja', 'Vastu Shanti Puja'), n('Satyanarayan Katha', 'Satyanarayan Katha', 'Griha Pravesh', 'Satyanarayan Katha')],
+    meal: 'Lunch',
+    timeUntil: 'Time until the griha pravesh', done: 'Welcome home ♥', celebrations: 'Griha Pravesh programme', ofLine: 'Griha Pravesh',
+    invited: (c) => `You're invited to the griha pravesh of ${c}'s new home`,
+    familyLine: (_c, w) => `With joy, we invite you and your family to the griha pravesh of our new home (${w}).`,
+    metaTitle: (c) => `${c} — Griha Pravesh Invitation`, metaShareTitle: (c) => `${c} have a new home 🏡`,
+    message: 'With the blessings of the Almighty, we warmly invite you and your family to the griha pravesh of our new home',
+  },
+  hi: {
+    names: [n('Griha Pravesh', 'गृह प्रवेश', '॥ शुभ गृह प्रवेश ॥', 'गृह प्रवेश पूजा'), n('Vastu Shanti', 'वास्तु शांति', '॥ वास्तु शांति पूजा ॥', 'वास्तु शांति पूजा'), n('Satyanarayan Katha', 'सत्यनारायण कथा', '॥ शुभ गृह प्रवेश ॥', 'सत्यनारायण कथा')],
+    meal: 'प्रीतिभोज',
+    timeUntil: 'गृह प्रवेश में बाकी समय', done: 'शुभ गृह प्रवेश संपन्न ♥', celebrations: 'गृह प्रवेश के कार्यक्रम', ofLine: 'शुभ गृह प्रवेश',
+    invited: (c) => `${c} के नए घर के गृह प्रवेश में आप सादर आमंत्रित हैं`,
+    familyLine: (_c, w) => `हर्ष के साथ हम आपको सपरिवार हमारे नए घर के गृह प्रवेश (${w}) में आमंत्रित करते हैं।`,
+    metaTitle: (c) => `${c} — गृह प्रवेश निमंत्रण`, metaShareTitle: (c) => `${c} का शुभ गृह प्रवेश 🏡`,
+    message: 'प्रभु की कृपा से हमारे नए घर के गृह प्रवेश के शुभ अवसर पर आप सपरिवार सादर आमंत्रित हैं',
+  },
+  bho: {
+    names: [n('Griha Pravesh', 'गृह प्रवेश', '॥ शुभ गृह प्रवेश ॥', 'गृह प्रवेश पूजा'), n('Satyanarayan Katha', 'सत्यनारायण कथा', '॥ शुभ गृह प्रवेश ॥', 'सत्यनारायण कथा')],
+    meal: 'भोज',
+    timeUntil: 'गृह प्रवेश में बाकी समय', done: 'शुभ गृह प्रवेश संपन्न ♥', celebrations: 'गृह प्रवेश के कार्यक्रम', ofLine: 'शुभ गृह प्रवेश',
+    invited: (c) => `${c} के नया घर के गृह प्रवेश में रउआ सादर आमंत्रित बानी`,
+    familyLine: (_c, w) => `खुसी के साथ हमनी के रउआ के सपरिवार अपना नया घर के गृह प्रवेश (${w}) में नेवता देत बानी।`,
+    metaTitle: (c) => `${c} — गृह प्रवेश निमंत्रण`, metaShareTitle: (c) => `${c} के शुभ गृह प्रवेश 🏡`,
+    message: 'भगवान के किरपा से हमनी के नया घर के गृह प्रवेश में रउआ सपरिवार सादर आमंत्रित बानी',
+  },
+  mr: {
+    names: [n('Gruhapravesh', 'गृहप्रवेश', '॥ शुभ गृहप्रवेश ॥', 'गृहप्रवेश पूजा'), n('Vastushanti', 'वास्तुशांती', '॥ वास्तुशांती ॥', 'वास्तुशांती पूजा'), n('Satyanarayan Puja', 'सत्यनारायण पूजा', '॥ शुभ गृहप्रवेश ॥', 'सत्यनारायण पूजा')],
+    meal: 'स्नेहभोजन',
+    timeUntil: 'गृहप्रवेशाला उरलेला वेळ', done: 'शुभ गृहप्रवेश संपन्न ♥', celebrations: 'गृहप्रवेश सोहळा', ofLine: 'शुभ गृहप्रवेश',
+    invited: (c) => `${c} यांच्या नवीन घराच्या गृहप्रवेशाचे आपणास सस्नेह निमंत्रण`,
+    familyLine: (_c, w) => `आनंदाने आम्ही आपणास सहकुटुंब आमच्या नवीन घराच्या गृहप्रवेशासाठी (${w}) आमंत्रित करतो.`,
+    metaTitle: (c) => `${c} — गृहप्रवेश निमंत्रण`, metaShareTitle: (c) => `${c} यांचा शुभ गृहप्रवेश 🏡`,
+    message: 'श्रींच्या कृपेने आमच्या नवीन घराच्या गृहप्रवेशानिमित्त आपण सहकुटुंब अवश्य यावे',
+  },
+  gu: {
+    names: [n('Gruh Pravesh', 'ગૃહ પ્રવેશ', '॥ શુભ ગૃહ પ્રવેશ ॥', 'ગૃહ પ્રવેશ પૂજા'), n('Vastu Pujan', 'વાસ્તુ પૂજન', '॥ વાસ્તુ પૂજન ॥', 'વાસ્તુ પૂજન'), n('Satyanarayan Katha', 'સત્યનારાયણ કથા', '॥ શુભ ગૃહ પ્રવેશ ॥', 'સત્યનારાયણ કથા')],
+    meal: 'ભોજન',
+    timeUntil: 'ગૃહ પ્રવેશમાં બાકી સમય', done: 'શુભ ગૃહ પ્રવેશ સંપન્ન ♥', celebrations: 'ગૃહ પ્રવેશના કાર્યક્રમો', ofLine: 'શુભ ગૃહ પ્રવેશ',
+    invited: (c) => `${c}ના નવા ઘરના ગૃહ પ્રવેશમાં આપને ભાવભર્યું આમંત્રણ`,
+    familyLine: (_c, w) => `આનંદ સાથે અમે આપને સહપરિવાર અમારા નવા ઘરના ગૃહ પ્રવેશ (${w})માં આમંત્રિત કરીએ છીએ.`,
+    metaTitle: (c) => `${c} — ગૃહ પ્રવેશ આમંત્રણ`, metaShareTitle: (c) => `${c}નો શુભ ગૃહ પ્રવેશ 🏡`,
+    message: 'પ્રભુની કૃપાથી અમારા નવા ઘરના ગૃહ પ્રવેશ પ્રસંગે આપ સહપરિવાર પધારશો',
+  },
+  pa: {
+    names: [n('Griha Pravesh', 'ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼', '॥ ਸ਼ੁਭ ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼ ॥', 'ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼'), n('Sukhmani Sahib Path', 'ਸੁਖਮਨੀ ਸਾਹਿਬ ਪਾਠ', 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ', 'ਸੁਖਮਨੀ ਸਾਹਿਬ ਦਾ ਪਾਠ')],
+    meal: 'ਭੋਜਨ',
+    timeUntil: 'ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼ ਵਿੱਚ ਬਾਕੀ ਸਮਾਂ', done: 'ਸ਼ੁਭ ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼ ਸੰਪੰਨ ♥', celebrations: 'ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼ ਦੇ ਸਮਾਗਮ', ofLine: 'ਸ਼ੁਭ ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼',
+    invited: (c) => `${c} ਦੇ ਨਵੇਂ ਘਰ ਦੇ ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼ ਵਿੱਚ ਆਪ ਜੀ ਨੂੰ ਨਿੱਘਾ ਸੱਦਾ`,
+    familyLine: (_c, w) => `ਖੁਸ਼ੀ ਨਾਲ ਅਸੀਂ ਆਪ ਜੀ ਨੂੰ ਪਰਿਵਾਰ ਸਮੇਤ ਆਪਣੇ ਨਵੇਂ ਘਰ ਦੇ ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼ (${w}) ਵਿੱਚ ਸੱਦਾ ਦਿੰਦੇ ਹਾਂ।`,
+    metaTitle: (c) => `${c} — ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼ ਸੱਦਾ`, metaShareTitle: (c) => `${c} ਦਾ ਸ਼ੁਭ ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼ 🏡`,
+    message: 'ਪ੍ਰਭੂ ਦੀ ਕਿਰਪਾ ਨਾਲ ਸਾਡੇ ਨਵੇਂ ਘਰ ਦੇ ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼ ਮੌਕੇ ਆਪ ਜੀ ਪਰਿਵਾਰ ਸਮੇਤ ਪਧਾਰੋ ਜੀ',
+  },
+  bn: {
+    names: [n('Griha Probesh', 'গৃহপ্রবেশ', '॥ শুভ গৃহপ্রবেশ ॥', 'গৃহপ্রবেশ পূজা'), n('Satyanarayan Puja', 'সত্যনারায়ণ পূজা', '॥ শুভ গৃহপ্রবেশ ॥', 'সত্যনারায়ণ পূজা')],
+    meal: 'প্রীতিভোজ',
+    timeUntil: 'গৃহপ্রবেশের বাকি সময়', done: 'শুভ গৃহপ্রবেশ সম্পন্ন ♥', celebrations: 'গৃহপ্রবেশের অনুষ্ঠান', ofLine: 'শুভ গৃহপ্রবেশ',
+    invited: (c) => `${c}-এর নতুন বাড়ির গৃহপ্রবেশে আপনাকে সাদর আমন্ত্রণ`,
+    familyLine: (_c, w) => `আনন্দের সঙ্গে আমরা আপনাকে সপরিবারে আমাদের নতুন বাড়ির গৃহপ্রবেশে (${w}) আমন্ত্রণ জানাই।`,
+    metaTitle: (c) => `${c} — গৃহপ্রবেশের নিমন্ত্রণ`, metaShareTitle: (c) => `${c}-এর শুভ গৃহপ্রবেশ 🏡`,
+    message: 'ঈশ্বরের আশীর্বাদে আমাদের নতুন বাড়ির গৃহপ্রবেশ উপলক্ষে আপনি সপরিবারে আমন্ত্রিত',
+  },
+  as: {
+    names: [n('Griha Prabesh', 'গৃহপ্ৰৱেশ', '॥ শুভ গৃহপ্ৰৱেশ ॥', 'গৃহপ্ৰৱেশ পূজা'), n('Satyanarayan Puja', 'সত্যনাৰায়ণ পূজা', '॥ শুভ গৃহপ্ৰৱেশ ॥', 'সত্যনাৰায়ণ পূজা')],
+    meal: 'প্ৰীতিভোজ',
+    timeUntil: 'গৃহপ্ৰৱেশলৈ বাকী সময়', done: 'শুভ গৃহপ্ৰৱেশ সম্পন্ন ♥', celebrations: 'গৃহপ্ৰৱেশৰ অনুষ্ঠান', ofLine: 'শুভ গৃহপ্ৰৱেশ',
+    invited: (c) => `${c}ৰ নতুন ঘৰৰ গৃহপ্ৰৱেশলৈ আপোনাক সাদৰ নিমন্ত্ৰণ`,
+    familyLine: (_c, w) => `আনন্দেৰে আমি আপোনাক সপৰিয়ালে আমাৰ নতুন ঘৰৰ গৃহপ্ৰৱেশলৈ (${w}) নিমন্ত্ৰণ জনাইছোঁ।`,
+    metaTitle: (c) => `${c} — গৃহপ্ৰৱেশৰ নিমন্ত্ৰণ`, metaShareTitle: (c) => `${c}ৰ শুভ গৃহপ্ৰৱেশ 🏡`,
+    message: 'ঈশ্বৰৰ আশীৰ্বাদত আমাৰ নতুন ঘৰৰ গৃহপ্ৰৱেশ উপলক্ষে আপুনি সপৰিয়ালে আমন্ত্ৰিত',
+  },
+  or: {
+    names: [n('Gruha Prabesha', 'ଗୃହପ୍ରବେଶ', '॥ ଶୁଭ ଗୃହପ୍ରବେଶ ॥', 'ଗୃହପ୍ରବେଶ ପୂଜା'), n('Satyanarayan Puja', 'ସତ୍ୟନାରାୟଣ ପୂଜା', '॥ ଶୁଭ ଗୃହପ୍ରବେଶ ॥', 'ସତ୍ୟନାରାୟଣ ପୂଜା')],
+    meal: 'ଭୋଜି',
+    timeUntil: 'ଗୃହପ୍ରବେଶକୁ ବାକି ସମୟ', done: 'ଶୁଭ ଗୃହପ୍ରବେଶ ସମ୍ପନ୍ନ ♥', celebrations: 'ଗୃହପ୍ରବେଶ କାର୍ଯ୍ୟକ୍ରମ', ofLine: 'ଶୁଭ ଗୃହପ୍ରବେଶ',
+    invited: (c) => `${c}ଙ୍କ ନୂଆ ଘରର ଗୃହପ୍ରବେଶକୁ ଆପଣଙ୍କୁ ସାଦର ନିମନ୍ତ୍ରଣ`,
+    familyLine: (_c, w) => `ଆନନ୍ଦର ସହ ଆମେ ଆପଣଙ୍କୁ ସପରିବାର ଆମ ନୂଆ ଘରର ଗୃହପ୍ରବେଶକୁ (${w}) ନିମନ୍ତ୍ରଣ କରୁଛୁ।`,
+    metaTitle: (c) => `${c} — ଗୃହପ୍ରବେଶ ନିମନ୍ତ୍ରଣ`, metaShareTitle: (c) => `${c}ଙ୍କ ଶୁଭ ଗୃହପ୍ରବେଶ 🏡`,
+    message: 'ପ୍ରଭୁଙ୍କ କୃପାରୁ ଆମ ନୂଆ ଘରର ଗୃହପ୍ରବେଶ ଅବସରରେ ଆପଣ ସପରିବାର ସାଦର ନିମନ୍ତ୍ରିତ',
+  },
+  ta: {
+    names: [n('Pudhumanai Puguvizha', 'புதுமனை புகுவிழா', 'புதுமனை புகுவிழா', 'புதுமனை புகுவிழா'), n('Grahapravesam', 'கிரகப்பிரவேசம்', 'கிரகப்பிரவேசம்', 'கிரகப்பிரவேசம்'), n('Paal Kaaichal', 'பால் காய்ச்சுதல்', 'புதுமனை புகுவிழா', 'பால் காய்ச்சுதல்')],
+    meal: 'விருந்து',
+    timeUntil: 'புதுமனை புகுவிழாவுக்கு இன்னும்', done: 'புதுமனை புகுவிழா இனிதே நிறைவுற்றது ♥', celebrations: 'விழா நிகழ்வுகள்', ofLine: 'புதுமனை புகுவிழா',
+    invited: (c) => `${c} அவர்களின் புதுமனை புகுவிழாவிற்கு உங்களை அன்புடன் அழைக்கிறோம்`,
+    familyLine: (_c, w) => `எங்கள் புதிய இல்லத்தின் புதுமனை புகுவிழாவிற்கு (${w}) உங்களைக் குடும்பத்துடன் மகிழ்ச்சியுடன் அழைக்கிறோம்.`,
+    metaTitle: (c) => `${c} — புதுமனை புகுவிழா அழைப்பிதழ்`, metaShareTitle: (c) => `${c} — புதுமனை புகுவிழா 🏡`,
+    message: 'இறையருளால் எங்கள் புதிய இல்லத்தின் புதுமனை புகுவிழாவிற்கு உங்களைக் குடும்பத்துடன் அன்புடன் அழைக்கிறோம்',
+  },
+  te: {
+    names: [n('Gruhapravesam', 'గృహప్రవేశం', 'శుభ గృహప్రవేశం', 'గృహప్రవేశం'), n('Satyanarayana Vratam', 'సత్యనారాయణ వ్రతం', 'శుభ గృహప్రవేశం', 'సత్యనారాయణ వ్రతం')],
+    meal: 'విందు',
+    timeUntil: 'గృహప్రవేశానికి మిగిలిన సమయం', done: 'గృహప్రవేశం శుభంగా జరిగింది ♥', celebrations: 'గృహప్రవేశ కార్యక్రమాలు', ofLine: 'శుభ గృహప్రవేశం',
+    invited: (c) => `${c} గారి నూతన గృహప్రవేశానికి మీకు సాదర ఆహ్వానం`,
+    familyLine: (_c, w) => `ఆనందంతో మా నూతన గృహప్రవేశానికి (${w}) మిమ్మల్ని సకుటుంబ సమేతంగా ఆహ్వానిస్తున్నాము.`,
+    metaTitle: (c) => `${c} — గృహప్రవేశ ఆహ్వానం`, metaShareTitle: (c) => `${c} శుభ గృహప్రవేశం 🏡`,
+    message: 'భగవంతుని కృపతో మా నూతన గృహప్రవేశ శుభ సందర్భానికి మీరు సకుటుంబ సమేతంగా విచ్చేయగలరు',
+  },
+  kn: {
+    names: [n('Gruhapravesha', 'ಗೃಹಪ್ರವೇಶ', 'ಶುಭ ಗೃಹಪ್ರವೇಶ', 'ಗೃಹಪ್ರವೇಶ'), n('Vastu Shanti', 'ವಾಸ್ತು ಶಾಂತಿ', 'ವಾಸ್ತು ಶಾಂತಿ', 'ವಾಸ್ತು ಶಾಂತಿ ಪೂಜೆ'), n('Satyanarayana Puje', 'ಸತ್ಯನಾರಾಯಣ ಪೂಜೆ', 'ಶುಭ ಗೃಹಪ್ರವೇಶ', 'ಸತ್ಯನಾರಾಯಣ ಪೂಜೆ')],
+    meal: 'ಭೋಜನ',
+    timeUntil: 'ಗೃಹಪ್ರವೇಶಕ್ಕೆ ಉಳಿದ ಸಮಯ', done: 'ಶುಭ ಗೃಹಪ್ರವೇಶ ಸಂಪನ್ನ ♥', celebrations: 'ಗೃಹಪ್ರವೇಶದ ಕಾರ್ಯಕ್ರಮಗಳು', ofLine: 'ಶುಭ ಗೃಹಪ್ರವೇಶ',
+    invited: (c) => `${c} ಅವರ ನೂತನ ಗೃಹಪ್ರವೇಶಕ್ಕೆ ನಿಮಗೆ ಆತ್ಮೀಯ ಆಹ್ವಾನ`,
+    familyLine: (_c, w) => `ಸಂತೋಷದಿಂದ ನಮ್ಮ ನೂತನ ಗೃಹಪ್ರವೇಶಕ್ಕೆ (${w}) ನಿಮ್ಮನ್ನು ಕುಟುಂಬ ಸಮೇತ ಆಹ್ವಾನಿಸುತ್ತೇವೆ.`,
+    metaTitle: (c) => `${c} — ಗೃಹಪ್ರವೇಶ ಆಹ್ವಾನ`, metaShareTitle: (c) => `${c} ಶುಭ ಗೃಹಪ್ರವೇಶ 🏡`,
+    message: 'ದೇವರ ಕೃಪೆಯಿಂದ ನಮ್ಮ ನೂತನ ಗೃಹಪ್ರವೇಶದ ಶುಭ ಸಂದರ್ಭಕ್ಕೆ ತಾವು ಕುಟುಂಬ ಸಮೇತ ಆಗಮಿಸಬೇಕೆಂದು ವಿನಂತಿ',
+  },
+  ml: {
+    names: [n('Grihapravesham', 'ഗൃഹപ്രവേശം', 'ഗൃഹപ്രവേശം', 'ഗൃഹപ്രവേശം'), n('Paalukaachal', 'പാലുകാച്ചൽ', 'പാലുകാച്ചൽ', 'പാലുകാച്ചൽ')],
+    meal: 'സദ്യ',
+    timeUntil: 'ഗൃഹപ്രവേശത്തിന് ഇനി', done: 'ഗൃഹപ്രവേശം മംഗളമായി നടന്നു ♥', celebrations: 'ചടങ്ങുകൾ', ofLine: 'ഗൃഹപ്രവേശം',
+    invited: (c) => `${c} യുടെ പുതിയ വീടിന്റെ ഗൃഹപ്രവേശത്തിന് നിങ്ങളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു`,
+    familyLine: (_c, w) => `ഞങ്ങളുടെ പുതിയ വീടിന്റെ ഗൃഹപ്രവേശത്തിന് (${w}) നിങ്ങളെ കുടുംബസമേതം സന്തോഷത്തോടെ ക്ഷണിക്കുന്നു.`,
+    metaTitle: (c) => `${c} — ഗൃഹപ്രവേശ ക്ഷണം`, metaShareTitle: (c) => `${c} — ഗൃഹപ്രവേശം 🏡`,
+    message: 'ഈശ്വരാനുഗ്രഹത്താൽ ഞങ്ങളുടെ പുതിയ വീടിന്റെ ഗൃഹപ്രവേശത്തിന് നിങ്ങളെ കുടുംബസമേതം സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു',
+  },
+  ur: {
+    names: [n('Housewarming', 'نئے گھر کی دعوت', 'نئے گھر کی خوشی میں', 'نئے گھر کی دعوت'), n('Griha Pravesh', 'گرہ پرویش', 'شُبھ گرہ پرویش', 'گرہ پرویش')],
+    meal: 'ضیافت',
+    timeUntil: 'تقریب میں باقی وقت', done: 'نیا گھر مبارک ♥', celebrations: 'تقریبات', ofLine: 'نئے گھر کی خوشی',
+    invited: (c) => `${c} کے نئے گھر کی خوشی میں آپ کو دلی دعوت`,
+    familyLine: (_c, w) => `خوشی کے ساتھ ہم آپ کو اہلِ خانہ سمیت اپنے نئے گھر کی تقریب (${w}) میں مدعو کرتے ہیں۔`,
+    metaTitle: (c) => `${c} — نئے گھر کی دعوت`, metaShareTitle: (c) => `${c} کا نیا گھر 🏡`,
+    message: 'ہمارے نئے گھر کی خوشی میں آپ اہلِ خانہ سمیت تشریف لائیں',
+  },
+};
+
+/** The functions a new invite for an occasion starts with: the ceremony and a meal (same day). */
+export function occasionEvents(occasion: Exclude<Occasion, 'wedding'>, lang: LangCode, eventName: string, date: string) {
+  if (occasion === 'engagement') return engagementEvents(lang, eventName, date);
+  return [
+    { id: 'ev-gp', name: eventName, emoji: '🪔', date, time: '09:00', venue: '', mapUrl: '', note: '' },
+    { id: 'ev-meal', name: GRIHA_PRAVESH[lang].meal, emoji: '🍽️', date, time: '13:00', venue: '', mapUrl: '', note: '' },
+  ];
+}
+/** The message under the names on a new invite. */
+export const occasionMessage = (occasion: Exclude<Occasion, 'wedding'>, lang: LangCode) => occasionLang(occasion, lang).message ?? ENGAGEMENT_MESSAGE;
+
+/** The words for an occasion other than a wedding, in a language. */
+export function occasionLang(occasion: Exclude<Occasion, 'wedding'>, lang: LangCode): OccasionLang {
+  return occasion === 'engagement' ? ENGAGEMENT[lang] : GRIHA_PRAVESH[lang];
+}
+/** The emoji at the end of share messages. */
+export const OCCASION_EMOJI: Record<Occasion, string> = { wedding: '💍', engagement: '💍', 'griha-pravesh': '🏡' };
+
+/** Each occasion's words in the dashboard (English): its name, the date and day labels, and the two name fields. */
+export const OCCASION_INFO: Record<Occasion, { title: string; note: string; noun: string; people: [string, string]; placeholders: [string, string]; venue: string }> = {
+  wedding: { title: 'Wedding', note: 'Shaadi, vivah, nikah, Anand Karaj', noun: 'wedding', people: ["Groom's / partner's name", "Bride's / partner's name"], placeholders: ['Aarav', 'Meera'], venue: 'Main venue' },
+  engagement: { title: 'Engagement', note: 'Roka, Sagai, Mangni, ring ceremony', noun: 'engagement', people: ["Groom's / partner's name", "Bride's / partner's name"], placeholders: ['Aarav', 'Meera'], venue: 'Main venue' },
+  'griha-pravesh': { title: 'Griha Pravesh', note: 'Housewarming, Vastu Shanti, Gruhapravesam', noun: 'griha pravesh', people: ["Host's name", "Second host's name"], placeholders: ['Rohit', 'Priya'], venue: "New home's address" },
+};
+/** "Wedding date", "Griha pravesh date"… */
+export const dateLabel = (o: Occasion) => `${OCCASION_INFO[o].noun[0].toUpperCase()}${OCCASION_INFO[o].noun.slice(1)} date`;

@@ -23,7 +23,7 @@ import { SongPicker } from '@/components/video/SongPicker';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { EDITOR_TOUR } from '@/components/tour/tours';
 import { LinkSection } from '@/components/premium/LinkSection';
-import { ENGAGEMENT } from '@/lib/occasions';
+import { OCCASION_INFO, occasionLang, occasionOf, OCCASIONS } from '@/lib/occasions';
 import type { LangCode } from '@/lib/templates/languages';
 import { BlessingsOnInvite } from '@/components/blessings/BlessingsOnInvite';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
@@ -35,8 +35,12 @@ const contentOf = (d: InviteData) =>
 
 // Site origin for share links, read without a setState-in-effect.
 
-/** Engagement top lines in every language, once each. */
-const ENGAGEMENT_TOPS = [...new Map((Object.keys(ENGAGEMENT) as LangCode[]).flatMap((lang) => ENGAGEMENT[lang].names.map((n) => [n.top, { text: n.top, lang }] as const))).values()];
+/** Each occasion's top lines in every language, once each (weddings use BLESSING_SUGGESTIONS). */
+const LANG_CODES = LANGUAGES.map((l) => l.code as LangCode);
+const OCCASION_TOPS = Object.fromEntries(OCCASIONS.filter((o) => o !== 'wedding').map((o) => [o,
+  [...new Map(LANG_CODES.flatMap((lang) => occasionLang(o, lang).names.map((n) => [n.top, { text: n.top, lang }] as const))).values()]]));
+/** The top line's placeholder for each occasion. */
+const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥' } as const;
 
 export function InviteEditor({ id }: { id: string }) {
   const qc = useQueryClient();
@@ -277,15 +281,15 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
       {/* Unpaid: the "publish with Premium" offer. (Premium's short link is on the Share page.) */}
       {!draft.premium && <LinkSection invite={draft} />}
 
-      <Section title="The couple" tour="ed-couple">
+      <Section title={occasionOf(draft) === 'griha-pravesh' ? 'The hosts' : 'The couple'} tour="ed-couple">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="partner1" label="Partner 1" error={errors.partner1}><input {...text('partner1')} /></Field>
-          <Field id="partner2" label="Partner 2" error={errors.partner2}><input {...text('partner2')} /></Field>
+          <Field id="partner1" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 1' : 'Partner 1'} error={errors.partner1}><input {...text('partner1')} /></Field>
+          <Field id="partner2" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 2' : 'Partner 2'} error={errors.partner2}><input {...text('partner2')} /></Field>
           <Field id="blessing" label="Blessing (top line)">
             {/* Any language: suggestions in every script, or type your own. */}
-            <input {...text('blessing')} dir="auto" list="blessing-options" placeholder={draft.occasion === 'engagement' ? '॥ शुभ सगाई ॥' : '॥ शुभ विवाह ॥'} />
+            <input {...text('blessing')} dir="auto" list="blessing-options" placeholder={TOP_PLACEHOLDER[occasionOf(draft)]} />
             <datalist id="blessing-options">
-              {(draft.occasion === 'engagement' ? ENGAGEMENT_TOPS : BLESSING_SUGGESTIONS).map((b) => <option key={b.text} value={b.text}>{getLanguage(b.lang).name}</option>)}
+              {(occasionOf(draft) === 'wedding' ? BLESSING_SUGGESTIONS : OCCASION_TOPS[occasionOf(draft)]).map((b) => <option key={b.text} value={b.text}>{getLanguage(b.lang).name}</option>)}
             </datalist>
             <p className="mt-1 text-xs text-muted">Pick one in your language from the list, or type your own.</p>
           </Field>
@@ -295,17 +299,17 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
         </div>
       </Section>
 
-      <Section title={draft.occasion === 'engagement' ? 'Engagement day' : 'Wedding day'} tour="ed-day">
+      <Section title={`${OCCASION_INFO[occasionOf(draft)].title} day`} tour="ed-day">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="weddingDate" label="Date" error={errors.weddingDate}><input type="date" min={today} {...text('weddingDate')} /></Field>
           <Field id="weddingTime" label="Muhurat / time (for countdown)" error={errors.weddingTime}><input type="time" {...text('weddingTime')} /></Field>
-          <Field id="venue" label="Main venue"><input {...text('venue')} placeholder="The Leela Palace, Jaipur" /></Field>
+          <Field id="venue" label={OCCASION_INFO[occasionOf(draft)].venue}><input {...text('venue')} placeholder="The Leela Palace, Jaipur" /></Field>
           <Field id="city" label="City"><input {...text('city')} placeholder="Jaipur" /></Field>
         </div>
       </Section>
 
       <Section id="design" title="Design" tour="ed-design">
-        <TemplateBrowser mode="pick" pageSize={8} selected={draft.theme} onSelect={(theme) => update({
+        <TemplateBrowser mode="pick" pageSize={8} occasion={occasionOf(draft)} selected={draft.theme} onSelect={(theme) => update({
           theme,
           // Swap the top line to the new design's language, unless the couple wrote their own.
           ...(!draft.blessing.trim() || DEFAULT_BLESSINGS.has(draft.blessing.trim()) ? { blessing: getTemplate(theme).sample.blessing } : {}),

@@ -9,9 +9,9 @@
  * kind from `backdrop()` instead of the painting: everything else stays.
  */
 import type { Tradition } from '@/lib/templates/languages';
-import { ENGAGEMENT } from '@/lib/occasions';
+import { ENGAGEMENT, GRIHA_PRAVESH } from '@/lib/occasions';
 
-export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'general';
+export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'home' | 'general';
 
 // ---------------------------------------------------------------- which kind
 
@@ -21,6 +21,9 @@ const WORDS: [FnKind, string[]][] = [
   // Engagements: the names families use in every language (Roka, Sagai, साखरपुडा, நிச்சயதார்த்தம்…).
   ['engagement', [...new Set(['engagement', 'ring ceremony', 'roka', 'sagai', 'mangni', 'kurmai', 'chhenka', 'sakharpuda', 'nischitartham', 'nichayathartham',
     ...Object.values(ENGAGEMENT).flatMap((e) => e.names.flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 2)],
+  // A griha pravesh (the new home): गृह प्रवेश, புதுமனை புகுவிழா, housewarming… Its katha or puja stays a puja.
+  ['home', [...new Set(['griha pravesh', 'grih pravesh', 'gruhapravesh', 'gruh pravesh', 'gruhapravesam', 'grahapravesam', 'grihapravesham', 'housewarming', 'house warming', 'vastu', 'paalukaachal', 'paal kaaichal',
+    ...Object.values(GRIHA_PRAVESH).flatMap((e) => e.names.filter((x) => !/katha|puja|puje|vrat|path/i.test(x.label)).flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 3)],
   ['haldi', ['haldi', 'haldhi', 'halad', 'pithi', 'peethi', 'mayian', 'maiyan', 'manjal', 'nalugu', 'holud', 'halud', 'ubtan', 'हल्दी', 'हलदी', 'हळद', 'पीठी', 'उबटन', 'ਹਲਦੀ', 'ਮਾਈਆਂ', 'হলুদ', 'হলদি', 'હલદી', 'પીઠી', 'ହଳଦୀ', 'மஞ்சள்', 'పసుపు', 'ಅರಿಶಿನ', 'ಹಳದಿ', 'മഞ്ഞൾ', 'ہلدی', 'مایوں']],
   ['mehndi', ['mehndi', 'mehendi', 'mehandi', 'mehedi', 'henna', 'मेहंदी', 'मेहँदी', 'मेंहदी', 'मेहेंदी', 'ਮਹਿੰਦੀ', 'ਮਹਿੰਦੀ', 'মেহেন্দি', 'মেহেদি', 'મહેંદી', 'ମେହେନ୍ଦି', 'மெஹந்தி', 'மருதாணி', 'మెహందీ', 'గోరింటాకు', 'ಮೆಹಂದಿ', 'മെഹന്തി', 'മൈലാഞ്ചി', 'مہندی']],
   ['sangeet', ['sangeet', 'sangeeth', 'sangit', 'garba', 'dandiya', 'raas', 'jaggo', 'jago', 'music', 'dance', 'dj night', 'संगीत', 'गरबा', 'डांडिया', 'ਸੰਗੀਤ', 'ਜਾਗੋ', 'সঙ্গীত', 'সংগীত', 'સંગીત', 'ગરબા', 'દાંડિયા', 'ସଙ୍ଗୀତ', 'சங்கீத்', 'సంగీత్', 'ಸಂಗೀತ', 'സംഗീത്', 'سنگیت']],
@@ -372,9 +375,50 @@ function paintEngagement(c: C) {
   c.restore();
 }
 
+/** The new home: an open doorway glowing from inside, a toran above, kalash, diyas and a rangoli at the threshold. */
+function paintHome(c: C) {
+  const R = rng(73);
+  const bg = c.createLinearGradient(0, 0, 0, BACK_H); bg.addColorStop(0, '#3a1a08'); bg.addColorStop(0.6, '#7a3a12'); bg.addColorStop(1, '#2a1006');
+  c.fillStyle = bg; c.fillRect(0, 0, BACK_W, BACK_H);
+  const L = 210, Rt = 590, T = 300, B = 1040;
+  const arch = () => { c.beginPath(); c.moveTo(L, B); c.lineTo(L, T + 120); c.quadraticCurveTo(L, T, 400, T - 30); c.quadraticCurveTo(Rt, T, Rt, T + 120); c.lineTo(Rt, B); c.closePath(); };
+  // Carved wooden frame, then the lit room inside.
+  c.save(); c.translate(400, (T + B) / 2); c.scale(1.16, 1.07); c.translate(-400, -(T + B) / 2); arch(); c.fillStyle = '#5a3218'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#e8b64a'; c.stroke(); c.restore();
+  arch(); const room = c.createRadialGradient(400, 780, 40, 400, 700, 520); room.addColorStop(0, '#ffe2a0'); room.addColorStop(0.4, '#d9862e'); room.addColorStop(1, '#3a1606'); c.fillStyle = room; c.fill();
+  // Doors swung open.
+  for (const [x, d] of [[L, 1], [Rt, -1]] as const) {
+    c.fillStyle = '#6a3a1c'; c.beginPath(); c.moveTo(x, B); c.lineTo(x, T + 120); c.lineTo(x + d * 46, T + 160); c.lineTo(x + d * 46, B - 24); c.closePath(); c.fill();
+    c.fillStyle = '#e8b64a'; for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(x + d * 23, T + 210 + k * 140, 5, 0, TAU); c.fill(); }
+  }
+  // Toran of mango leaves and marigolds over the door.
+  for (let i = 0; i < 13; i++) {
+    const x = L - 30 + i * ((Rt - L + 60) / 12);
+    c.fillStyle = i % 2 ? '#2f7d32' : '#3f9a3a'; c.beginPath(); c.moveTo(x - 13, T - 40); c.quadraticCurveTo(x, T + 40, x, T + 50); c.quadraticCurveTo(x, T + 40, x + 13, T - 40); c.fill();
+  }
+  garlandRow(c, L - 50, Rt + 50, T - 44, 17, ['#ff8a00', '#ffc400'], R);
+  // Floor, rangoli and diyas at the threshold; a brass kalash on each side.
+  c.fillStyle = '#2a1006'; c.fillRect(0, B, BACK_W, BACK_H - B);
+  c.save(); c.translate(400, B + 120); c.scale(1, 0.34);
+  ['#ffd23f', '#e53935', '#ffffff', '#ff8a00', '#43a047'].forEach((col, ring) => {
+    const rr = 260 - ring * 46;
+    c.fillStyle = col; for (let i = 0; i < 22; i++) { const a = (i / 22) * TAU + ring * 0.14; c.beginPath(); c.ellipse(Math.cos(a) * rr, Math.sin(a) * rr, 30, 20, a, 0, TAU); c.fill(); }
+  });
+  c.restore();
+  for (const x of [110, 690]) {
+    c.save(); c.translate(x, B + 10);
+    for (let i = -2; i <= 2; i++) { c.save(); c.rotate(i * 0.32); c.fillStyle = i % 2 ? '#2f7d32' : '#43a047'; c.beginPath(); c.ellipse(0, -150, 12, 44, 0, 0, TAU); c.fill(); c.restore(); }
+    c.fillStyle = '#8d5a2b'; c.beginPath(); c.ellipse(0, -140, 28, 33, 0, 0, TAU); c.fill();
+    const kg = c.createLinearGradient(-70, 0, 70, 0); kg.addColorStop(0, '#9a5a10'); kg.addColorStop(0.45, '#ffd76a'); kg.addColorStop(1, '#9a5a10');
+    c.fillStyle = kg; c.beginPath(); c.moveTo(-34, -108); c.lineTo(34, -108); c.quadraticCurveTo(90, -50, 56, 0); c.lineTo(-56, 0); c.quadraticCurveTo(-90, -50, -34, -108); c.fill();
+    c.restore();
+  }
+  for (let i = 0; i < 7; i++) diya(c, 160 + i * 80, B + 250 + (i % 2) * 14);
+  vignette(c, 0.5);
+}
+
 const PAINT: Record<FnKind, (c: C) => void> = {
   haldi: paintHaldi, mehndi: paintMehndi, sangeet: paintSangeet, puja: paintPuja,
-  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, general: paintGeneral,
+  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, home: paintHome, general: paintGeneral,
 };
 const painted = new Map<FnKind, HTMLCanvasElement>();
 

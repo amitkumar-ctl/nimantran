@@ -1,8 +1,9 @@
+import type { Occasion } from './occasions';
 import type { CSSProperties } from 'react';
 import { FEATURED, FEATURED_IDS, type FeaturedId } from './templates/featured';
 import { buildGenerated, FAMILY, generatedIds, hash } from './templates/generator';
 import { ORNAMENTS, FRAMES } from './templates/parts';
-import { buildStyled, styledIds } from './templates/styles';
+import { buildStyled, styledIds, STYLES } from './templates/styles';
 import { getLanguage, LANGUAGES, type LangCode } from './templates/languages';
 import type { Category, Layout, TemplateInfo } from './templates/types';
 
@@ -94,7 +95,13 @@ export type TemplateFilters = {
   layout?: Layout;
   /** Wedding tradition of a styled design. */
   culture?: string;
+  /** The occasion the designs are for (default: weddings, which engagements share). */
+  occasion?: Occasion;
 };
+
+/** Whether a design is offered for an occasion: occasion looks only for theirs, every other design for weddings and engagements. */
+export const forOccasion = (t: TemplateInfo, occasion: Occasion = 'wedding') =>
+  (t.occasion ?? null) === (occasion === 'wedding' || occasion === 'engagement' ? null : occasion);
 
 /** Extra spellings people type, mapped onto words in our tags. */
 const SYNONYMS: Record<string, string[]> = {
@@ -130,7 +137,8 @@ export const queryTokens = (q: string) =>
 
 export function matchesFilters(t: TemplateInfo, f: TemplateFilters) {
   // Crest and border filters only describe the classic look.
-  return (!f.category || t.category === f.category)
+  return forOccasion(t, f.occasion)
+    && (!f.category || t.category === f.category)
     && (!f.family || colourFamily(t) === f.family)
     && (!f.ornament || (t.layout === 'classic' && t.ornament === f.ornament))
     && (!f.frame || (t.layout === 'classic' && t.frame === f.frame))
@@ -169,6 +177,12 @@ export function searchTemplates(query: string, filters: TemplateFilters = {}): T
     scored.push({ t, score, i });
   });
   return scored.sort((a, b) => b.score - a.score || a.i - b.i).map((s) => s.t);
+}
+
+/** An occasion's first design (its first look, in that look's first colours) among those matching the filters. */
+export function firstDesign(occasion: Occasion, filters: TemplateFilters = {}): Theme | undefined {
+  const rank = (t: TemplateInfo) => { const i = STYLES.findIndex((s) => s.id === t.layout); return i * 100 + (STYLES[i]?.palettes.findIndex((p) => t.id.endsWith(`-${p.id}`)) ?? 99); };
+  return searchTemplates('', { ...filters, occasion }).sort((a, b) => rank(a) - rank(b))[0]?.id;
 }
 
 /** Language of a design (for headings in that language). */

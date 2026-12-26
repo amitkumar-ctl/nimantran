@@ -10,13 +10,19 @@ import {
 } from '@/lib/themes';
 import { ORNAMENTS } from '@/lib/templates/parts';
 import { getCulture, LANGUAGES, scriptProps } from '@/lib/templates/languages';
-import { LAYOUTS } from '@/lib/templates/styles';
+import { getStyle, LAYOUTS } from '@/lib/templates/styles';
+import type { Occasion } from '@/lib/occasions';
 import { colourName, groupLooks, lookName, type Look } from '@/lib/templates/looks';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 
 type BrowseProps = { mode?: 'browse'; initialQuery?: string; syncUrl?: boolean };
 type PickProps = { mode: 'pick'; selected: Theme; onSelect: (id: Theme) => void; names?: [string, string]; initialFilters?: TemplateFilters; cultureLabel?: string };
-type Props = (BrowseProps | PickProps) & { pageSize?: number; className?: string };
+type Props = (BrowseProps | PickProps) & { pageSize?: number; className?: string; occasion?: Occasion };
+
+/** The occasions with designs of their own, for the catalogue's switch (engagements use the wedding designs). */
+const DESIGN_OCCASIONS: { id: Occasion; name: string }[] = [{ id: 'wedding', name: 'Weddings & engagements' }, { id: 'griha-pravesh', name: 'Griha Pravesh' }];
+/** A look's occasion (none = weddings and engagements). */
+const lookFor = (layout: string, occasion: Occasion) => (getStyle(layout)?.occasion ?? null) === (occasion === 'wedding' || occasion === 'engagement' ? null : occasion);
 
 const SUGGESTIONS = ['envelope', 'bollywood', 'palace', 'tamil', 'bengali', 'nikah', 'punjabi', 'art deco', 'watercolour', 'red', 'pastel', 'haldi'];
 
@@ -29,19 +35,22 @@ export function TemplateBrowser(props: Props) {
   const [showFilters, setShowFilters] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const selectedId = props.mode === 'pick' ? props.selected : null;
+  // Which occasion's designs: fixed when picking for an invite, switchable in the catalogue.
+  const [browseOccasion, setBrowseOccasion] = useState<Occasion>(props.occasion ?? 'wedding');
+  const occasion = picking ? props.occasion ?? 'wedding' : browseOccasion;
   const results = useMemo(() => {
-    const found = searchTemplates(deferredQuery, filters);
+    const found = searchTemplates(deferredQuery, { ...filters, occasion });
     // When picking, keep the current design first while nothing is searched.
     if (!selectedId || deferredQuery || Object.values(filters).some(Boolean)) return found;
     const sel = getTemplate(selectedId);
     return [sel, ...found.filter((t) => t.id !== sel.id)];
-  }, [deferredQuery, filters, selectedId]);
+  }, [deferredQuery, filters, selectedId, occasion]);
 
   // Colourways of the same look share one card (with colour dots).
   const looks = useMemo(() => groupLooks(results), [results]);
 
   // "Show more" count resets whenever the search changes (no effect needed).
-  const key = `${deferredQuery}|${JSON.stringify(filters)}`;
+  const key = `${deferredQuery}|${occasion}|${JSON.stringify(filters)}`;
   const [shown, setShown] = useState({ key, n: pageSize });
   const visible = shown.key === key ? shown.n : pageSize;
 
@@ -79,6 +88,13 @@ export function TemplateBrowser(props: Props) {
         </button>
       </div>
 
+      {!picking && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm" role="group" aria-label="Designs for">
+          <span className="text-muted">Designs for:</span>
+          {DESIGN_OCCASIONS.map((o) => <Chip nowrap key={o.id} on={browseOccasion === o.id} onClick={() => { setBrowseOccasion(o.id); setFilters((f) => ({ lang: f.lang })); }}>{o.name}</Chip>)}
+        </div>
+      )}
+
       {/* Language is the first thing most families decide, so it's always on show. */}
       {/* w-0 + min-w-full: the row scrolls sideways instead of making the page wider. */}
       <div className="mt-3 flex w-0 min-w-full gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Language">
@@ -97,7 +113,7 @@ export function TemplateBrowser(props: Props) {
         <p className="mt-3 text-sm">Selected: <strong className="text-maroon-900">{getTemplate(selectedId).name}</strong></p>
       )}
 
-      {!query && !anyFilter && (
+      {!query && !anyFilter && occasion === 'wedding' && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
           <span className="text-muted">Try:</span>
           {SUGGESTIONS.map((s) => <button key={s} type="button" className="chip bg-white hover:border-gold" onClick={() => changeQuery(s)}>{s}</button>)}
@@ -107,7 +123,7 @@ export function TemplateBrowser(props: Props) {
       {showFilters && (
         <div className="mt-3 space-y-3 rounded-2xl border border-line bg-white p-4">
           <FilterRow label="Look">
-            {LAYOUTS.map((l) => <Chip key={l.id} on={filters.layout === l.id} onClick={() => toggle('layout', l.id)}>{l.name}</Chip>)}
+            {LAYOUTS.filter((l) => lookFor(l.id, occasion)).map((l) => <Chip key={l.id} on={filters.layout === l.id} onClick={() => toggle('layout', l.id)}>{l.name}</Chip>)}
           </FilterRow>
           <FilterRow label="Style">
             {CATEGORIES.map((c) => <Chip key={c} on={filters.category === c} onClick={() => toggle('category', c)}>{c}</Chip>)}
@@ -117,9 +133,12 @@ export function TemplateBrowser(props: Props) {
             <Chip on={filters.tone === 'light'} onClick={() => toggle('tone', 'light')}>Light background</Chip>
             <Chip on={filters.tone === 'dark'} onClick={() => toggle('tone', 'dark')}>Rich / dark</Chip>
           </FilterRow>
-          <FilterRow label="Motif">
-            {ORNAMENTS.map((o) => <Chip key={o.id} on={filters.ornament === o.id} onClick={() => toggle('ornament', o.id)}>{o.name}</Chip>)}
-          </FilterRow>
+          {/* Motifs describe the classic crest designs, which are for weddings. */}
+          {occasion === 'wedding' && (
+            <FilterRow label="Motif">
+              {ORNAMENTS.map((o) => <Chip key={o.id} on={filters.ornament === o.id} onClick={() => toggle('ornament', o.id)}>{o.name}</Chip>)}
+            </FilterRow>
+          )}
           <FilterRow label="Names">
             <Chip on={filters.nameStyle === 'script'} onClick={() => toggle('nameStyle', 'script')}>Calligraphy</Chip>
             <Chip on={filters.nameStyle === 'serif'} onClick={() => toggle('nameStyle', 'serif')}>Engraved capitals</Chip>
@@ -132,7 +151,7 @@ export function TemplateBrowser(props: Props) {
         {results.length
           ? <>{looks.length.toLocaleString('en-IN')} look{looks.length === 1 ? '' : 's'}{results.length > looks.length && <> in {results.length.toLocaleString('en-IN')} colourways</>}</>
           : 'No designs match.'}
-        {filters.culture && <> for {(props.mode === 'pick' && props.cultureLabel) || getCulture(filters.culture)?.name} weddings</>}
+        {filters.culture && <> for {(props.mode === 'pick' && props.cultureLabel) || getCulture(filters.culture)?.name} {occasion === 'wedding' || occasion === 'engagement' ? 'weddings' : 'families'}</>}
         {filters.lang && <> in {LANGUAGES.find((l) => l.code === filters.lang)?.name}</>}
         {(query || anyFilter) && results.length > 0 && <> · <button type="button" className="underline" onClick={() => { changeQuery(''); setFilters({}); }}>show all designs</button></>}
       </p>

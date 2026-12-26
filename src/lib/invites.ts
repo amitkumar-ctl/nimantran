@@ -1,3 +1,4 @@
+import { occasionOf } from './occasions';
 import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { cacheLife, cacheTag } from 'next/cache';
@@ -48,7 +49,7 @@ export function toInviteData(doc: InviteLike): InviteData {
     blessingsEnabled: d.blessingsEnabled !== false,
     guestLang: d.guestLang ?? '',
     tradition: d.tradition ?? '',
-    occasion: d.occasion === 'engagement' ? 'engagement' : 'wedding',
+    occasion: occasionOf(d),
     animated: d.animated !== false,
     song: d.song?.url ? { url: `/api/invites/${d._id.toString()}/song?v=${new Date(d.song.at ?? 0).getTime()}`, name: d.song.name ?? '', seconds: d.song.seconds ?? 28 } : null,
     photos: {

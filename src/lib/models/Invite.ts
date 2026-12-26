@@ -1,3 +1,4 @@
+import { OCCASIONS } from '../occasions';
 import { Schema, model, models, type InferSchemaType, type Model } from 'mongoose';
 import { DEFAULT_THEME, isTheme } from '@/lib/themes';
 
@@ -21,7 +22,7 @@ const inviteSchema = new Schema(
     slug: { type: String, required: true, unique: true },
     published: { type: Boolean, default: false },
     /** What the invite is for: a wedding (default) or an engagement (Roka, Sagai…). */
-    occasion: { type: String, enum: ['wedding', 'engagement'], default: 'wedding' },
+    occasion: { type: String, enum: OCCASIONS as unknown as string[], default: 'wedding' },
     theme: { type: String, default: DEFAULT_THEME, validate: { validator: isTheme, message: 'Unknown design' } },
     partner1: { type: String, required: true },
     partner2: { type: String, required: true },

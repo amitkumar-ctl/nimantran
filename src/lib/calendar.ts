@@ -1,3 +1,4 @@
+import { OCCASION_INFO, occasionOf } from './occasions';
 import type { InviteData } from './types';
 import type { InviteEvent } from './validation';
 
@@ -76,7 +77,7 @@ function fold(line: string) {
 
 export function buildIcs(invite: InviteData, events: InviteEvent[], link: string, now = new Date()) {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nimantran//Wedding invitation//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    `X-WR-CALNAME:${escapeText(`${invite.partner1} & ${invite.partner2} ${invite.occasion === 'engagement' ? 'engagement' : 'wedding'}`)}`];
+    `X-WR-CALNAME:${escapeText(`${invite.partner1} & ${invite.partner2} ${OCCASION_INFO[occasionOf(invite)].noun}`)}`];
   for (const ev of events) {
     const w = eventWindow(ev);
     lines.push(
