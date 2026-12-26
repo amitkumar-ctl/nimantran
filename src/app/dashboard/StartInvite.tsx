@@ -68,10 +68,19 @@ function Native({ code, className = '' }: { code: LangCode; className?: string }
   return <span lang={sp.lang} dir={sp.dir} className={`${sp.className} ${className}`}>{l.native}</span>;
 }
 
-export function StartInvite({ template }: { template: Theme | null }) {
+/** The first question: the occasion, unless it was chosen already (a home page card). */
+function firstStep(template: Theme | null, occasion: Occasion | null): Step {
+  if (!occasion) return 'occasion';
+  // With a design picked too, its tradition is known: straight to the engagement's name, or the details.
+  if (template) return occasion === 'engagement' ? 'name' : 'details';
+  return 'tradition';
+}
+
+export function StartInvite({ template, occasion = null }: { template: Theme | null; occasion?: Occasion | null }) {
   // Arriving with a design already picked (Designs page): its tradition is known, so after the occasion go to the details.
-  const [step, setStepState] = useState<Step>('occasion');
-  const [a, setA] = useState<Answers>({});
+  const first = firstStep(template, occasion);
+  const [step, setStepState] = useState<Step>(first);
+  const [a, setA] = useState<Answers>(occasion ? { occasion } : {});
 
   // Each step is a history entry, so the phone's back button goes back a question, not off the page.
   useEffect(() => {
@@ -110,12 +119,12 @@ export function StartInvite({ template }: { template: Theme | null }) {
     go('language');
   }
 
-  const STEPS = ALL_STEPS.filter((s) => (s.id !== 'name' || engagement) && (!template || ['occasion', 'name', 'details'].includes(s.id)));
+  const STEPS = ALL_STEPS.filter((s) => (s.id !== 'name' || engagement) && (s.id !== 'occasion' || !occasion) && (!template || ['occasion', 'name', 'details'].includes(s.id)));
   const index = STEPS.findIndex((s) => s.id === step);
   const skippedCommunity = a.tradition?.communities.length === 1;
-  const back = () => window.history.back();
   // On the first question, Back leaves the page (to wherever the visitor came from, else home).
   const leave = () => (window.history.length > 1 ? window.history.back() : goToPage('/'));
+  const back = step === first ? leave : () => window.history.back();
   // The engagement's name is suggested in the guests' language (the design's, if they skipped ahead).
   const nameLang: LangCode = a.lang ?? (template ? getLanguage(getTemplate(template).lang).code : 'en');
 
@@ -218,7 +227,7 @@ export function StartInvite({ template }: { template: Theme | null }) {
               {a.tradition && <span className="chip">{a.tradition.name}</span>}
               {a.community && <span className="chip">{a.community.name}</span>}
               {a.lang && <span className="chip">Guests read <Native code={a.lang} className="ml-1" /></span>}
-              <button type="button" className="ml-auto text-maroon underline underline-offset-2" onClick={() => { setA({}); go('occasion'); }}>Change</button>
+              <button type="button" className="ml-auto text-maroon underline underline-offset-2" onClick={() => { setA(occasion ? { occasion } : {}); go(first); }}>Change</button>
             </div>
           )}
           <CreateInviteCard key={`${template}-${a.occasion}-${a.community?.culture}-${a.lang}-${a.name?.top}`} template={template} answers={a} />

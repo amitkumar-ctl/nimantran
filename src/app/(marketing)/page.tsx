@@ -6,6 +6,7 @@ import { BookHeart, CalendarHeart, Mail, Clapperboard, HeartHandshake, IdCard, I
 import { site, absoluteUrl, ogImage } from '@/config/site';
 import { FEATURED_IDS, getTemplate, templateCount } from '@/lib/themes';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
+import { OccasionCards } from '@/components/marketing/OccasionCards';
 import { InviteMaker } from '@/components/marketing/InviteMaker';
 import { Trust } from '@/components/marketing/Trust';
 import { Diya, Garland, Petals } from '@/components/marketing/Festive';
@@ -99,6 +100,8 @@ export default function HomePage() {
           <InviteMaker />
         </div>
       </section>
+
+      <OccasionCards />
 
       {/* ── What guests get from the one link ── */}
       <section className="bg-maroon-900 py-16 text-cream sm:py-20" aria-labelledby="guests-title">
