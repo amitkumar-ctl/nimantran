@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { HeroPlanChip, HomePricing } from '@/components/marketing/PlanBits';
 import Link from 'next/link';
-import { BookHeart, CalendarHeart, Clapperboard, HeartHandshake, IdCard, IndianRupee, Languages, MapPin, MessageCircleHeart, Music2, Pencil, Share2, Sparkles, Timer, Users } from 'lucide-react';
+import { BookHeart, CalendarHeart, Mail, Clapperboard, HeartHandshake, IdCard, IndianRupee, Languages, MapPin, MessageCircleHeart, Music2, Pencil, Share2, Sparkles, Timer, Users } from 'lucide-react';
 import { site, absoluteUrl, ogImage } from '@/config/site';
 import { FEATURED_IDS, getTemplate, templateCount } from '@/lib/themes';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
-import { HeroPhone } from '@/components/marketing/HeroPhone';
+import { InviteMaker } from '@/components/marketing/InviteMaker';
 import { Diya, Garland, Petals } from '@/components/marketing/Festive';
 import { RevealOnScroll } from '@/components/marketing/RevealOnScroll';
 import { JsonLd } from '@/components/marketing/JsonLd';
@@ -25,12 +25,21 @@ const FEATURES = [
   { icon: IndianRupee, title: 'UPI shagun', text: 'Relatives who can’t attend can bless you through any UPI app, straight from the invite.' },
   { icon: Timer, title: 'Live countdown', text: 'A countdown to your muhurat builds excitement every time guests open the link.' },
   { icon: Share2, title: 'Made for WhatsApp', text: 'A rich preview card with your names and date appears when you share the link.' },
-  { icon: Clapperboard, title: 'Video invite for WhatsApp', text: 'A short film of your own invite design, with your photos, your song and each function in turn, for WhatsApp Status and chats. Sent with your link so guests can reply.' },
-  { icon: Music2, title: 'Animated invite with your song', text: 'Guests open your invite with doors parting, falling petals and a part of your favourite song.' },
+  { icon: Clapperboard, title: 'Video invite for WhatsApp', text: 'A short film that opens with a diya and your own invite design, with your photos, your song and a moment for each function (a haldi splash, henna drawing itself, seven pheras, fireworks), for WhatsApp Status and chats. Sent with your link so guests can reply.' },
+  { icon: Music2, title: 'An envelope that opens', text: 'Guests get a sealed envelope with their family’s name. The wax seal cracks, the card rises and your names write themselves, with falling petals. Add your song for guests to play.' },
   { icon: Languages, title: 'In 14 Indian languages', text: 'Hindi, Bhojpuri, Marathi, Gujarati, Punjabi, Bengali, Assamese, Odia, Tamil, Telugu, Kannada, Malayalam, Urdu and English, with words for every tradition.' },
   { icon: IdCard, title: 'A card for every family', text: 'Each family gets a card with their name and a personal link that greets them, in the language they read.' },
   { icon: BookHeart, title: 'Shagun register', text: 'UPI shagun, cash envelopes and gifts in one register. Cousins at the gift table can add envelopes from their phones.' },
   { icon: HeartHandshake, title: 'Voice & video blessings', text: 'Guests who can’t come record a blessing from the invite. Keep them forever, and play Dadi ji’s blessing for every guest.' },
+];
+
+/** What a guest does with the one link, in order. */
+const GUEST_STEPS = [
+  { icon: Mail, title: 'Open the envelope', text: 'Addressed to their family; the wax seal cracks and your names write themselves.' },
+  { icon: CalendarHeart, title: 'See every function', text: 'Haldi to reception, with times and a map for each venue.' },
+  { icon: Users, title: 'Reply in a tap', text: 'You see who’s coming to each function, and how many.' },
+  { icon: HeartHandshake, title: 'Send blessings', text: 'A voice or video blessing, kept for you in a blessings book.' },
+  { icon: IndianRupee, title: 'Give shagun', text: 'Straight to your UPI, if you add it.' },
 ];
 
 const STEPS = [
@@ -82,25 +91,29 @@ export default function HomePage() {
         <div className="pointer-events-none absolute -top-40 -right-40 h-[520px] w-[520px] rounded-full bg-gold-200/30 blur-3xl" />
         <Garland />
         <Petals />
-        <div className="container-page relative grid items-center gap-12 pt-20 pb-12 sm:pt-24 sm:pb-16 lg:grid-cols-[1.1fr_1fr] lg:pt-28 lg:pb-24">
-          <div className="animate-fade-up">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-maroon">
-              <Diya className="h-4 w-4" /> <Suspense fallback="Ready in 5 minutes"><HeroPlanChip /></Suspense>
-            </p>
-            <h1 className="font-display text-5xl font-semibold leading-[1.05] text-maroon-900 sm:text-6xl lg:text-7xl">
-              Your wedding invitation, <span className="font-script font-normal text-gold">beautifully</span> online
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-ink/80">
-              Create a wedding invitation website with every function, venue maps, RSVP and UPI shagun, plus a video invite in your
-              design, in 14 Indian languages. Then share it in one WhatsApp message.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/signup" className="btn btn-primary btn-shine animate-glow px-7 py-4 text-base">Start designing free</Link>
-              <Link href="/templates" className="btn btn-outline px-7 py-4 text-base">See designs</Link>
-            </div>
-            <p className="mt-4 text-sm text-muted">No app for guests · Edit anytime · Works on every phone</p>
-          </div>
-          <HeroPhone total={templateCount().toLocaleString('en-IN')} />
+        <div className="container-page relative pt-20 pb-12 sm:pt-24 sm:pb-16 lg:pt-24 lg:pb-20">
+          <p className="mb-4 inline-flex animate-fade-up items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-maroon">
+            <Diya className="h-4 w-4" /> <Suspense fallback="Ready in 5 minutes"><HeroPlanChip /></Suspense>
+          </p>
+          <InviteMaker />
+        </div>
+      </section>
+
+      {/* ── What guests get from the one link ── */}
+      <section className="bg-maroon-900 py-16 text-cream sm:py-20" aria-labelledby="guests-title">
+        <div className="container-page">
+          <h2 id="guests-title" className="font-display text-4xl font-semibold text-gold-200 sm:text-5xl">One link. Everything your guests need.</h2>
+          <p className="mt-3 max-w-2xl text-lg text-cream/80">Send it on WhatsApp once. Each family opens it in their own language and finds all of this.</p>
+          <ol className="relative mt-12 grid gap-8 md:grid-cols-5 md:gap-4">
+            <span aria-hidden="true" className="absolute top-7 right-[8%] left-[8%] hidden h-px bg-gradient-to-r from-transparent via-gold to-transparent md:block" />
+            {GUEST_STEPS.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} data-reveal data-reveal-delay={i * 110} className="relative grid grid-cols-[56px_1fr] items-center gap-x-4 md:block md:text-center">
+                <span className="row-span-2 grid h-14 w-14 place-items-center rounded-full border border-gold bg-maroon-900 text-gold-200 md:mx-auto md:mb-4"><Icon className="h-6 w-6" /></span>
+                <h3 className="font-display text-2xl font-semibold text-cream">{title}</h3>
+                <p className="text-cream/70">{text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

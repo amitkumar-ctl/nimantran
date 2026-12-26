@@ -14,7 +14,8 @@ export type EventSet =
  * the others are complete layouts of their own (see components/invite/styles).
  */
 export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'filmy' | 'lifafa' | 'kovil' | 'jaali'
-  | 'warli' | 'madhubani' | 'phulkari' | 'chikan' | 'mandap' | 'haveli' | 'pichwai' | 'monogram';
+  | 'warli' | 'madhubani' | 'phulkari' | 'chikan' | 'mandap' | 'haveli' | 'pichwai' | 'monogram'
+  | 'sheesh' | 'chinar' | 'banarasi';
 export type Category = 'Traditional' | 'Regional' | 'Pastel & modern' | 'Destination';
 
 export type Colors = {

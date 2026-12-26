@@ -274,6 +274,45 @@ export const STYLES: StyleInfo[] = [
       pal('blush', 'Blush & Rose Gold', 'Pink', false, ['blush', 'pink', 'rose gold', 'pastel'], { heroFrom: '#f3dcd6', heroVia: '#f8e7e2', heroTo: '#fcf1ee', heroText: '#4a2a28', accent: '#b5745e', primary: '#7a3f36', heading: '#6a3830', surface: '#fdf7f5', chip: 'rgba(74,42,40,.06)', alt: '#8a5040', deep: '#4a2a28' }),
     ],
   },
+  {
+    id: 'sheesh', name: 'Sheesh Mahal', tagline: 'A palace hall of mirror work',
+    description: 'A Sheesh Mahal: walls of little diamond mirrors that catch the light as a sheen sweeps across them and single mirrors twinkle. Your names sit inside a tall Mughal arch outlined in gold and studded with mirrors; each function has its own mirrored arch.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Palace, Rajasthani and evening weddings, nikah and receptions',
+    words: ['sheesh mahal', 'sheesh', 'mirror', 'mirror work', 'palace', 'mughal', 'arch', 'royal', 'glamorous', 'night', 'animated', 'sparkle', 'amer'],
+    cultures: '*',
+    palettes: [
+      pal('teal', 'Peacock Teal', 'Blue & teal', true, ['teal', 'peacock', 'blue', 'green'], { heroFrom: '#071a1d', heroVia: '#0d2a2e', heroTo: '#14393d', heroText: '#f6e7c1', accent: '#d6b464', primary: '#0f4a4f', heading: '#0d3a3e', surface: '#f3f5f2', chip: 'rgba(246,231,193,.08)', alt: '#bcd3d6', deep: '#031012' }),
+      pal('plum', 'Royal Plum', 'Purple', true, ['plum', 'purple', 'royal', 'wine'], { heroFrom: '#1a0820', heroVia: '#2b0d2e', heroTo: '#3d1640', heroText: '#f7e8cf', accent: '#e0bd6a', primary: '#5a1a5e', heading: '#3d1640', surface: '#f7f2f6', chip: 'rgba(247,232,207,.08)', alt: '#d9c6dc', deep: '#0d0410' }),
+      pal('ruby', 'Ruby Hall', 'Red', true, ['ruby', 'red', 'maroon', 'lal'], { heroFrom: '#24060c', heroVia: '#3a0a12', heroTo: '#561420', heroText: '#fbecd3', accent: '#e6bf68', primary: '#7a1626', heading: '#561420', surface: '#fbf3ef', chip: 'rgba(251,236,211,.08)', alt: '#e8cfc8', deep: '#120306' }),
+      pal('noir', 'Black & Silver', 'Black & grey', true, ['black', 'silver', 'noir', 'modern'], { heroFrom: '#080808', heroVia: '#111111', heroTo: '#1c1c1c', heroText: '#f0f0f0', accent: '#cfd6de', primary: '#222222', heading: '#1c1c1c', surface: '#f5f5f4', chip: 'rgba(240,240,240,.08)', alt: '#9aa4ae', deep: '#000000' }),
+    ],
+  },
+  {
+    id: 'chinar', name: 'Chinar', tagline: 'Autumn on a Kashmiri lake',
+    description: 'An autumn morning on a Kashmiri lake: misty mountains, a bank of chinar trees in their autumn colours, a houseboat and a shikara on still water. Chinar leaves drift down as the water ripples, and your names sit on an arched panel like a papier-mâché lid.',
+    category: 'Destination', nameStyle: 'script', bestFor: 'Kashmiri families, autumn and destination weddings',
+    words: ['chinar', 'kashmir', 'kashmiri', 'srinagar', 'dal lake', 'houseboat', 'shikara', 'autumn', 'leaves', 'lake', 'mountains', 'destination', 'illustrated', 'animated'],
+    cultures: '*',
+    palettes: [
+      pal('autumn', 'Autumn Gold', 'Orange & yellow', false, ['autumn', 'orange', 'gold', 'fall'], { heroFrom: '#f7c89b', heroVia: '#efd9c2', heroTo: '#5f7680', heroText: '#3a1a0e', accent: '#c2410c', primary: '#8a2a1a', heading: '#7a2410', surface: '#fff8ef', chip: 'rgba(58,26,14,.07)', alt: '#e0901c', deep: '#4a2a24' }),
+      pal('rust', 'Chinar Red', 'Red', false, ['red', 'rust', 'chinar', 'maroon'], { heroFrom: '#f4b48c', heroVia: '#f0d4c0', heroTo: '#6a6f80', heroText: '#3a120a', accent: '#a8261a', primary: '#7a1a12', heading: '#6a1a10', surface: '#fff6f0', chip: 'rgba(58,18,10,.07)', alt: '#d9661c', deep: '#3a1e1e' }),
+      pal('dawn', 'Misty Dawn', 'Blue & teal', false, ['blue', 'mist', 'dawn', 'grey', 'pastel'], { heroFrom: '#d8dde8', heroVia: '#e9e4e0', heroTo: '#7a8ea0', heroText: '#2a2a3a', accent: '#b5562a', primary: '#4a5a7a', heading: '#3a4a6a', surface: '#f7f8fa', chip: 'rgba(42,42,58,.07)', alt: '#c9a23a', deep: '#3a4050' }),
+      pal('saffron', 'Saffron Bloom', 'Purple', false, ['saffron', 'kesar', 'purple', 'lilac', 'pastel'], { heroFrom: '#e9c4d6', heroVia: '#efe0e6', heroTo: '#6e6a8a', heroText: '#3a1a3a', accent: '#7a3a8a', primary: '#5a2a6a', heading: '#4a1a5a', surface: '#fbf6fa', chip: 'rgba(58,26,58,.07)', alt: '#e0901c', deep: '#3a2a4a' }),
+    ],
+  },
+  {
+    id: 'banarasi', name: 'Banarasi', tagline: 'Gold brocade woven on silk',
+    description: 'Silk from a Banaras loom. A soft sheen moves across it and gold brocade weaves itself row by row, between woven zari borders. Your names shine in gold like zari thread, and each function sits on a panel with zari edges.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Banaras, North Indian and traditional weddings, and sari lovers',
+    words: ['banarasi', 'benarasi', 'banaras', 'varanasi', 'kashi', 'silk', 'brocade', 'zari', 'sari', 'saree', 'gold', 'woven', 'royal', 'traditional', 'animated'],
+    cultures: '*',
+    palettes: [
+      pal('purple', 'Royal Purple', 'Purple', true, ['purple', 'royal', 'jamuni'], { heroFrom: '#22052e', heroVia: '#3b0f4a', heroTo: '#2a0838', heroText: '#f8e3a6', accent: '#d9a640', primary: '#7a0f2a', heading: '#3b0f4a', surface: '#faf5fb', chip: 'rgba(248,227,166,.08)', alt: '#f3d27a', deep: '#14021c' }),
+      pal('red', 'Banarasi Red', 'Red', true, ['red', 'lal', 'bridal', 'maroon'], { heroFrom: '#4a050f', heroVia: '#7a0f1f', heroTo: '#5a0814', heroText: '#fde6b0', accent: '#e2b04a', primary: '#1f5a42', heading: '#7a0f1f', surface: '#fdf4ef', chip: 'rgba(253,230,176,.08)', alt: '#f6d68a', deep: '#2a0208' }),
+      pal('green', 'Peacock Green', 'Green', true, ['green', 'peacock', 'emerald', 'hara'], { heroFrom: '#05281f', heroVia: '#0f4a3a', heroTo: '#0a3a2c', heroText: '#f6e2a8', accent: '#d9a640', primary: '#8a1a3a', heading: '#0f4a3a', surface: '#f2f7f4', chip: 'rgba(246,226,168,.08)', alt: '#f3d27a', deep: '#021610' }),
+      pal('rani', 'Rani Pink', 'Pink', true, ['pink', 'rani', 'magenta'], { heroFrom: '#7a0c3a', heroVia: '#c2185b', heroTo: '#9a1048', heroText: '#fff0c8', accent: '#f2c24a', primary: '#3b0f4a', heading: '#9a1048', surface: '#fff4f8', chip: 'rgba(255,240,200,.1)', alt: '#ffd98a', deep: '#3a0418' }),
+    ],
+  },
 ];
 
 const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
@@ -295,6 +334,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   warli: { ornament: 'sun', frame: 'single' }, madhubani: { ornament: 'lotus', frame: 'double' }, phulkari: { ornament: 'mandala', frame: 'corners' },
   chikan: { ornament: 'paisley', frame: 'single' }, mandap: { ornament: 'kalash', frame: 'toran' }, haveli: { ornament: 'arch', frame: 'arch' },
   pichwai: { ornament: 'lotus', frame: 'double' }, monogram: { ornament: 'monogram', frame: 'single' },
+  sheesh: { ornament: 'arch', frame: 'arch' }, chinar: { ornament: 'leaves', frame: 'arch' }, banarasi: { ornament: 'paisley', frame: 'kasavu' },
 };
 
 export const styledId = (style: string, culture: string, palette: string) => `s-${style}-${culture}-${palette}`;
