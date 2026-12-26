@@ -106,6 +106,8 @@ export const api = {
   upgrade: (id: string) => request<UpgradeOrder>(`/api/invites/${id}/upgrade`, { method: 'POST' }),
   verifyPayment: (data: CheckoutSuccess) =>
     request<{ invite: InviteData | null }>('/api/payments/verify', { method: 'POST', body: JSON.stringify(data) }).then((r) => r.invite),
+  toWedding: (id: string, weddingDate: string) =>
+    request<{ invite: InviteData }>(`/api/invites/${id}/to-wedding`, { method: 'POST', body: JSON.stringify({ weddingDate }) }).then((r) => r.invite),
   sendReview: (data: { rating: number; text: string; names: string; city: string; mayShow: boolean; inviteId: string }) =>
     request<{ ok: true }>('/api/reviews', { method: 'POST', body: JSON.stringify(data) }),
   setCustomLink: (id: string, customSlug: string) =>

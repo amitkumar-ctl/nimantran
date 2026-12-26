@@ -45,7 +45,7 @@ async function isOwner(ownerId: unknown) {
 async function findMyRsvp(slug: string, inviteId: Types.ObjectId) {
   const token = (await cookies()).get(cookieName(slug))?.value;
   if (!token || token.length < 20) return null;
-  return Rsvp.findOne({ invite: inviteId, editTokenHash: hash(token) });
+  return Rsvp.findOne({ invite: inviteId, editTokenHash: hash(token), engagement: { $ne: true } });
 }
 
 const toInput = (r: { name: string; phone?: string; attending: boolean; guests?: number; events?: string[]; dietary?: string; message?: string }): Omit<RsvpInput, 'website'> => ({

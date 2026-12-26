@@ -1,5 +1,6 @@
 'use client';
 
+import { occasionOf } from '@/lib/occasions';
 import { useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Compass, Copy, ExternalLink, Loader2, Rocket, Send, Share2 } from 'lucide-react';
@@ -47,7 +48,7 @@ export function ShareHub({ id }: { id: string }) {
   const inviteLang = guestLangOf(inv, getTemplate(inv.theme));
   const link = `${origin}${langSharePath(inv, lang)}`;
   // The WhatsApp message is in the same language as the link.
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(guestText(getLanguage(lang || inviteLang).code).shareMessage(couple, link))}`;
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(guestText(getLanguage(lang || inviteLang).code, undefined, occasionOf(inv)).shareMessage(couple, link))}`;
   const copy = async () => { await navigator.clipboard.writeText(link).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1800); };
 
   return (

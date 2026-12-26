@@ -39,7 +39,7 @@ export function InviteView(props: Props) {
   const t = guestTextFor(props.invite, design);
   // Client parts (reply form, shagun, countdown, blessings) read the same words from context.
   return (
-    <GuestTextProvider lang={t.lang} tradition={t.tradition}>
+    <GuestTextProvider lang={t.lang} tradition={t.tradition} occasion={props.invite.occasion === 'engagement' ? 'engagement' : 'wedding'}>
       <InviteBody {...props} />
     </GuestTextProvider>
   );
@@ -58,7 +58,7 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
   const theme = design.id;
   // Premium: the animated opening, petals and the couple's song (not in the editor's preview).
   const intro = (invite.premium || invite.perks) && invite.animated !== false && !framed && (
-    <InviteIntro partner1={invite.partner1} partner2={invite.partner2} blessing={invite.blessing}
+    <InviteIntro partner1={invite.partner1} partner2={invite.partner2} blessing={invite.blessing} rings={invite.occasion === 'engagement'}
       music={invite.song?.url ?? null} opening={design.layout !== 'lifafa' && design.layout !== 'haveli'} />
   );
   // Replies can be switched off (an invitation card only); shagun shows when a UPI ID is set.
@@ -123,7 +123,7 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
       >
         <HeroFrame frame={design.frame} />
 
-        <Crest ornament={design.ornament} initials={initialsOf(invite.partner1, invite.partner2)} className="relative mb-2 h-24 w-24 animate-fade-up text-inv-accent sm:h-36 sm:w-36" />
+        <Crest ornament={invite.occasion === 'engagement' ? 'rings' : design.ornament} initials={initialsOf(invite.partner1, invite.partner2)} className="relative mb-2 h-24 w-24 animate-fade-up text-inv-accent sm:h-36 sm:w-36" />
         {invite.blessing && (
           // Any script: Devanagari, Tamil, Bengali, Urdu… gets its own font and lang.
           <ScriptText text={invite.blessing}

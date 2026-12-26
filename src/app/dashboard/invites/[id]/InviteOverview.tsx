@@ -14,6 +14,7 @@ import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { InviteView } from '@/components/invite/InviteView';
 import { ReviewCard } from '@/components/dashboard/ReviewCard';
+import { ToWeddingCard } from '@/components/dashboard/ToWeddingCard';
 import { VideoFeatureCard } from '@/components/video/VideoFeatureCard';
 import { RsvpForm } from '@/components/invite/RsvpForm';
 import { Shagun } from '@/components/invite/Shagun';
@@ -74,6 +75,7 @@ export function InviteOverview({ id }: { id: string }) {
           <div className="mt-6"><VideoFeatureCard inv={inv} from="invite" /></div>
 
           <Facts inv={inv} />
+          {inv.occasion === 'engagement' && <ToWeddingCard inv={inv} />}
           {live && <ReviewCard inv={inv} />}
         </section>
 
@@ -111,7 +113,7 @@ function Facts({ inv }: { inv: InviteData }) {
   const noVenue = inv.events.filter((e) => !e.venue).length;
   return (
     <dl className="mt-6 space-y-3 rounded-2xl border border-line bg-white p-4 text-sm">
-      <Fact icon={<CalendarDays className="h-4 w-4" />} label="Wedding">
+      <Fact icon={<CalendarDays className="h-4 w-4" />} label={inv.occasion === 'engagement' ? 'Engagement' : 'Wedding'}>
         {formatLongDate(inv.weddingDate)}{inv.city ? `, ${inv.city}` : ''}
       </Fact>
       <Fact icon={<MapPin className="h-4 w-4" />} label={`${inv.events.length} ${inv.events.length === 1 ? 'function' : 'functions'}`}>
@@ -119,7 +121,7 @@ function Facts({ inv }: { inv: InviteData }) {
         {noVenue > 0 && <span className="mt-0.5 block text-amber-700">{noVenue === inv.events.length ? 'Add venues so guests can find them' : `${noVenue} without a venue yet`}</span>}
       </Fact>
       <Fact icon={<Languages className="h-4 w-4" />} label="Guests read">
-        {lang.name}{tradition ? ` · ${tradition.name} wedding` : ''}
+        {lang.name}{tradition ? ` · ${tradition.name} ${inv.occasion === 'engagement' ? 'engagement' : 'wedding'}` : ''}
       </Fact>
       <Fact icon={<span aria-hidden="true">🎨</span>} label="Design">{design.name}</Fact>
     </dl>

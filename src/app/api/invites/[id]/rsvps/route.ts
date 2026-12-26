@@ -25,7 +25,7 @@ export async function GET(req: Request, ctx: RouteContext<'/api/invites/[id]/rsv
   const invite = await Invite.findOne({ _id: id, owner: auth.userId }, { slug: 1, partner1: 1, partner2: 1, premium: 1, createdAt: 1 }).lean();
   if (!invite) return error('Invite not found', 404);
 
-  const rows = await Rsvp.find({ invite: invite._id }).sort({ createdAt: -1 }).lean();
+  const rows = await Rsvp.find({ invite: invite._id, engagement: { $ne: true } }).sort({ createdAt: -1 }).lean();
   const rsvps: RsvpData[] = rows.map((r) => ({
     id: r._id.toString(), name: r.name, phone: r.phone ?? '', attending: r.attending, guests: r.guests ?? 1,
     events: r.events ?? [], dietary: r.dietary ?? '', message: r.message ?? '', createdAt: (r.createdAt as Date).toISOString(),

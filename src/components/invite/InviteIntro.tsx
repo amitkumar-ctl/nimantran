@@ -35,8 +35,10 @@ function initial(name: string) {
   return (seg ?? [...s][0]).toUpperCase();
 }
 
-export function InviteIntro({ partner1, partner2, blessing, music, opening = true }: {
+export function InviteIntro({ partner1, partner2, blessing, music, opening = true, rings = false }: {
   partner1: string; partner2: string; blessing: string;
+  /** An engagement: the wax seal is pressed with a pair of rings instead of initials. */
+  rings?: boolean;
   /** The couple's song clip, or null for no music. */
   music: string | null;
   opening?: boolean;
@@ -122,7 +124,12 @@ export function InviteIntro({ partner1, partner2, blessing, music, opening = tru
                 {(['l', 'r'] as const).map((side) => (
                   <span key={side} className={`nm-seal-half nm-seal-${side}`} aria-hidden="true">
                     <span className="nm-seal-wax" /><span className="nm-seal-ring" />
-                    <span className="nm-seal-mono font-script">{initial(partner1)}<span className="text-xl">&amp;</span>{initial(partner2)}</span>
+                    {rings ? (
+                      <svg viewBox="0 0 60 40" className="nm-seal-mono m-auto h-full w-[62%]" aria-hidden="true">
+                        <circle cx="23" cy="22" r="12" fill="none" stroke="currentColor" strokeWidth="3.2" /><circle cx="37" cy="22" r="12" fill="none" stroke="currentColor" strokeWidth="3.2" />
+                        <path d="M37 6.5l3-4.5 3 4.5-3 3z" fill="currentColor" />
+                      </svg>
+                    ) : <span className="nm-seal-mono font-script">{initial(partner1)}<span className="text-xl">&amp;</span>{initial(partner2)}</span>}
                   </span>
                 ))}
               </button>

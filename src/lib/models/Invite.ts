@@ -20,6 +20,8 @@ const inviteSchema = new Schema(
     owner: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     slug: { type: String, required: true, unique: true },
     published: { type: Boolean, default: false },
+    /** What the invite is for: a wedding (default) or an engagement (Roka, Sagai…). */
+    occasion: { type: String, enum: ['wedding', 'engagement'], default: 'wedding' },
     theme: { type: String, default: DEFAULT_THEME, validate: { validator: isTheme, message: 'Unknown design' } },
     partner1: { type: String, required: true },
     partner2: { type: String, required: true },

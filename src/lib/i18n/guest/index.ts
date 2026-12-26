@@ -5,6 +5,7 @@
  * Server code calls `guestText(lang, tradition)`. Client components read the
  * same object from <GuestTextProvider> with `useGuestText()`.
  */
+import { ENGAGEMENT, isOccasion, type Occasion } from '@/lib/occasions';
 import { getLanguage, inviteLanguage, isLangCode, isTradition, traditionOfCulture, type LangCode, type Tradition } from '@/lib/templates/languages';
 import { en, type FaithWords, type GuestDict } from './en';
 import { hi } from './hi';
@@ -52,8 +53,8 @@ function parts(ymd: string) {
 
 const cache = new Map<string, GuestText>();
 
-export function guestText(lang: LangCode = 'en', tradition: Tradition = 'hindu'): GuestText {
-  const key = `${lang}:${tradition}`;
+export function guestText(lang: LangCode = 'en', tradition: Tradition = 'hindu', occasion: Occasion = 'wedding'): GuestText {
+  const key = `${lang}:${tradition}:${occasion}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const d = GUEST_DICTS[lang] ?? en;
@@ -80,6 +81,7 @@ export function guestText(lang: LangCode = 'en', tradition: Tradition = 'hindu')
       return `${d.daysShort[p.weekday]} · ${String(p.day).padStart(2, '0')} ${d.monthsShort[p.month]} · ${p.year}`;
     },
   };
+  if (occasion === 'engagement') Object.assign(t, engagementWords(d, lang));
   cache.set(key, t);
   return t;
 }
@@ -100,7 +102,7 @@ export function traditionFromBlessing(blessing: string): Tradition | undefined {
   return undefined;
 }
 
-type InviteLike = { blessing?: string; guestLang?: string; tradition?: string };
+type InviteLike = { blessing?: string; guestLang?: string; tradition?: string; occasion?: string };
 type DesignLike = { lang: string; culture?: string };
 
 /** The language guests see: the couple's choice, else the invite's own language. */
@@ -116,4 +118,33 @@ export function traditionOf(invite: InviteLike, design: DesignLike): Tradition {
   return traditionFromBlessing(invite.blessing ?? '') ?? 'hindu';
 }
 
-export const guestTextFor = (invite: InviteLike, design: DesignLike) => guestText(guestLangOf(invite, design), traditionOf(invite, design));
+export const guestTextFor = (invite: InviteLike, design: DesignLike) =>
+  guestText(guestLangOf(invite, design), traditionOf(invite, design), isOccasion(invite.occasion) ? invite.occasion : 'wedding');
+
+/**
+ * The lines that say "wedding", for an engagement (see lib/occasions.ts).
+ * The family message and link preview keep the language's own closing
+ * sentence; only the invitation sentence changes.
+ */
+function engagementWords(d: GuestDict, lang: LangCode): Partial<GuestText> {
+  const e = ENGAGEMENT[lang];
+  const comma = lang === 'ur' ? '، ' : ', ';
+  const when = (date: string, city: string) => `${date}${city ? `${comma}${city}` : ''}`;
+  return {
+    timeUntil: e.timeUntil, justMarried: e.done, weddingCelebrations: e.celebrations, theWeddingOf: e.ofLine, weds: '&',
+    shareMessage: (couple, link) => `${e.invited(couple)} 💍\n${link}`,
+    familyMessage: (a) => {
+      const lines = d.familyMessage(a).split('\n');
+      lines[1] = e.familyLine(a.couple, when(a.date, a.city));
+      return lines.join('\n');
+    },
+    metaTitle: e.metaTitle, metaShareTitle: e.metaShareTitle,
+    metaDescription: (couple, date, city) => {
+      const wedding = d.metaDescription(couple, date, city);
+      // Keep the language's second sentence ("See all functions…"), after the first full stop.
+      const m = /[.।۔]\s+/.exec(wedding);
+      const end = lang === 'ur' ? '۔' : lang === 'hi' || lang === 'bho' || lang === 'pa' || lang === 'bn' || lang === 'as' || lang === 'or' ? '।' : '.';
+      return `${e.invited(couple)} (${when(date, city)})${end}${m ? ` ${wedding.slice(m.index + m[0].length)}` : ''}`;
+    },
+  };
+}

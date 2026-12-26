@@ -1,6 +1,8 @@
 import type { InviteData } from './types';
 import type { InviteEvent } from './validation';
 import { getTemplate, type EventSet, type Theme } from './themes';
+import { guestLangOf } from './i18n/guest';
+import { ENGAGEMENT, ENGAGEMENT_MESSAGE, engagementEvents } from './occasions';
 
 // Demo content for template previews and for pre-filling a new invite.
 
@@ -119,9 +121,17 @@ export function sampleInvite(theme: Theme = 'royal'): InviteData {
     blessingsEnabled: true,
     guestLang: '',
     tradition: '',
+    occasion: 'wedding',
     animated: true,
     song: null,
     photos: { bride: null, groom: null },
     updatedAt: '2026-10-20T00:00:00.000Z',
   };
+}
+
+/** The sample couple as an engagement invite, in the design's language (the engagement page's demos). */
+export function sampleEngagementInvite(theme: Theme): InviteData {
+  const base = { ...sampleInvite(theme), partner1: 'Ananya', partner2: 'Aarav' };
+  const lang = guestLangOf(base, getTemplate(theme)), name = ENGAGEMENT[lang].names[0];
+  return { ...base, occasion: 'engagement', blessing: name.top, message: ENGAGEMENT_MESSAGE, events: engagementEvents(lang, name.event, base.weddingDate) };
 }

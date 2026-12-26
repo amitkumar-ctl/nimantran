@@ -1,5 +1,6 @@
 'use client';
 
+import { occasionOf } from '@/lib/occasions';
 import { useEffect, useRef, useState } from 'react';
 import { UpgradeButton, usePlan } from '@/components/premium/Upgrade';
 import { rupees } from '@/lib/payments/plan';
@@ -16,7 +17,7 @@ export const familyLang = (invite: InviteData, lang?: string) => getLanguage(lan
 /** The message sent with a family's card or link, in their language. */
 export function familyMessage(invite: InviteData, family: string, link: string, lang?: string) {
   const code = familyLang(invite, lang);
-  const t = guestText(code);
+  const t = guestText(code, undefined, occasionOf(invite));
   return t.familyMessage({
     salutation: getLanguage(code).salutation, family, couple: `${invite.partner1} & ${invite.partner2}`,
     date: t.longDate(invite.weddingDate), city: invite.city, reply: invite.rsvpEnabled !== false, link,
@@ -44,7 +45,7 @@ export function FamilyCardDialog({ invite, family, link, lang, onClose, onSent, 
   const design = getTemplate(invite.theme);
   const blessingFont = scriptProps(invite.blessing).className || 'font-display';
   const language = getLanguage(familyLang(invite, lang));
-  const t = guestText(language.code);
+  const t = guestText(language.code, undefined, occasionOf(invite));
   const langFont = scriptProps(language.salutation, language.code).className || 'font-display';
   const plan = usePlan();
   const canShareFiles = typeof navigator !== 'undefined' && 'canShare' in navigator;
