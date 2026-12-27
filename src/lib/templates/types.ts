@@ -19,7 +19,9 @@ export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'fi
   // Griha Pravesh looks
   | 'dwaar' | 'mangal' | 'aangan'
   // Birthday looks
-  | 'gubbare' | 'mithaas' | 'swarna';
+  | 'gubbare' | 'mithaas' | 'swarna'
+  // Godh Bharai looks
+  | 'choodi' | 'jhoola' | 'lori';
 export type Category = 'Traditional' | 'Regional' | 'Pastel & modern' | 'Destination';
 
 export type Colors = {

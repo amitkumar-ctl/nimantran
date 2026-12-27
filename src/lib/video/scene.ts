@@ -551,7 +551,7 @@ function cardMark(g: Ctx, look: VideoLook, k: Colors, accent: string, y: number)
 }
 
 /** When each kind of function's card arrives, after its own moment (seconds into its scene, at full length). */
-const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, party: 2.0, general: 0.7 };
+const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, party: 2.0, shower: 2.0, general: 0.7 };
 
 /** A turmeric splash: blobs with drips, growing from the centre and corners. Adds to the current path. */
 function splashPath(g: Ctx, e: number) {
@@ -646,6 +646,22 @@ function fnMoment(g: Ctx, input: VideoInput, kind: FnKind, u: number, sc: number
       glowAt(g, x, y, 28, 'rgba(255,214,130,1)', 0.9); g.fillStyle = '#fff6d6'; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
     }
     fireworks(g, u / sc, [[1.9, 170, 330, 45], [2.2, 560, 280, 330], [2.6, 360, 420, 190], [3.1, 230, 250, 280]]);
+  } else if (kind === 'shower') {
+    // A godh bharai: glass bangles drop one by one onto a stack, each with a glint.
+    const fade = 1 - prog(u, at(1.9), 0.5);
+    if (fade > 0) {
+      g.save(); g.globalAlpha *= fade;
+      glowAt(g, cx, 640, 240, 'rgba(255,240,245,1)', 0.5);
+      const cols = ['#e8467a', '#2e8a3a', '#2a5ad6', '#e8a51a', '#c9962e', '#9a1a6a', '#e8467a'];
+      for (let i = 0; i < 7; i++) {
+        const p = easeOut(prog(u, at(0.25 + i * 0.18), 0.35));
+        if (p <= 0) continue;
+        const y = 760 - i * 22 - (1 - p) * 500;
+        g.strokeStyle = cols[i]; g.lineWidth = 16; g.beginPath(); g.ellipse(cx, y, 120, 38, 0, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, y, 120, 38, 0, Math.PI * 1.1, Math.PI * 1.4); g.stroke();
+      }
+      g.restore();
+    }
   } else if (kind === 'party') {
     // A birthday: the candles glow brighter, then confetti bursts up from the cake.
     const fade = 1 - prog(u, at(1.9), 0.5);

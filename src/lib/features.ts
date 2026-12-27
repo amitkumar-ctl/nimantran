@@ -4,7 +4,7 @@
  * register"…), and kept to what the feature really does.
  */
 
-export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation';
+export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation' | 'godh-bharai-invitation';
 
 type Feature = {
   /** Short name, for links and breadcrumbs. */
@@ -221,5 +221,34 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
       { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Birthday invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
     ],
     closing: 'A party worth coming to starts with the invite.',
+  },
+  'godh-bharai-invitation': {
+    name: 'Godh Bharai invitation',
+    title: 'Godh Bharai & Baby Shower Invitation Online, in 14 Languages',
+    description: 'Make a godh bharai or baby shower invitation online: Seemantham, Valaikaapu, Dohale Jevan, Simant or Sadh, in 14 Indian languages. Designs with bangles, a flower swing or a lullaby moon, with replies, a map and a video for WhatsApp.',
+    h1: 'Godh Bharai and baby shower invitations',
+    lede: 'An invitation to bless the mother-to-be, called what your family calls it: Godh Bharai, Seemantham, Valaikaapu, Dohale Jevan, Simant, Sadh or Baby Shower. Designs drawn for the day, in the language your family reads.',
+    cta: 'Make your godh bharai invite',
+    steps: [
+      { title: 'Choose Godh Bharai', text: 'Start your invite, choose Godh Bharai, then your tradition and the language your family reads.' },
+      { title: 'Pick what you call it', text: 'Godh Bharai, Seemantham, Valaikaapu, Dohale Jevan, Simant, Sadh or Baby Shower. The name goes on top of the invite and on the ceremony.' },
+      { title: 'Send it on WhatsApp', text: 'Make a card for each family and share their links, or make a short video for WhatsApp Status. Guests reply on the invite.' },
+    ],
+    getTitle: 'What you get',
+    points: [
+      'Three looks drawn for the day: glass bangles fanned like a rainbow, a flower swing, and a lullaby moon with twinkling stars',
+      'The ceremony and a lunch, each with its time; add more functions if you like',
+      'Wording in 14 Indian languages, with the name your family uses',
+      'Bangles pressed into the wax seal on every family’s envelope',
+      'A video for WhatsApp where glass bangles drop onto a stack',
+      'Replies, guest counts and a map to the venue',
+    ],
+    faq: [
+      { q: 'Can I call it Seemantham or Valaikaapu?', a: 'Yes. You choose the name your family uses, in your language. In the editor you can change the top line and the function names to any words you like.' },
+      { q: 'Whose names go on the invite?', a: 'The parents-to-be: the mother-to-be first, then the father-to-be. You can change the wording of the message under the names.' },
+      { q: 'Can I add more than one function?', a: 'Yes. Your invite starts with the ceremony and a lunch; add a mehndi, a puja or a dinner, each with its own time and venue.' },
+      { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Godh Bharai invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
+    ],
+    closing: 'Bless the mother-to-be, together.',
   },
 };

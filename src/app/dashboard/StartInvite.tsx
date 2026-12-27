@@ -17,7 +17,7 @@ import { api, ApiError, queryKeys } from '@/lib/api-client';
 import { createInviteSchema, fieldErrors } from '@/lib/validation';
 import { DEFAULT_THEME, getTemplate, searchTemplates, type Theme } from '@/lib/themes';
 import { getLanguage, LANGUAGES, scriptProps, type LangCode } from '@/lib/templates/languages';
-import { dateLabel, OCCASION_INFO, occasionLang, singleName, type EngagementName, type Occasion } from '@/lib/occasions';
+import { dateLabel, LOOK_OCCASIONS, OCCASION_INFO, occasionLang, singleName, type EngagementName, type Occasion } from '@/lib/occasions';
 import { firstDesign, forOccasion, getTemplate as templateOf } from '@/lib/themes';
 import { communityLang, TRADITION_CHOICES, type Community, type TraditionChoice } from '@/lib/templates/communities';
 import { TemplateBrowser } from '@/components/templates/TemplateBrowser';
@@ -46,9 +46,8 @@ function undoFrom(step: Step, a: Answers): Answers {
 }
 
 /** What's on offer now, and what's coming. */
-const OCCASION_CHOICES = (['wedding', 'engagement', 'griha-pravesh', 'birthday'] as const).map((id) => ({ id, title: OCCASION_INFO[id].title, note: OCCASION_INFO[id].note }));
+const OCCASION_CHOICES = (['wedding', 'engagement', ...LOOK_OCCASIONS] as Occasion[]).map((id) => ({ id, title: OCCASION_INFO[id].title, note: OCCASION_INFO[id].note }));
 const COMING = [
-  ['Godh Bharai', 'Baby shower, Seemantham'],
   ['Naamkaran & more', 'Mundan, Annaprashan'], ['Anniversary', 'Silver, golden and every year'], ['Shradhanjali', 'Prayer meeting'],
 ] as const;
 

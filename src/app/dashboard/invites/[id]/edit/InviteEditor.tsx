@@ -40,7 +40,7 @@ const LANG_CODES = LANGUAGES.map((l) => l.code as LangCode);
 const OCCASION_TOPS = Object.fromEntries(OCCASIONS.filter((o) => o !== 'wedding').map((o) => [o,
   [...new Map(LANG_CODES.flatMap((lang) => occasionLang(o, lang).names.map((n) => [n.top, { text: n.top, lang }] as const))).values()]]));
 /** The top line's placeholder for each occasion. */
-const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥', birthday: 'Happy Birthday' } as const;
+const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥', birthday: 'Happy Birthday', 'godh-bharai': '॥ शुभ गोद भराई ॥' } as const;
 
 export function InviteEditor({ id }: { id: string }) {
   const qc = useQueryClient();
