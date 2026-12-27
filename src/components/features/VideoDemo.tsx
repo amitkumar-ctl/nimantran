@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { sampleEngagementInvite, sampleInvite } from '@/lib/sample';
-import type { Occasion } from '@/lib/occasions';
+import { DEMO_NAMES, type Occasion } from '@/lib/occasions';
 import { useVideoInput } from '@/components/video/useVideoInput';
 import { drawVideoFrame, VIDEO_H, VIDEO_W, videoSeconds } from '@/lib/video/scene';
 
@@ -16,7 +16,7 @@ export function VideoDemo({ theme = 's-rajwada-hindu-maroon', occasion = 'weddin
   // Only once the page is running in the browser: the video is made from a hidden copy of the invite,
   // which must load after the page is interactive to be noticed.
   const live = useSyncExternalStore(noSubscribe, () => true, () => false);
-  const inv = useMemo(() => (live ? { ...(occasion === 'engagement' ? sampleEngagementInvite(theme) : occasion === 'griha-pravesh' ? { ...sampleInvite(theme), partner1: 'Rohit', partner2: 'Priya' } : sampleInvite(theme)), id: 'demo', photos: { groom: null, bride: null }, song: null } : undefined), [theme, live, occasion]);
+  const inv = useMemo(() => (live ? { ...(occasion === 'engagement' ? sampleEngagementInvite(theme) : occasion === 'wedding' ? sampleInvite(theme) : { ...sampleInvite(theme), partner1: DEMO_NAMES[occasion][0], partner2: DEMO_NAMES[occasion][1] }), id: 'demo', photos: { groom: null, bride: null }, song: null } : undefined), [theme, live, occasion]);
   const { input, probes } = useVideoInput(inv, false, 360);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {

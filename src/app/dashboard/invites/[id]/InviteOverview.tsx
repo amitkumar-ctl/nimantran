@@ -5,7 +5,7 @@
  * app lands here rather than in the editor, so couples see their invite first
  * and edit only when they mean to.
  */
-import { OCCASION_INFO, occasionOf } from '@/lib/occasions';
+import { OCCASION_INFO, occasionOf, namesOf } from '@/lib/occasions';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, Compass, ExternalLink, Languages, MapPin, Pencil, Send } from 'lucide-react';
@@ -47,7 +47,7 @@ export function InviteOverview({ id }: { id: string }) {
 
   const editHref = `/dashboard/invites/${id}/edit`;
   const live = inv.published && shareable !== false;
-  const couple = `${inv.partner1} & ${inv.partner2}`;
+  const couple = namesOf(inv.partner1, inv.partner2);
 
   return (
     <div className="container-page py-6 sm:py-10">

@@ -9,9 +9,9 @@
  * kind from `backdrop()` instead of the painting: everything else stays.
  */
 import type { Tradition } from '@/lib/templates/languages';
-import { ENGAGEMENT, GRIHA_PRAVESH } from '@/lib/occasions';
+import { BIRTHDAY, ENGAGEMENT, GRIHA_PRAVESH } from '@/lib/occasions';
 
-export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'home' | 'general';
+export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'home' | 'party' | 'general';
 
 // ---------------------------------------------------------------- which kind
 
@@ -24,6 +24,9 @@ const WORDS: [FnKind, string[]][] = [
   // A griha pravesh (the new home): गृह प्रवेश, புதுமனை புகுவிழா, housewarming… Its katha or puja stays a puja.
   ['home', [...new Set(['griha pravesh', 'grih pravesh', 'gruhapravesh', 'gruh pravesh', 'gruhapravesam', 'grahapravesam', 'grihapravesham', 'housewarming', 'house warming', 'vastu', 'paalukaachal', 'paal kaaichal',
     ...Object.values(GRIHA_PRAVESH).flatMap((e) => e.names.filter((x) => !/katha|puja|puje|vrat|path/i.test(x.label)).flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 3)],
+  // A birthday: जन्मदिन, பிறந்தநாள், Shashtipoorthi, Amrit Mahotsav…
+  ['party', [...new Set(['birthday', 'b\'day', 'bday', 'shashtipoorthi', 'shashtiabdapoorthi', 'amrit mahotsav', 'sathabhishekam', 'manivizha', 'janamdin', 'saalgirah',
+    ...Object.values(BIRTHDAY).flatMap((e) => e.names.flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 3)],
   ['haldi', ['haldi', 'haldhi', 'halad', 'pithi', 'peethi', 'mayian', 'maiyan', 'manjal', 'nalugu', 'holud', 'halud', 'ubtan', 'हल्दी', 'हलदी', 'हळद', 'पीठी', 'उबटन', 'ਹਲਦੀ', 'ਮਾਈਆਂ', 'হলুদ', 'হলদি', 'હલદી', 'પીઠી', 'ହଳଦୀ', 'மஞ்சள்', 'పసుపు', 'ಅರಿಶಿನ', 'ಹಳದಿ', 'മഞ്ഞൾ', 'ہلدی', 'مایوں']],
   ['mehndi', ['mehndi', 'mehendi', 'mehandi', 'mehedi', 'henna', 'मेहंदी', 'मेहँदी', 'मेंहदी', 'मेहेंदी', 'ਮਹਿੰਦੀ', 'ਮਹਿੰਦੀ', 'মেহেন্দি', 'মেহেদি', 'મહેંદી', 'ମେହେନ୍ଦି', 'மெஹந்தி', 'மருதாணி', 'మెహందీ', 'గోరింటాకు', 'ಮೆಹಂದಿ', 'മെഹന്തി', 'മൈലാഞ്ചി', 'مہندی']],
   ['sangeet', ['sangeet', 'sangeeth', 'sangit', 'garba', 'dandiya', 'raas', 'jaggo', 'jago', 'music', 'dance', 'dj night', 'संगीत', 'गरबा', 'डांडिया', 'ਸੰਗੀਤ', 'ਜਾਗੋ', 'সঙ্গীত', 'সংগীত', 'સંગીત', 'ગરબા', 'દાંડિયા', 'ସଙ୍ଗୀତ', 'சங்கீத்', 'సంగీత్', 'ಸಂಗೀತ', 'സംഗീത്', 'سنگیت']],
@@ -416,9 +419,45 @@ function paintHome(c: C) {
   vignette(c, 0.5);
 }
 
+/** A birthday party: bunting, balloons, fairy lights and a cake on a table. */
+function paintParty(c: C) {
+  const R = rng(91);
+  const bg = c.createLinearGradient(0, 0, 0, BACK_H); bg.addColorStop(0, '#2a1250'); bg.addColorStop(0.55, '#6a2a7a'); bg.addColorStop(1, '#2a0f30');
+  c.fillStyle = bg; c.fillRect(0, 0, BACK_W, BACK_H);
+  const cols = ['#ff5a8a', '#ffc400', '#3ad6ff', '#7a5aff', '#2ec4a0', '#ff8a3d'];
+  // Confetti specks across the wall.
+  for (let i = 0; i < 160; i++) { c.fillStyle = cols[i % 6]; c.globalAlpha = 0.5; c.fillRect(R() * BACK_W, 200 + R() * 900, 8, 4); }
+  c.globalAlpha = 1;
+  // Two rows of bunting.
+  for (const [y, sag] of [[60, 60], [170, 40]] as const) {
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, y); c.quadraticCurveTo(400, y + sag * 2, 800, y); c.stroke();
+    for (let i = 0; i < 14; i++) {
+      const t = (i + 0.5) / 14, x = t * 800, yy = y + Math.sin(t * Math.PI) * sag;
+      c.fillStyle = cols[(i + (y > 100 ? 3 : 0)) % 6]; c.beginPath(); c.moveTo(x - 24, yy); c.lineTo(x + 24, yy); c.lineTo(x, yy + 52); c.closePath(); c.fill();
+    }
+  }
+  stringLights(c, 260, 50, 22);
+  // Balloon bunches at the sides.
+  for (const [x, y, r, k] of [[90, 470, 62, 0], [170, 380, 54, 1], [70, 620, 50, 2], [710, 460, 62, 3], [630, 370, 54, 4], [730, 610, 50, 5]] as const) {
+    c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + r * 1.15); c.quadraticCurveTo(x + 20, y + 260, x, y + 420); c.stroke();
+    c.fillStyle = cols[k]; c.beginPath(); c.ellipse(x, y, r, r * 1.16, 0, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.45, r * 0.2, r * 0.32, -0.4, 0, TAU); c.fill();
+  }
+  // A table with a two-tier cake.
+  c.fillStyle = '#1e0a22'; c.fillRect(0, 1080, BACK_W, BACK_H - 1080);
+  c.fillStyle = '#fff3f8'; c.fillRect(180, 1060, 440, 30);
+  for (const [w, h, y, col] of [[300, 120, 940, '#ff5a8a'], [200, 90, 850, '#ffc400']] as const) {
+    c.fillStyle = col; c.fillRect(400 - w / 2, y, w, h);
+    c.fillStyle = '#fff8ee'; c.fillRect(400 - w / 2, y, w, 20);
+    for (let i = 0; i < w / 30; i++) { c.beginPath(); c.arc(400 - w / 2 + 15 + i * 30, y + 20, 13, 0, Math.PI); c.fill(); }
+  }
+  for (let i = 0; i < 4; i++) { const x = 340 + i * 40; c.fillStyle = '#fff'; c.fillRect(x - 5, 800, 10, 50); glow(c, x, 790, 30, 'rgba(255,214,120,1)', 0.8); c.fillStyle = '#ffd36a'; c.beginPath(); c.ellipse(x, 790, 7, 13, 0, 0, TAU); c.fill(); }
+  vignette(c, 0.45);
+}
+
 const PAINT: Record<FnKind, (c: C) => void> = {
   haldi: paintHaldi, mehndi: paintMehndi, sangeet: paintSangeet, puja: paintPuja,
-  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, home: paintHome, general: paintGeneral,
+  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, home: paintHome, party: paintParty, general: paintGeneral,
 };
 const painted = new Map<FnKind, HTMLCanvasElement>();
 

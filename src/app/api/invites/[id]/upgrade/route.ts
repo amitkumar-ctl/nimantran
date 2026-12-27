@@ -1,3 +1,4 @@
+import { namesOf } from '@/lib/occasions';
 import { error, json, requireUser, validId } from '@/lib/api-helpers';
 import { Invite } from '@/lib/models/Invite';
 import { Payment } from '@/lib/models/Payment';
@@ -34,7 +35,7 @@ export async function POST(_req: Request, ctx: RouteContext<'/api/invites/[id]/u
       amount,
       currency: 'INR',
       name: site.name,
-      description: `Premium for ${invite.partner1} & ${invite.partner2}`,
+      description: `Premium for ${namesOf(invite.partner1, invite.partner2)}`,
       prefill: { name: user?.name ?? '', email: user?.email ?? '' },
     }, 201);
   } catch (e) {

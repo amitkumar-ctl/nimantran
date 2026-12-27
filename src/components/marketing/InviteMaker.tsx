@@ -16,18 +16,20 @@ import { sampleInvite } from '@/lib/sample';
 import { getTemplate } from '@/lib/themes';
 import { LANGUAGES, type LangCode } from '@/lib/templates/languages';
 import { getStyle } from '@/lib/templates/styles';
-import { occasionEvents, occasionLang, occasionMessage, type Occasion } from '@/lib/occasions';
+import { occasionEvents, occasionLang, occasionMessage, singleName, type Occasion } from '@/lib/occasions';
 
 /** What the maker can make now, and what's coming. */
 const OCCASIONS: { id: Occasion; label: string; note: string }[] = [
   { id: 'wedding', label: 'Wedding', note: 'Shaadi · Nikah' },
   { id: 'engagement', label: 'Engagement', note: 'Roka · Sagai' },
   { id: 'griha-pravesh', label: 'Griha Pravesh', note: 'New home' },
+  { id: 'birthday', label: 'Birthday', note: '1st to 75th' },
 ];
-const SOON = ['Birthday', 'Godh Bharai', 'Naamkaran', 'Anniversary', 'Shradhanjali'];
+const SOON = ['Godh Bharai', 'Naamkaran', 'Anniversary', 'Shradhanjali'];
 /** The heading and lede for each occasion. */
 const WORDS: Record<Occasion, { what: string; lede: string }> = {
   wedding: { what: 'Your wedding invite', lede: 'Type your names, pick the language your family reads and a look you love. That’s your invite, with every function, RSVP, maps, shagun and a video invite, shared in one WhatsApp message.' },
+  birthday: { what: 'Your birthday invite', lede: 'Type the name, pick your family’s language and a look: balloons for a first birthday, a cake, or gold for a 60th. The party, the venue and a map, shared in one WhatsApp message.' },
   'griha-pravesh': { what: 'Your griha pravesh invite', lede: 'Type your names, pick your family’s language and a look made for a new home. The puja, the meal, the address and a map, shared in one WhatsApp message.' },
   engagement: { what: 'Your engagement invite', lede: 'Roka, Sagai, Mangni or Ring ceremony: type your names, pick your family’s language and a look you love. After the engagement, the same invite becomes your wedding invite.' },
 };
@@ -45,6 +47,7 @@ const WEDDING_LOOKS: LookChoice[] = [
 ];
 const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
   wedding: WEDDING_LOOKS, engagement: WEDDING_LOOKS,
+  birthday: [{ look: 'gubbare', palette: 'mela' }, { look: 'mithaas', palette: 'vanilla' }, { look: 'swarna', palette: 'maroon' }, { look: 'gubbare', palette: 'raat' }, { look: 'mithaas', palette: 'strawberry' }, { look: 'swarna', palette: 'emerald' }],
   'griha-pravesh': [{ look: 'dwaar', palette: 'haldi' }, { look: 'mangal', palette: 'kesar' }, { look: 'aangan', palette: 'terracotta' }, { look: 'dwaar', palette: 'neel' }, { look: 'mangal', palette: 'gulabi' }, { look: 'aangan', palette: 'neela' }],
 };
 const QUICK_LANGS: LangCode[] = ['hi', 'en', 'ta', 'bn', 'gu', 'pa', 'mr', 'te'];
@@ -76,7 +79,7 @@ export function InviteMaker() {
   const at = look % looks.length;
   const theme = themeFor(looks, at, lang);
   const invite = useMemo(() => {
-    const base = { ...sampleInvite(theme), partner1: p1.trim() || 'Ananya', partner2: p2.trim() || 'Aarav', guestLang: lang };
+    const base = { ...sampleInvite(theme), partner1: p1.trim() || 'Ananya', partner2: singleName(occasion) ? '' : p2.trim() || 'Aarav', guestLang: lang };
     if (occasion === 'wedding') return { ...base, occasion };
     // Another occasion: the language's usual name for it on top, its ceremony and a meal.
     const name = occasionLang(occasion, lang).names[0];
@@ -110,11 +113,14 @@ export function InviteMaker() {
       </div>
 
       <div className="card max-w-xl self-start p-5 [grid-area:form] lg:mt-7" onPointerDown={touch} onKeyDown={touch}>
-          <p id="maker-names" className="text-sm font-semibold text-muted">Your names</p>
-          <div className="mt-1.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2.5" role="group" aria-labelledby="maker-names">
+          <p id="maker-names" className="text-sm font-semibold text-muted">{singleName(occasion) ? 'Whose birthday' : 'Your names'}</p>
+          <div className={`mt-1.5 grid items-center gap-2.5 ${singleName(occasion) ? 'grid-cols-1' : 'grid-cols-[1fr_auto_1fr]'}`} role="group" aria-labelledby="maker-names">
             <input value={p1} onChange={(e) => setP1(e.target.value)} maxLength={24} aria-label="First name" className="input" />
-            <span className="font-script text-3xl text-gold" aria-hidden="true">&amp;</span>
-            <input value={p2} onChange={(e) => setP2(e.target.value)} maxLength={24} aria-label="Second name" className="input" />
+            {/* A birthday has one name. */}
+            {!singleName(occasion) && <>
+              <span className="font-script text-3xl text-gold" aria-hidden="true">&amp;</span>
+              <input value={p2} onChange={(e) => setP2(e.target.value)} maxLength={24} aria-label="Second name" className="input" />
+            </>}
           </div>
 
           <p id="maker-lang" className="mt-4 text-sm font-semibold text-muted">Language</p>

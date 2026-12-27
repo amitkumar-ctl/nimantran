@@ -1,6 +1,6 @@
 'use client';
 
-import { occasionOf } from '@/lib/occasions';
+import { occasionOf, namesOf } from '@/lib/occasions';
 import { useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Compass, Copy, ExternalLink, Loader2, Rocket, Send, Share2 } from 'lucide-react';
@@ -44,7 +44,7 @@ export function ShareHub({ id }: { id: string }) {
   if (isPending) return <div className="container-page py-10"><div className="card h-96 animate-pulse" /></div>;
   if (isError) return <div className="container-page py-10"><p className="card p-6 text-red-700" role="alert">{error.message}</p></div>;
 
-  const couple = `${inv.partner1} & ${inv.partner2}`;
+  const couple = namesOf(inv.partner1, inv.partner2);
   const inviteLang = guestLangOf(inv, getTemplate(inv.theme));
   const link = `${origin}${langSharePath(inv, lang)}`;
   // The WhatsApp message is in the same language as the link.

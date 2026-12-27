@@ -25,7 +25,9 @@ const inviteSchema = new Schema(
     occasion: { type: String, enum: OCCASIONS as unknown as string[], default: 'wedding' },
     theme: { type: String, default: DEFAULT_THEME, validate: { validator: isTheme, message: 'Unknown design' } },
     partner1: { type: String, required: true },
-    partner2: { type: String, required: true },
+    // Empty for a birthday (one name); the API requires it for every other occasion.
+    partner2: { type: String, default: '' },
+    age: { type: Number, default: null },
     blessing: { type: String, default: '॥ शुभ विवाह ॥' },
     message: { type: String, default: '' },
     weddingDate: { type: String, required: true },

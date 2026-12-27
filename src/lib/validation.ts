@@ -23,7 +23,10 @@ export const eventSchema = z.object({
 export const inviteContentSchema = z.object({
   theme: z.string().max(60).refine(isTheme, 'Pick a design').default(DEFAULT_THEME),
   partner1: trimmed(40).min(1, 'Name is required'),
-  partner2: trimmed(40).min(1, 'Name is required'),
+  /** Empty only for an occasion with one name (a birthday); the routes check this against the occasion. */
+  partner2: trimmed(40).default(''),
+  /** A birthday: the age they're turning (drawn big on the birthday looks). */
+  age: z.number().int().min(0, 'Enter an age').max(125, 'Enter an age').nullable().default(null),
   blessing: trimmed(60).default('॥ शुभ विवाह ॥'),
   message: trimmed(300).default(''),
   weddingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick the wedding date'),
@@ -38,7 +41,7 @@ export const inviteContentSchema = z.object({
   rsvpEnabled: z.boolean().default(true),
   blessingsEnabled: z.boolean().default(true),
   /** Language of the words guests see around the invite (buttons, forms, dates). '' = the invite's own language. */
-  /** What the invite is for: a wedding or an engagement (see lib/occasions). */
+  /** What the invite is for: a wedding, an engagement, a griha pravesh, a birthday (see lib/occasions). */
   occasion: z.enum(OCCASIONS).default('wedding'),
   guestLang: z.union([z.literal(''), z.string().refine(isLangCode, 'Pick a language')]).default(''),
   /** The wedding's tradition, for words like Shagun / Salami / Gifts. '' = what the design implies. */
@@ -49,7 +52,7 @@ export const inviteContentSchema = z.object({
 
 /** Names, date and design, plus what the start questions chose (language, tradition, top line); the rest is pre-filled. */
 export const createInviteSchema = inviteContentSchema
-  .pick({ partner1: true, partner2: true, weddingDate: true, theme: true, guestLang: true, tradition: true, occasion: true })
+  .pick({ partner1: true, partner2: true, age: true, weddingDate: true, theme: true, guestLang: true, tradition: true, occasion: true })
   // No default top line: the design's own is used unless one is sent. An engagement also sends what the family calls it (its first function).
   .extend({ blessing: trimmed(60).optional(), eventName: trimmed(40).optional() }); // no default: the design's own top line is used unless one is sent
 export const updateInviteSchema = inviteContentSchema.partial().extend({ published: z.boolean().optional() });

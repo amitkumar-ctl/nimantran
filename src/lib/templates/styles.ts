@@ -1,7 +1,7 @@
 import { CULTURES, getCulture, getLanguage, type Culture } from './languages';
 import { hash } from './generator';
 import type { Category, Colors, Layout, NameStyle, Ornament, Frame, TemplateInfo } from './types';
-import { GRIHA_PRAVESH } from '../occasions';
+import { occasionLang } from '../occasions';
 
 /*
  * Styled designs: eight complete layouts, each drawn its own way (a palace
@@ -37,7 +37,7 @@ export type StyleInfo = {
   /** Traditions offered in this look ('*' = all). */
   cultures: string[] | '*';
   /** Made for an occasion other than weddings (offered only for that one). */
-  occasion?: 'griha-pravesh';
+  occasion?: import('../occasions').LookOccasion;
   palettes: StylePalette[];
 };
 
@@ -356,6 +356,46 @@ export const STYLES: StyleInfo[] = [
       pal('jamuni', 'Jamuni Purple', 'Purple', true, ['purple', 'jamuni', 'violet'], { heroFrom: '#1e0a2a', heroVia: '#45185a', heroTo: '#6a2a7a', heroText: '#fff0fa', accent: '#ffcc3a', primary: '#ff5a7a', heading: '#45185a', surface: '#faf3fb', chip: 'rgba(255,255,255,.08)', alt: '#ff8a2a', deep: '#10041a' }),
     ],
   },
+  // ── Birthday looks: offered only for birthdays, in every tradition ──
+  {
+    id: 'gubbare', name: 'Gubbare', tagline: 'Balloons, bunting and the age as a foil balloon', occasion: 'birthday',
+    description: 'Bunting zigzags across the top, bunches of balloons float up both sides and bob on their strings, confetti everywhere, and the age they’re turning floats as a big foil balloon. The name in round, bold letters; each function is a card with a balloon.',
+    category: 'Pastel & modern', nameStyle: 'serif', bestFor: 'First birthdays and children’s birthdays',
+    words: ['birthday', 'janamdin', 'first birthday', 'kids', 'children', 'balloons', 'gubbare', 'party', 'bunting', 'confetti', 'colourful', 'animated'],
+    cultures: '*',
+    palettes: [
+      pal('mela', 'Carnival Cream', 'Pink', false, ['cream', 'carnival', 'colourful'], { heroFrom: '#fff8e8', heroVia: '#fff1d6', heroTo: '#ffe0ea', heroText: '#3a1a4a', accent: '#ff5a8a', primary: '#6a3ad6', heading: '#4a1a6a', surface: '#fffaf2', chip: 'rgba(58,26,74,.07)', alt: '#ffb800', deep: '#2a1040' }),
+      pal('aasmaan', 'Sky Blue', 'Blue & teal', false, ['blue', 'sky', 'aasmaan', 'boy'], { heroFrom: '#eef8ff', heroVia: '#d6efff', heroTo: '#bfe3ff', heroText: '#123a5a', accent: '#ff6a3d', primary: '#1f6fd6', heading: '#0f3a6a', surface: '#f6fbff', chip: 'rgba(18,58,90,.07)', alt: '#ffc400', deep: '#0a2a4a' }),
+      pal('gulabi', 'Candy Pink', 'Pink', false, ['pink', 'candy', 'gulabi', 'girl'], { heroFrom: '#fff4f8', heroVia: '#ffe2ee', heroTo: '#ffc8de', heroText: '#5a1238', accent: '#ff3d8a', primary: '#8a2ad6', heading: '#6a1a4a', surface: '#fff8fb', chip: 'rgba(90,18,56,.07)', alt: '#ffb02a', deep: '#3a0a24' }),
+      pal('raat', 'Party Night', 'Purple', true, ['night', 'party', 'neon', 'purple'], { heroFrom: '#0e0a2a', heroVia: '#221a5a', heroTo: '#3a1a6a', heroText: '#fff6ff', accent: '#ff4fa8', primary: '#7a3aff', heading: '#f3e6ff', surface: '#f6f2ff', chip: 'rgba(255,255,255,.08)', alt: '#3ad6ff', deep: '#06041a' }),
+    ],
+  },
+  {
+    id: 'mithaas', name: 'Mithaas', tagline: 'A three-tier cake with flickering candles', occasion: 'birthday',
+    description: 'A three-tier cake with dripping icing and sprinkles, its candles flickering while sprinkles drift down a polka-dot background. The age on a little flag on top; each function is a card with a scalloped icing edge.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Birthdays at any age',
+    words: ['birthday', 'janamdin', 'cake', 'candles', 'mithaas', 'sweet', 'party', 'pastel', 'animated'],
+    cultures: '*',
+    palettes: [
+      pal('vanilla', 'Vanilla Cream', 'Ivory & gold', false, ['vanilla', 'cream', 'pastel'], { heroFrom: '#fffaf0', heroVia: '#fff1dc', heroTo: '#fde3c4', heroText: '#4a2a1a', accent: '#e8648a', primary: '#a83a5a', heading: '#5a2a2a', surface: '#fffaf3', chip: 'rgba(74,42,26,.06)', alt: '#7ac4b0', deep: '#3a1a10' }),
+      pal('pista', 'Pistachio', 'Green', false, ['pistachio', 'pista', 'green', 'mint'], { heroFrom: '#f8fdf2', heroVia: '#e6f5d8', heroTo: '#cfe9b8', heroText: '#2a3a1a', accent: '#e86a8a', primary: '#4a7a2a', heading: '#2a4a1a', surface: '#fbfef6', chip: 'rgba(42,58,26,.06)', alt: '#f4b63a', deep: '#1a2a10' }),
+      pal('strawberry', 'Strawberry', 'Pink', false, ['strawberry', 'pink', 'red'], { heroFrom: '#fff5f6', heroVia: '#ffe0e6', heroTo: '#ffc2cf', heroText: '#5a1a2a', accent: '#e8325a', primary: '#b0244a', heading: '#6a1a2a', surface: '#fff8f9', chip: 'rgba(90,26,42,.06)', alt: '#8ad0e8', deep: '#3a0a18' }),
+      pal('chocolate', 'Chocolate', 'Black & grey', true, ['chocolate', 'brown', 'dark'], { heroFrom: '#2a160e', heroVia: '#4a2818', heroTo: '#6a3a22', heroText: '#fff3e6', accent: '#ff9ab8', primary: '#e8648a', heading: '#fff0e0', surface: '#fdf5ee', chip: 'rgba(255,255,255,.08)', alt: '#ffd36a', deep: '#1a0c06' }),
+    ],
+  },
+  {
+    id: 'swarna', name: 'Swarna', tagline: 'The age in gold, inside a marigold garland', occasion: 'birthday',
+    description: 'An elegant card for milestone birthdays: the age in tall gold numerals inside a garland of marigolds and jasmine, gold sparkles twinkling, a fine double border with corner flourishes. Made for a 50th, a 60th Shashtipoorthi, a 75th Amrit Mahotsav or an 80th.',
+    category: 'Traditional', nameStyle: 'script', bestFor: '50th, 60th, 75th and 80th birthdays',
+    words: ['birthday', 'janamdin', 'milestone', '50th', '60th', '75th', '80th', 'shashtipoorthi', 'shashtiabdapoorthi', 'amrit mahotsav', 'sathabhishekam', 'gold', 'garland', 'elders', 'swarna'],
+    cultures: '*',
+    palettes: [
+      pal('maroon', 'Maroon & Gold', 'Red', true, ['maroon', 'red', 'gold'], { heroFrom: '#2a060e', heroVia: '#5a1022', heroTo: '#7a1a2e', heroText: '#fff2dc', accent: '#f2c66d', primary: '#7a1022', heading: '#5a1022', surface: '#fbf1e2', chip: 'rgba(255,255,255,.08)', alt: '#ff9a2a', deep: '#1a0408' }),
+      pal('emerald', 'Emerald & Gold', 'Green', true, ['emerald', 'green', 'gold'], { heroFrom: '#03150f', heroVia: '#0b3b30', heroTo: '#145a44', heroText: '#f3f1e0', accent: '#e9c46a', primary: '#0b4a3a', heading: '#0b3b30', surface: '#f3f1e4', chip: 'rgba(255,255,255,.08)', alt: '#ff9a2a', deep: '#02100b' }),
+      pal('navy', 'Navy & Gold', 'Blue & teal', true, ['navy', 'blue', 'gold'], { heroFrom: '#050818', heroVia: '#14214d', heroTo: '#23336e', heroText: '#eef0f8', accent: '#f0d79a', primary: '#1f3a85', heading: '#14214d', surface: '#f4f1e6', chip: 'rgba(255,255,255,.08)', alt: '#ff9a2a', deep: '#03050f' }),
+      pal('ivory', 'Ivory & Gold', 'Ivory & gold', false, ['ivory', 'cream', 'gold', 'light'], { heroFrom: '#fffbf2', heroVia: '#f6ecd6', heroTo: '#e8d6b0', heroText: '#3e2a10', accent: '#b08a2e', primary: '#7a1a22', heading: '#4a3410', surface: '#fffbf3', chip: 'rgba(62,42,16,.06)', alt: '#e07a1a', deep: '#3e2a10' }),
+    ],
+  },
 ];
 
 const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
@@ -379,6 +419,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   pichwai: { ornament: 'lotus', frame: 'double' }, monogram: { ornament: 'monogram', frame: 'single' },
   sheesh: { ornament: 'arch', frame: 'arch' }, chinar: { ornament: 'leaves', frame: 'arch' }, banarasi: { ornament: 'paisley', frame: 'kasavu' },
   dwaar: { ornament: 'kalash', frame: 'toran' }, mangal: { ornament: 'kalash', frame: 'double' }, aangan: { ornament: 'mandala', frame: 'corners' },
+  gubbare: { ornament: 'sun', frame: 'single' }, mithaas: { ornament: 'sun', frame: 'single' }, swarna: { ornament: 'marigold', frame: 'double' },
 };
 
 export const styledId = (style: string, culture: string, palette: string) => `s-${style}-${culture}-${palette}`;
@@ -406,7 +447,7 @@ export function buildStyled(id: string): TemplateInfo | null {
     ...PLACEHOLDER[style.id],
     dark: palette.dark, colors: palette.colors, events: culture.events, occasion: style.occasion,
     // An occasion's look opens with that occasion's top line in its language (e.g. ॥ शुभ गृह प्रवेश ॥).
-    sample: { partner1, partner2, blessing: style.occasion ? GRIHA_PRAVESH[lang.code].names[0].top : culture.blessings[(h >>> 16) % culture.blessings.length], city, venue },
+    sample: { partner1, partner2, blessing: style.occasion ? occasionLang(style.occasion, lang.code).names[0].top : culture.blessings[(h >>> 16) % culture.blessings.length], city, venue },
     tags: [
       ...style.words, style.name.toLowerCase(), ...palette.words, palette.name.toLowerCase(), palette.family.toLowerCase(),
       palette.dark ? 'dark' : 'light pastel soft', ...culture.words, culture.name.toLowerCase(), ...lang.words, lang.name.toLowerCase(),

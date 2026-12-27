@@ -1,4 +1,4 @@
-import { occasionOf } from './occasions';
+import { occasionOf, type Occasion } from './occasions';
 import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { cacheLife, cacheTag } from 'next/cache';
@@ -50,6 +50,7 @@ export function toInviteData(doc: InviteLike): InviteData {
     guestLang: d.guestLang ?? '',
     tradition: d.tradition ?? '',
     occasion: occasionOf(d),
+    age: typeof d.age === 'number' ? d.age : null,
     animated: d.animated !== false,
     song: d.song?.url ? { url: `/api/invites/${d._id.toString()}/song?v=${new Date(d.song.at ?? 0).getTime()}`, name: d.song.name ?? '', seconds: d.song.seconds ?? 28 } : null,
     photos: {
@@ -94,8 +95,11 @@ const slugify = (s: string) =>
   s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
 
 /** "aarav-weds-meera-k3x9q2": readable, but the random tail keeps it unguessable. */
-export function makeSlug(p1: string, p2: string) {
-  const base = [slugify(p1), slugify(p2)].filter(Boolean).join('-weds-') || 'wedding';
+export function makeSlug(p1: string, p2: string, occasion: Occasion = 'wedding') {
+  // "aarav-weds-meera" for a couple; "myra-birthday", "rohit-priya-griha-pravesh" for other occasions.
+  const couple = occasion === 'wedding' || occasion === 'engagement';
+  const names = [slugify(p1), slugify(p2)].filter(Boolean).join(couple ? '-weds-' : '-');
+  const base = (couple ? names : [names, occasion].filter(Boolean).join('-')) || 'wedding';
   const tail = randomBytes(6).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6).padEnd(6, '0');
   return `${base}-${tail}`;
 }

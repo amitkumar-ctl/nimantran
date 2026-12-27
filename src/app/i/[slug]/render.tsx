@@ -1,3 +1,4 @@
+import { namesOf } from '@/lib/occasions';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPublicInvite } from '@/lib/invites';
@@ -27,7 +28,7 @@ async function load(slug: string, lang?: LangCode) {
 export async function inviteMetadata(slug: string, lang?: LangCode): Promise<Metadata> {
   const invite = await load(slug, lang);
   const t = guestTextFor(invite, getTemplate(invite.theme));
-  const couple = `${invite.partner1} & ${invite.partner2}`;
+  const couple = namesOf(invite.partner1, invite.partner2);
   const description = t.metaDescription(couple, t.longDate(invite.weddingDate), invite.city);
   const shareTitle = t.metaShareTitle(couple);
   const path = `${pagePath(invite)}${lang ? `/${lang}` : ''}`;
@@ -47,7 +48,7 @@ export async function InvitePageBody({ slug, lang }: { slug: string; lang?: Lang
   // Checked before anything streams, so a missing or unpublished invite
   // returns a real 404 status. getPublicInvite is cached, so this is fast.
   const invite = await load(slug, lang);
-  const couple = `${invite.partner1} & ${invite.partner2}`;
+  const couple = namesOf(invite.partner1, invite.partner2);
   return (
     <>
       <InviteView

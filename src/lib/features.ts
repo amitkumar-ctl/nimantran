@@ -4,7 +4,7 @@
  * register"…), and kept to what the feature really does.
  */
 
-export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation';
+export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation';
 
 type Feature = {
   /** Short name, for links and breadcrumbs. */
@@ -192,5 +192,34 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
       { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Griha Pravesh invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
     ],
     closing: 'Welcome everyone to your new home.',
+  },
+  'birthday-invitation': {
+    name: 'Birthday invitation',
+    title: 'Birthday Invitation Online: 1st Birthday to 75th, in 14 Languages',
+    description: 'Make a birthday invitation online: balloons for a first birthday, a cake for any age, or gold for a 60th Shashtipoorthi or 75th Amrit Mahotsav. Wording in 14 Indian languages, replies, a map and a video for WhatsApp.',
+    h1: 'Birthday invitations',
+    lede: 'An invitation for a birthday at any age: a first birthday with balloons, a cake with flickering candles, or the age in gold for a 60th Shashtipoorthi, a 75th Amrit Mahotsav or an 80th. In the language your family reads, with replies and a map.',
+    cta: 'Make your birthday invite',
+    steps: [
+      { title: 'Choose Birthday', text: 'Start your invite, choose Birthday, then your tradition and the language your family reads.' },
+      { title: 'Pick what you call it', text: 'Birthday, First birthday, Shashtipoorthi, Manivizha, Amrit Mahotsav and more. Add the age they’re turning, and it’s drawn big on the invite.' },
+      { title: 'Send it on WhatsApp', text: 'Make a card for each family and share their links, or make a short video for WhatsApp Status. Guests reply on the invite.' },
+    ],
+    getTitle: 'What you get',
+    points: [
+      'Three looks drawn for birthdays: balloons and bunting, a three-tier cake, and the age in gold inside a marigold garland',
+      'The age they’re turning, drawn as a foil balloon, a flag on the cake or tall gold numerals',
+      'The party and a dinner, each with its time; add a puja or a lunch if you like',
+      'Wording in 14 Indian languages, with the name your family uses',
+      'A cake pressed into the wax seal on every family’s envelope',
+      'A video for WhatsApp where the candles glow and confetti bursts',
+    ],
+    faq: [
+      { q: 'Can I make an invite for a 60th or 75th birthday?', a: 'Yes. Choose Shashtipoorthi, Manivizha, Amrit Mahotsav or Sathabhishekam, add the age, and pick the gold Swarna look, made for milestone birthdays.' },
+      { q: 'Is the age shown on the invite?', a: 'If you add it, yes: as a big balloon, on a flag on the cake, or in gold numerals. Leave it empty and the invite shows just the name.' },
+      { q: 'Can I add more than one function?', a: 'Yes. Your invite starts with the party and a dinner; add a puja, a cake cutting or a lunch, each with its own time and venue.' },
+      { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Birthday invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
+    ],
+    closing: 'A party worth coming to starts with the invite.',
   },
 };

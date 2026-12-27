@@ -1,3 +1,4 @@
+import { namesOf } from '@/lib/occasions';
 import { error, json, parseBody } from '@/lib/api-helpers';
 import { Shagun } from '@/lib/models/Shagun';
 import { inviteForHelperKey } from '@/lib/gift-helpers';
@@ -13,7 +14,7 @@ const MAX_PER_INVITE = 3000;
 export async function GET(_req: Request, ctx: Ctx) {
   const invite = await inviteForHelperKey((await ctx.params).key);
   if (!invite) return error('This helper link is switched off. Ask the family for the new link.', 404);
-  return json({ couple: `${invite.partner1} & ${invite.partner2}`, weddingDate: invite.weddingDate });
+  return json({ couple: namesOf(invite.partner1, invite.partner2), weddingDate: invite.weddingDate });
 }
 
 /*

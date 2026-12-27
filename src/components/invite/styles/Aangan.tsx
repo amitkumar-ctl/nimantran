@@ -1,5 +1,5 @@
 import { Countdown } from '../Countdown';
-import { ArtHero, HeroNames, Say, colorsOf, type FullColors, EventActions, fit, mainEventId, NativeLine, r2, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
+import { ArtHero, HeroNames, Say, colorsOf, type FullColors, EventActions, fit, mainEventId, NativeLine, r2, SaveAll, scriptClass, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
 
 /*
  * Aangan (for a Griha Pravesh): the courtyard of the new home seen from
@@ -89,7 +89,7 @@ function Hero({ invite, design, framed, H1, t }: StyleProps) {
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true"><Art c={c} id={`ag-${design.id}`} /></svg>
       <div className="absolute inset-x-[8%] top-[50.5%] bottom-[7.5%] flex flex-col items-center justify-center text-center">
         {invite.blessing && <ScriptText text={invite.blessing} className="text-[5.6cqw] leading-tight text-inv-accent" latinClass="font-baloo font-extrabold tracking-[0.08em] text-[4.6cqw]" />}
-        {invite.message && <p className="mt-[1.5cqw] line-clamp-2 text-[3.4cqw] leading-snug opacity-85">{invite.message}</p>}
+        {invite.message && <ScriptText text={invite.message} className="mt-[1.5cqw] line-clamp-2 text-[3.4cqw] leading-snug opacity-85" latinClass="" />}
         <HeroNames a={invite.partner1} b={invite.partner2} H1={H1} className="mt-[2cqw] font-baloo font-extrabold text-inv-hero-text" amp="text-inv-accent"
           sizes={['text-[10cqw]', 'text-[8.8cqw]', 'text-[7.6cqw]', 'text-[6.4cqw]']} />
         <p className="mt-[2.5cqw] font-baloo text-[4.6cqw] font-bold text-inv-accent"><time dateTime={invite.weddingDate}><Say text={t.longDate(invite.weddingDate)} lang={t.lang} /></time></p>
@@ -125,7 +125,7 @@ function Events({ invite, design, framed, link, H2, H3, t }: StyleProps) {
               <li key={ev.id} className="relative rounded-2xl px-6 py-6 text-center" style={{ background: on ? c.accent : 'rgba(255,255,255,.07)', color: on ? c.heroFrom : undefined, border: `2px solid ${c.accent}` }}>
                 <Corner c={c} className="left-1 top-1" /><Corner c={c} className="right-1 top-1 -scale-x-100" />
                 <Corner c={c} className="bottom-1 left-1 -scale-y-100" /><Corner c={c} className="bottom-1 right-1 -scale-100" />
-                <H3 className={`font-baloo text-[26px] font-extrabold leading-tight ${on ? '' : 'text-inv-accent'}`}>{ev.name}</H3>
+                <H3 className={`${scriptClass(ev.name, 'font-baloo')} text-[26px] font-extrabold leading-tight ${on ? '' : 'text-inv-accent'}`}>{ev.name}</H3>
                 <p className="mt-1 text-[15px] font-semibold"><time dateTime={ev.date}><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>{ev.time && <> · {ev.time}</>}</p>
                 {ev.venue && <p className="text-[15px] opacity-85">{ev.venue}</p>}
                 {ev.note && <p className="text-sm opacity-80">{ev.note}</p>}

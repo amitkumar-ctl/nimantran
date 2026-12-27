@@ -9,15 +9,15 @@ import { RotateCcw } from 'lucide-react';
 import { InviteView } from '@/components/invite/InviteView';
 import { sampleEngagementInvite, sampleInvite } from '@/lib/sample';
 import { SealMark } from '@/components/invite/InviteIntro';
-import type { Occasion } from '@/lib/occasions';
+import { DEMO_NAMES, OCCASION_SEAL, type Occasion } from '@/lib/occasions';
 import { themeVars } from '@/lib/themes';
 
 const OPEN_MS = 3900;
 
 export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal', occasion = 'wedding' }: { theme?: string; occasion?: Occasion }) {
   // An occasion look's sample is already that occasion's (see sampleInvite); an engagement uses a wedding look.
-  const inv = useMemo(() => (occasion === 'engagement' ? sampleEngagementInvite(theme) : occasion === 'griha-pravesh' ? { ...sampleInvite(theme), partner1: 'Rohit', partner2: 'Priya' } : { ...sampleInvite(theme), partner1: 'Ananya', partner2: 'Aarav' }), [theme, occasion]);
-  const seal = occasion === 'engagement' ? 'rings' : occasion === 'griha-pravesh' ? 'kalash' : 'initials';
+  const inv = useMemo(() => (occasion === 'engagement' ? sampleEngagementInvite(theme) : { ...sampleInvite(theme), partner1: DEMO_NAMES[occasion][0], partner2: DEMO_NAMES[occasion][1] }), [theme, occasion]);
+  const seal = OCCASION_SEAL[occasion];
   const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>('closed');
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -39,8 +39,8 @@ export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal', occasion = 'w
                 <div className="nm-env-card-in">
                   <p className="font-script text-4xl leading-tight text-inv-heading">
                     <span className="nm-write block">{inv.partner1}</span>
-                    <span className="nm-write nm-write-2 block text-2xl text-inv-accent">&amp;</span>
-                    <span className="nm-write nm-write-3 block">{inv.partner2}</span>
+                    {inv.partner2 && <><span className="nm-write nm-write-2 block text-2xl text-inv-accent">&amp;</span>
+                    <span className="nm-write nm-write-3 block">{inv.partner2}</span></>}
                   </p>
                 </div>
               </div>
@@ -50,7 +50,7 @@ export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal', occasion = 'w
                 {(['l', 'r'] as const).map((side) => (
                   <span key={side} className={`nm-seal-half nm-seal-${side}`} aria-hidden="true">
                     <span className="nm-seal-wax" /><span className="nm-seal-ring" />
-                    <SealMark seal={seal} a="A" b="A" />
+                    <SealMark seal={seal} a={inv.partner1[0]} b={inv.partner2[0] ?? ''} />
                   </span>
                 ))}
               </button>

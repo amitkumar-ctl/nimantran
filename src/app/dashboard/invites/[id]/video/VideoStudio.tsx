@@ -1,4 +1,5 @@
 'use client';
+import { namesOf } from '@/lib/occasions';
 
 /*
  * Video invite: the couple adds their photos, picks music, watches the
@@ -228,7 +229,8 @@ function PhotosStep({ inv, onSaved }: { inv: InviteData; onSaved: (inv: InviteDa
     <Step n={1} title="Your photos" hint="Optional. They appear in round frames as your names are revealed. Only you can see them here; they’re used only in your video.">
       <div className="grid grid-cols-2 gap-4">
         <PhotoSlot inv={inv} which="groom" name={inv.partner1} onSaved={onSaved} />
-        <PhotoSlot inv={inv} which="bride" name={inv.partner2} onSaved={onSaved} />
+        {/* One name (a birthday): one photo. */}
+        {inv.partner2.trim() && <PhotoSlot inv={inv} which="bride" name={inv.partner2} onSaved={onSaved} />}
       </div>
     </Step>
   );
@@ -331,7 +333,7 @@ function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: Vid
   const origin = useSyncExternalStore(noSubscribe, () => window.location.origin, () => '');
   const t = guestTextFor(inv, getTemplate(inv.theme));
   const link = `${origin}${sharePath(inv)}`;
-  const message = `${t.shareMessage(`${inv.partner1} & ${inv.partner2}`, '').trim()}\n${t.videoLinkLine(inv.rsvpEnabled !== false)}:\n${link}`;
+  const message = `${t.shareMessage(namesOf(inv.partner1, inv.partner2), '').trim()}\n${t.videoLinkLine(inv.rsvpEnabled !== false)}:\n${link}`;
   const [copied, setCopied] = useState(false);
   const copy = async () => { await navigator.clipboard.writeText(message).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1800); };
 
@@ -355,7 +357,7 @@ function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: Vid
               </p>
             )}
             {canShareFile && (
-              <button type="button" className="btn bg-[#25D366] text-white" onClick={() => navigator.share({ files: [file!], text: message, title: `${inv.partner1} & ${inv.partner2}` }).catch(() => {})}>
+              <button type="button" className="btn bg-[#25D366] text-white" onClick={() => navigator.share({ files: [file!], text: message, title: namesOf(inv.partner1, inv.partner2) }).catch(() => {})}>
                 <Share2 className="h-4 w-4" /> Share on WhatsApp
               </button>
             )}

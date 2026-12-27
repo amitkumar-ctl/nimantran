@@ -1,5 +1,6 @@
 'use client';
 
+import type { SealKind } from '@/lib/occasions';
 /*
  * Premium animated invite: a sealed envelope in the design's colours,
  * addressed to the family on family links, with the couple's initials
@@ -38,7 +39,7 @@ function initial(name: string) {
 export function InviteIntro({ partner1, partner2, blessing, music, opening = true, seal = 'initials' }: {
   partner1: string; partner2: string; blessing: string;
   /** What's pressed into the wax seal: the couple's initials, a pair of rings (engagement) or a kalash (griha pravesh). */
-  seal?: 'initials' | 'rings' | 'kalash';
+  seal?: SealKind;
   /** The couple's song clip, or null for no music. */
   music: string | null;
   opening?: boolean;
@@ -113,8 +114,9 @@ export function InviteIntro({ partner1, partner2, blessing, music, opening = tru
                   {blessing && <ScriptText text={blessing} className="text-base text-inv-primary" latinClass="font-display text-[10px] tracking-[0.3em] uppercase" />}
                   <p className="mt-3 font-script text-5xl leading-tight text-inv-heading">
                     <span className="nm-write block">{partner1}</span>
-                    <span className="nm-write nm-write-2 block text-3xl text-inv-accent">&amp;</span>
-                    <span className="nm-write nm-write-3 block">{partner2}</span>
+                    {/* One name (a birthday): no "&" line. */}
+                    {partner2.trim() && <><span className="nm-write nm-write-2 block text-3xl text-inv-accent">&amp;</span>
+                    <span className="nm-write nm-write-3 block">{partner2}</span></>}
                   </p>
                 </div>
               </div>
@@ -168,7 +170,13 @@ function Petals() {
 }
 
 /** What's pressed into the envelope's wax seal: initials, a pair of rings (engagement) or a kalash (griha pravesh). */
-export function SealMark({ seal, a, b }: { seal: 'initials' | 'rings' | 'kalash'; a: string; b: string }) {
+export function SealMark({ seal, a, b }: { seal: SealKind; a: string; b: string }) {
+  if (seal === 'cake') return (
+    <svg viewBox="8 4 44 50" className="nm-seal-mono m-auto h-full w-[60%]" aria-hidden="true" fill="currentColor">
+      <rect x="14" y="36" width="32" height="14" rx="2" /><rect x="19" y="25" width="22" height="10" rx="2" />
+      <rect x="28.5" y="15" width="3" height="9" /><path d="M30 6c-3 4-3 7 0 8 3-1 3-4 0-8z" />
+    </svg>
+  );
   if (seal === 'kalash') return (
     <svg viewBox="8 6 44 48" className="nm-seal-mono m-auto h-full w-[64%]" aria-hidden="true" fill="currentColor">
       <path d="M18 50C13 40 19 30 24 28H36C41 30 47 40 42 50Z" /><rect x="23" y="23" width="14" height="4" rx="1" />

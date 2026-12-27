@@ -1,4 +1,5 @@
 'use client';
+import { namesOf } from '@/lib/occasions';
 
 /*
  * Asks a couple whose invite is live how Nimantran is working for them.
@@ -18,7 +19,7 @@ export function ReviewCard({ inv }: { inv: InviteData }) {
   const done = useSyncExternalStore(subscribe, () => localStorage.getItem(KEY) !== null, () => true);
   const [rating, setRating] = useState(0);
   const [text, setText] = useState('');
-  const [names, setNames] = useState(`${inv.partner1} & ${inv.partner2}`);
+  const [names, setNames] = useState(namesOf(inv.partner1, inv.partner2));
   const [city, setCity] = useState(inv.city ?? '');
   const [mayShow, setMayShow] = useState(true);
   const [state, setState] = useState<{ sending?: boolean; error?: string; sent?: boolean }>({});

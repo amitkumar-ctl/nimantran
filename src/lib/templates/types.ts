@@ -17,7 +17,9 @@ export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'fi
   | 'warli' | 'madhubani' | 'phulkari' | 'chikan' | 'mandap' | 'haveli' | 'pichwai' | 'monogram'
   | 'sheesh' | 'chinar' | 'banarasi'
   // Griha Pravesh looks
-  | 'dwaar' | 'mangal' | 'aangan';
+  | 'dwaar' | 'mangal' | 'aangan'
+  // Birthday looks
+  | 'gubbare' | 'mithaas' | 'swarna';
 export type Category = 'Traditional' | 'Regional' | 'Pastel & modern' | 'Destination';
 
 export type Colors = {
@@ -55,7 +57,7 @@ export type TemplateInfo = {
   /** Colour family shown in the filters. */
   family?: string;
   /** A look made for another occasion (offered only for it); none = weddings and engagements. */
-  occasion?: 'griha-pravesh';
+  occasion?: import('../occasions').LookOccasion;
 };
 
 /** Shape of the hand-written featured entries (id/tags/etc. are filled in). */

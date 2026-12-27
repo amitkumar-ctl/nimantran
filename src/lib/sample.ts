@@ -3,7 +3,7 @@ import type { LangCode } from './templates/languages';
 import type { InviteEvent } from './validation';
 import { getTemplate, type EventSet, type Theme } from './themes';
 import { guestLangOf } from './i18n/guest';
-import { ENGAGEMENT, ENGAGEMENT_MESSAGE, engagementEvents, occasionEvents, occasionLang, occasionMessage } from './occasions';
+import { ENGAGEMENT, ENGAGEMENT_MESSAGE, engagementEvents, occasionEvents, occasionLang, occasionMessage, type LookOccasion } from './occasions';
 
 // Demo content for template previews and for pre-filling a new invite.
 
@@ -98,7 +98,7 @@ export const EVENT_SETS: Record<EventSet, SampleEvent[]> = {
 export function sampleInvite(theme: Theme = 'royal'): InviteData {
   const t = getTemplate(theme);
   const s = t.sample;
-  return {
+  const inv: InviteData = {
     id: 'sample',
     slug: `${s.partner1}-weds-${s.partner2}`.toLowerCase(),
     published: true,
@@ -123,17 +123,20 @@ export function sampleInvite(theme: Theme = 'royal'): InviteData {
     guestLang: '',
     tradition: '',
     occasion: 'wedding',
+    age: null,
     animated: true,
     song: null,
     photos: { bride: null, groom: null },
     updatedAt: '2026-10-20T00:00:00.000Z',
-    // A look made for another occasion shows that occasion's message and functions.
-    ...(t.occasion ? occasionSample(t.occasion, t.lang) : {}),
   };
+  // A look made for another occasion shows that occasion's message and functions.
+  return t.occasion ? { ...inv, ...occasionSample(t.occasion, t.lang, t.layout) } : inv;
 }
 
-function occasionSample(occasion: 'griha-pravesh', lang: LangCode) {
-  return { occasion, message: occasionMessage(occasion, lang), weddingTime: '09:00', events: occasionEvents(occasion, lang, occasionLang(occasion, lang).names[0].event, '2027-12-12') };
+function occasionSample(occasion: LookOccasion, lang: LangCode, layout: string) {
+  // A birthday look's sample: one name, and an age that suits the look (a first birthday's balloon, a 60th in gold).
+  const birthday = occasion === 'birthday' ? { partner2: '', age: layout === 'swarna' ? 60 : layout === 'mithaas' ? 7 : 1 } : {};
+  return { ...birthday, occasion, message: occasionMessage(occasion, lang), weddingTime: '09:00', events: occasionEvents(occasion, lang, occasionLang(occasion, lang).names[0].event, '2027-12-12') };
 }
 
 /** The sample couple as an engagement invite, in the design's language (the engagement page's demos). */
