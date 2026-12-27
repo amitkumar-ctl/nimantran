@@ -88,7 +88,7 @@ export default function HomePage() {
       <RevealOnScroll />
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden">
+      <section className="hero-festive relative overflow-hidden">
         <div className="pointer-events-none absolute -top-40 -right-40 h-[520px] w-[520px] rounded-full bg-gold-200/30 blur-3xl" />
         <Garland />
         <Petals />
