@@ -334,6 +334,11 @@
 /* Birthday looks (Gubbare, Mithaas) */
 .bd-bob { animation: bd-bob 3.2s ease-in-out infinite; }
 .bd-fall { animation: bd-fall 8s linear infinite; }
+/* Godh Bharai looks (Jhoola, Lori) */
+.jh-swing { animation: jh-swing 4.5s ease-in-out infinite; transform-box: view-box; }
+.lr-drift { animation: lr-drift 14s ease-in-out infinite alternate; }
+@keyframes jh-swing { 0%, 100% { rotate: -1.6deg; } 50% { rotate: 1.6deg; } }
+@keyframes lr-drift { to { translate: 26px 0; } }
 @keyframes bd-bob { 50% { translate: 0 -7px; } }
 @keyframes bd-fall { to { translate: 0 900px; rotate: 200deg; } }
 @keyframes gp-sway { 50% { rotate: .6deg; } }

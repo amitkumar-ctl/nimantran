@@ -16,7 +16,11 @@ import { GuestTextProvider } from '@/lib/i18n/guest/context';
 import { NativeLine, ScriptText } from './styles/common';
 import { Say } from './Say';
 import { InviteIntro } from './InviteIntro';
-import { OCCASION_SEAL as SEAL, occasionOf } from '@/lib/occasions';
+import { OCCASION_SEAL as SEAL, occasionOf, type Occasion } from '@/lib/occasions';
+import type { Ornament } from '@/lib/themes';
+
+/** The crest on classic designs for occasions other than weddings. */
+const OCCASION_CREST: Partial<Record<Occasion, Ornament>> = { engagement: 'rings', 'griha-pravesh': 'kalash', birthday: 'sun', 'godh-bharai': 'lotus' };
 
 const EVENT_TINTS = ['#fdf1c7', '#e3f2df', '#f6e1ec', '#f9dede', '#e4e6f7', '#e6f3f7', '#f3eadf'];
 
@@ -124,7 +128,7 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
       >
         <HeroFrame frame={design.frame} />
 
-        <Crest ornament={occasionOf(invite) === 'engagement' ? 'rings' : occasionOf(invite) === 'griha-pravesh' ? 'kalash' : occasionOf(invite) === 'birthday' ? 'sun' : design.ornament} initials={initialsOf(invite.partner1, invite.partner2)} className="relative mb-2 h-24 w-24 animate-fade-up text-inv-accent sm:h-36 sm:w-36" />
+        <Crest ornament={OCCASION_CREST[occasionOf(invite)] ?? design.ornament} initials={initialsOf(invite.partner1, invite.partner2)} className="relative mb-2 h-24 w-24 animate-fade-up text-inv-accent sm:h-36 sm:w-36" />
         {invite.blessing && (
           // Any script: Devanagari, Tamil, Bengali, Urdu… gets its own font and lang.
           <ScriptText text={invite.blessing}

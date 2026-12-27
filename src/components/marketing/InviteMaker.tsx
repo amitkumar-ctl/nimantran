@@ -16,19 +16,16 @@ import { sampleInvite } from '@/lib/sample';
 import { getTemplate } from '@/lib/themes';
 import { LANGUAGES, type LangCode } from '@/lib/templates/languages';
 import { getStyle } from '@/lib/templates/styles';
-import { occasionEvents, occasionLang, occasionMessage, singleName, type Occasion } from '@/lib/occasions';
+import { COMING_SOON, LOOK_OCCASIONS, OCCASION_INFO, occasionEvents, occasionLang, occasionMessage, singleName, type Occasion } from '@/lib/occasions';
 
 /** What the maker can make now, and what's coming. */
-const OCCASIONS: { id: Occasion; label: string; note: string }[] = [
-  { id: 'wedding', label: 'Wedding', note: 'Shaadi · Nikah' },
-  { id: 'engagement', label: 'Engagement', note: 'Roka · Sagai' },
-  { id: 'griha-pravesh', label: 'Griha Pravesh', note: 'New home' },
-  { id: 'birthday', label: 'Birthday', note: '1st to 75th' },
-];
-const SOON = ['Godh Bharai', 'Naamkaran', 'Anniversary', 'Shradhanjali'];
+const SHORT: Record<Occasion, string> = { wedding: 'Shaadi · Nikah', engagement: 'Roka · Sagai', 'griha-pravesh': 'New home', birthday: '1st to 75th', 'godh-bharai': 'Baby shower' };
+const OCCASIONS: { id: Occasion; label: string; note: string }[] = (['wedding', 'engagement', ...LOOK_OCCASIONS] as Occasion[]).map((id) => ({ id, label: OCCASION_INFO[id].title, note: SHORT[id] }));
+const SOON = COMING_SOON;
 /** The heading and lede for each occasion. */
 const WORDS: Record<Occasion, { what: string; lede: string }> = {
   wedding: { what: 'Your wedding invite', lede: 'Type your names, pick the language your family reads and a look you love. That’s your invite, with every function, RSVP, maps, shagun and a video invite, shared in one WhatsApp message.' },
+  'godh-bharai': { what: 'Your godh bharai invite', lede: 'Godh Bharai, Seemantham, Valaikaapu or Dohale Jevan: type the parents-to-be’s names, pick your family’s language and a look with bangles, a flower swing or a lullaby moon.' },
   birthday: { what: 'Your birthday invite', lede: 'Type the name, pick your family’s language and a look: balloons for a first birthday, a cake, or gold for a 60th. The party, the venue and a map, shared in one WhatsApp message.' },
   'griha-pravesh': { what: 'Your griha pravesh invite', lede: 'Type your names, pick your family’s language and a look made for a new home. The puja, the meal, the address and a map, shared in one WhatsApp message.' },
   engagement: { what: 'Your engagement invite', lede: 'Roka, Sagai, Mangni or Ring ceremony: type your names, pick your family’s language and a look you love. After the engagement, the same invite becomes your wedding invite.' },
@@ -47,6 +44,7 @@ const WEDDING_LOOKS: LookChoice[] = [
 ];
 const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
   wedding: WEDDING_LOOKS, engagement: WEDDING_LOOKS,
+  'godh-bharai': [{ look: 'choodi', palette: 'gulabi' }, { look: 'jhoola', palette: 'kesar' }, { look: 'lori', palette: 'neela' }, { look: 'choodi', palette: 'hara' }, { look: 'jhoola', palette: 'pista' }, { look: 'lori', palette: 'gulabi' }],
   birthday: [{ look: 'gubbare', palette: 'mela' }, { look: 'mithaas', palette: 'vanilla' }, { look: 'swarna', palette: 'maroon' }, { look: 'gubbare', palette: 'raat' }, { look: 'mithaas', palette: 'strawberry' }, { look: 'swarna', palette: 'emerald' }],
   'griha-pravesh': [{ look: 'dwaar', palette: 'haldi' }, { look: 'mangal', palette: 'kesar' }, { look: 'aangan', palette: 'terracotta' }, { look: 'dwaar', palette: 'neel' }, { look: 'mangal', palette: 'gulabi' }, { look: 'aangan', palette: 'neela' }],
 };

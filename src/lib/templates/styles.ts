@@ -396,6 +396,46 @@ export const STYLES: StyleInfo[] = [
       pal('ivory', 'Ivory & Gold', 'Ivory & gold', false, ['ivory', 'cream', 'gold', 'light'], { heroFrom: '#fffbf2', heroVia: '#f6ecd6', heroTo: '#e8d6b0', heroText: '#3e2a10', accent: '#b08a2e', primary: '#7a1a22', heading: '#4a3410', surface: '#fffbf3', chip: 'rgba(62,42,16,.06)', alt: '#e07a1a', deep: '#3e2a10' }),
     ],
   },
+  // ── Godh Bharai looks: offered only for that occasion, in every tradition ──
+  {
+    id: 'choodi', name: 'Choodiyan', tagline: 'Glass bangles fanned like a rainbow', occasion: 'godh-bharai',
+    description: 'Stacks of glass bangles in every colour, each with a glint of light, fan around the top like a rainbow, gold bangles between them and a strand of jasmine below. A soft sheen passes over the glass; each function is a card ringed like a bangle.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh Bharai, Valaikaapu and Bangle ceremonies',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'valaikappu', 'bangles', 'choodi', 'choodiyan', 'glass', 'jasmine'],
+    cultures: '*',
+    palettes: [
+      pal('gulabi', 'Rose Glass', 'Pink', false, ['pink', 'rose', 'gulabi'], { heroFrom: '#fff6f8', heroVia: '#ffe6ee', heroTo: '#ffd0de', heroText: '#5a1238', accent: '#d6336c', primary: '#9a1a4a', heading: '#5a1238', surface: '#fff8fa', chip: 'rgba(90,18,56,.06)', alt: '#e8a51a', deep: '#3a0a24' }),
+      pal('hara', 'Mehndi Green', 'Green', false, ['green', 'mehndi', 'hara'], { heroFrom: '#f8fcf2', heroVia: '#e8f3d8', heroTo: '#cfe4b0', heroText: '#22381a', accent: '#2e8a3a', primary: '#a8321e', heading: '#1e3a1a', surface: '#fbfdf6', chip: 'rgba(34,56,26,.06)', alt: '#e8a51a', deep: '#14240f' }),
+      pal('peela', 'Haldi Yellow', 'Orange & yellow', false, ['yellow', 'haldi', 'peela'], { heroFrom: '#fffbea', heroVia: '#fff1c4', heroTo: '#ffe08a', heroText: '#4a3008', accent: '#e07a10', primary: '#a8321e', heading: '#5a3408', surface: '#fffbf0', chip: 'rgba(74,48,8,.06)', alt: '#c9962e', deep: '#3a2406' }),
+      pal('neela', 'Glass Blue', 'Blue & teal', false, ['blue', 'neela', 'glass'], { heroFrom: '#f4f8ff', heroVia: '#e2ecff', heroTo: '#c8daff', heroText: '#14285a', accent: '#2a5ad6', primary: '#9a1a6a', heading: '#14285a', surface: '#f8faff', chip: 'rgba(20,40,90,.06)', alt: '#e8a51a', deep: '#0a1a3a' }),
+    ],
+  },
+  {
+    id: 'jhoola', name: 'Jhoola', tagline: 'A flower swing for the mother-to-be', occasion: 'godh-bharai',
+    description: 'The flower swing the mother-to-be sits on: ropes wound with marigolds and jasmine hang from a garlanded beam and the cushioned seat sways gently while petals drift down. Each function is a card hung from two flower ropes.',
+    category: 'Pastel & modern', nameStyle: 'serif', bestFor: 'Godh Bharai, Seemantham, Dohale Jevan and baby showers',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'dohale jevan', 'simant', 'swing', 'jhoola', 'jhula', 'flowers', 'marigold', 'pastel'],
+    cultures: '*',
+    palettes: [
+      pal('kesar', 'Saffron', 'Orange & yellow', false, ['saffron', 'kesar', 'orange'], { heroFrom: '#fffaf0', heroVia: '#ffeccc', heroTo: '#ffd59a', heroText: '#4a2a10', accent: '#e8641a', primary: '#a8321e', heading: '#5a2a10', surface: '#fffaf2', chip: 'rgba(74,42,16,.06)', alt: '#f2b51a', deep: '#3a1a08' }),
+      pal('pista', 'Pistachio', 'Green', false, ['pistachio', 'pista', 'green', 'mint'], { heroFrom: '#f8fdf2', heroVia: '#e6f5d8', heroTo: '#cfe9b8', heroText: '#2a3a1a', accent: '#d6336c', primary: '#4a7a2a', heading: '#2a4a1a', surface: '#fbfef6', chip: 'rgba(42,58,26,.06)', alt: '#f4b63a', deep: '#1a2a10' }),
+      pal('gulabi', 'Lotus Pink', 'Pink', false, ['pink', 'lotus', 'gulabi'], { heroFrom: '#fff8fa', heroVia: '#ffe4ec', heroTo: '#ffc8d8', heroText: '#5a1a32', accent: '#e8467a', primary: '#9a2a4a', heading: '#5a1a32', surface: '#fff9fb', chip: 'rgba(90,26,50,.06)', alt: '#f2b51a', deep: '#3a0a20' }),
+      pal('lavender', 'Lavender', 'Purple', false, ['lavender', 'lilac', 'purple'], { heroFrom: '#faf8ff', heroVia: '#ece6ff', heroTo: '#d8ccff', heroText: '#2e1a5a', accent: '#7a4ad6', primary: '#5a2aa8', heading: '#2e1a5a', surface: '#fbfaff', chip: 'rgba(46,26,90,.06)', alt: '#f2b51a', deep: '#1e0f3a' }),
+    ],
+  },
+  {
+    id: 'lori', name: 'Lori', tagline: 'A lullaby moon and twinkling stars', occasion: 'godh-bharai',
+    description: 'A soft night sky like a lullaby: a crescent moon rests on a cloud with a little star hanging from it, stars twinkle and clouds drift. The names in a gentle script; each function is a cloud-edged card.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Baby showers, Godh Bharai and Sadh',
+    words: ['godh bharai', 'baby shower', 'sadh', 'moon', 'stars', 'lullaby', 'lori', 'night', 'clouds', 'twinkle'],
+    cultures: '*',
+    palettes: [
+      pal('neela', 'Night Blue', 'Blue & teal', true, ['blue', 'night', 'neela'], { heroFrom: '#0e1a3a', heroVia: '#22346a', heroTo: '#3a4f8a', heroText: '#f4f6ff', accent: '#ffd98a', primary: '#2a4ab0', heading: '#1a2a5a', surface: '#f4f6fc', chip: 'rgba(255,255,255,.08)', alt: '#b8c8ff', deep: '#0a1228' }),
+      pal('gulabi', 'Dusk Pink', 'Pink', true, ['pink', 'dusk', 'gulabi'], { heroFrom: '#3a1a3e', heroVia: '#7a3a6e', heroTo: '#c26a8e', heroText: '#fff4f8', accent: '#ffd2a0', primary: '#a83a6a', heading: '#5a1a42', surface: '#fff6f9', chip: 'rgba(255,255,255,.08)', alt: '#ffc8dc', deep: '#24081e' }),
+      pal('teal', 'Teal Night', 'Blue & teal', true, ['teal', 'green', 'night'], { heroFrom: '#062a2e', heroVia: '#0f4a50', heroTo: '#2a6e70', heroText: '#effcfa', accent: '#ffe08a', primary: '#0f6a6a', heading: '#0f3a3e', surface: '#f2faf9', chip: 'rgba(255,255,255,.08)', alt: '#a8f0e0', deep: '#031a1c' }),
+      pal('jamuni', 'Violet Night', 'Purple', true, ['purple', 'violet', 'jamuni'], { heroFrom: '#1a0e3a', heroVia: '#3a2270', heroTo: '#5a3a9a', heroText: '#f6f0ff', accent: '#ffd98a', primary: '#5a3ab0', heading: '#2e1a5a', surface: '#f7f4ff', chip: 'rgba(255,255,255,.08)', alt: '#d0c0ff', deep: '#0e0624' }),
+    ],
+  },
 ];
 
 const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
@@ -420,6 +460,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   sheesh: { ornament: 'arch', frame: 'arch' }, chinar: { ornament: 'leaves', frame: 'arch' }, banarasi: { ornament: 'paisley', frame: 'kasavu' },
   dwaar: { ornament: 'kalash', frame: 'toran' }, mangal: { ornament: 'kalash', frame: 'double' }, aangan: { ornament: 'mandala', frame: 'corners' },
   gubbare: { ornament: 'sun', frame: 'single' }, mithaas: { ornament: 'sun', frame: 'single' }, swarna: { ornament: 'marigold', frame: 'double' },
+  choodi: { ornament: 'mandala', frame: 'single' }, jhoola: { ornament: 'marigold', frame: 'single' }, lori: { ornament: 'sun', frame: 'single' },
 };
 
 export const styledId = (style: string, culture: string, palette: string) => `s-${style}-${culture}-${palette}`;
