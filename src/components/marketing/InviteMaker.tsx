@@ -12,11 +12,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { InviteView } from '@/components/invite/InviteView';
+import { OccasionPicker } from './OccasionPicker';
 import { sampleInvite } from '@/lib/sample';
 import { getTemplate } from '@/lib/themes';
 import { LANGUAGES, type LangCode } from '@/lib/templates/languages';
 import { getStyle } from '@/lib/templates/styles';
-import { COMING_SOON, LOOK_OCCASIONS, OCCASION_INFO, occasionEvents, occasionLang, occasionMessage, singleName, type Occasion } from '@/lib/occasions';
+import { calmOccasion, COMING_SOON, LOOK_OCCASIONS, OCCASION_INFO, occasionEvents, occasionLang, occasionMessage, singleName, type Occasion } from '@/lib/occasions';
 
 /** What the maker can make now, and what's coming. */
 const SHORT: Record<Occasion, string> = { wedding: 'Shaadi · Nikah', engagement: 'Roka · Sagai', 'griha-pravesh': 'New home', birthday: '1st to 75th', 'godh-bharai': 'Baby shower', naamkaran: 'Naming, first rice', anniversary: 'Silver to golden', shradhanjali: 'Prayer meeting' };
@@ -95,29 +96,24 @@ export function InviteMaker() {
   const touch = () => setTouched(true);
 
   return (
-    // Phones: heading, then the invite, then the form (so it's seen changing). Wide screens: the invite beside both.
+    // data-calm: the hero's petals and garland step back for a prayer meeting (see globals.css).
+    <div data-calm={calmOccasion(occasion) || undefined}>
+    {/* The occasion first, across the full width: it changes everything below. */}
+    <div className="mb-8 animate-fade-up">
+      <OccasionPicker choices={OCCASIONS} value={occasion} onChange={(o) => { setOccasion(o); setLook(0); touch(); }} />
+      {SOON.length > 0 && <p className="mt-2 text-xs text-muted">Coming soon: {SOON.join(', ')}</p>}
+    </div>
+    {/* Phones: heading, then the invite, then the form (so it's seen changing). Wide screens: the invite beside both. */}
     <div className="grid gap-8 [grid-template-areas:'head'_'phone'_'form'] lg:grid-cols-[1.05fr_1fr] lg:gap-x-10 lg:gap-y-0 lg:[grid-template-areas:'head_phone'_'form_phone']">
       <div className="animate-fade-up [grid-area:head]">
-        <p id="maker-occasion" className="text-sm font-semibold text-muted">What are you inviting for?</p>
-        <div className="mt-2 grid max-w-xl grid-cols-2 gap-1 rounded-2xl border border-gold/50 bg-white p-1 shadow-sm sm:grid-cols-4" role="radiogroup" aria-labelledby="maker-occasion">
-          {OCCASIONS.map((o) => (
-            <button key={o.id} type="button" role="radio" aria-checked={occasion === o.id} onClick={() => { setOccasion(o.id); setLook(0); touch(); }}
-              className={`rounded-xl px-3 py-1.5 text-left transition ${occasion === o.id ? 'bg-maroon text-white shadow' : 'text-ink hover:bg-cream-2'}`}>
-              <span className="block truncate font-display text-lg font-semibold leading-tight">{o.label}</span>
-              <span className={`block truncate text-[11px] ${occasion === o.id ? 'text-cream/80' : 'text-muted'}`}>{o.note}</span>
-            </button>
-          ))}
-        </div>
-        {SOON.length > 0 && <p className="mt-2 text-xs text-muted">Coming soon: {SOON.join(', ')}</p>}
-
-        <h1 className="mt-6 font-display text-5xl font-semibold leading-[1.04] text-maroon-900 sm:text-6xl">
+        <h1 className="font-display text-5xl font-semibold leading-[1.04] text-maroon-900 sm:text-6xl">
           {WORDS[occasion].what}, <span className="block font-script font-normal text-gold">in their language,</span> ready in minutes
         </h1>
         <p className="mt-5 max-w-xl text-lg text-ink/80">{WORDS[occasion].lede}</p>
       </div>
 
       <div className="card max-w-xl self-start p-5 [grid-area:form] lg:mt-7" onPointerDown={touch} onKeyDown={touch}>
-          <p id="maker-names" className="text-sm font-semibold text-muted">{singleName(occasion) ? 'Whose birthday' : 'Your names'}</p>
+          <p id="maker-names" className="text-sm font-semibold text-muted">{occasion === 'birthday' ? 'Whose birthday' : occasion === 'naamkaran' ? 'Baby’s name' : occasion === 'shradhanjali' ? 'In memory of' : 'Your names'}</p>
           <div className={`mt-1.5 grid items-center gap-2.5 ${singleName(occasion) ? 'grid-cols-1' : 'grid-cols-[1fr_auto_1fr]'}`} role="group" aria-labelledby="maker-names">
             <input value={p1} onChange={(e) => setP1(e.target.value)} maxLength={24} aria-label="First name" className="input" />
             {/* A birthday has one name. */}
@@ -174,6 +170,7 @@ export function InviteMaker() {
           {design.name}
         </p>
       </div>
+    </div>
     </div>
   );
 }

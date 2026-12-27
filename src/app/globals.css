@@ -439,3 +439,8 @@
 
 @keyframes hv-open-l { to { transform: rotateY(-104deg); opacity: .55; } }
 @keyframes hv-open-r { to { transform: rotateY(104deg); opacity: .55; } }
+
+/* Home hero: with Shradhanjali (a prayer meeting) chosen, the falling petals stop and the marigold garland fades away. */
+.hero-festive:has([data-calm]) .petal { display: none; }
+.hero-festive > .animate-sway { transition: opacity 0.6s ease; }
+.hero-festive:has([data-calm]) > .animate-sway { opacity: 0; }
