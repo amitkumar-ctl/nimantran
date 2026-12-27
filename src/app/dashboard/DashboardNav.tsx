@@ -44,6 +44,8 @@ export function DashboardNav() {
 /** Top menu (computers and tablets). Also the instant placeholder inside <Suspense>. */
 export function NavLinks({ pathname }: { pathname: string }) {
   const { section, inviteId } = sectionOf(pathname);
+  // /dashboard itself is all invites, or starting a new one: no invite is open, so no invite tabs.
+  if (pathname === '/dashboard') return null;
   return (
     <nav aria-label="App" className="hidden items-center gap-1 lg:flex">
       {ITEMS.map(({ section: s, label, icon: Icon, sub }) => {
@@ -61,7 +63,9 @@ export function NavLinks({ pathname }: { pathname: string }) {
 
 /** Bottom tab bar on phones. */
 export function BottomTabs() {
-  const { section, inviteId } = sectionOf(usePathname());
+  const pathname = usePathname();
+  const { section, inviteId } = sectionOf(pathname);
+  if (pathname === '/dashboard') return null;
   return (
     <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden">
       <ul className="grid grid-cols-6">

@@ -51,7 +51,7 @@ export function UserMenu() {
       {open && (
         <div role="menu" className="absolute right-0 z-40 mt-2 w-56 overflow-hidden rounded-2xl border border-line bg-white py-1 shadow-lg">
           {user && <p className="truncate border-b border-line px-4 py-2.5 text-sm text-muted">{user.email}</p>}
-          <Link role="menuitem" href="/dashboard?all=1" className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-cream" onClick={() => setOpen(false)}><Mails className="h-4 w-4" /> My invites</Link>
+          <Link role="menuitem" href="/dashboard?all=1" className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-cream" onClick={() => setOpen(false)}><Mails className="h-4 w-4" /> All invites</Link>
           <Link role="menuitem" href="/dashboard?new=1" className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-cream" onClick={() => setOpen(false)}><Plus className="h-4 w-4" /> New invite</Link>
           <Link role="menuitem" href="/templates" data-tour="nav-designs" className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-cream" onClick={() => setOpen(false)}><LayoutGrid className="h-4 w-4" /> Designs</Link>
           <Link role="menuitem" href="/" className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-cream" onClick={() => setOpen(false)}><Home className="h-4 w-4" /> Nimantran home</Link>
