@@ -21,7 +21,9 @@ export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'fi
   // Birthday looks
   | 'gubbare' | 'mithaas' | 'swarna'
   // Godh Bharai looks
-  | 'choodi' | 'jhoola' | 'lori';
+  | 'choodi' | 'jhoola' | 'lori'
+  // Naamkaran looks
+  | 'palna' | 'kadam' | 'katori';
 export type Category = 'Traditional' | 'Regional' | 'Pastel & modern' | 'Destination';
 
 export type Colors = {

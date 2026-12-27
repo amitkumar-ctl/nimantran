@@ -48,7 +48,7 @@ function undoFrom(step: Step, a: Answers): Answers {
 /** What's on offer now, and what's coming. */
 const OCCASION_CHOICES = (['wedding', 'engagement', ...LOOK_OCCASIONS] as Occasion[]).map((id) => ({ id, title: OCCASION_INFO[id].title, note: OCCASION_INFO[id].note }));
 const COMING = [
-  ['Naamkaran & more', 'Mundan, Annaprashan'], ['Anniversary', 'Silver, golden and every year'], ['Shradhanjali', 'Prayer meeting'],
+  ['Anniversary', 'Silver, golden and every year'], ['Shradhanjali', 'Prayer meeting'],
 ] as const;
 
 /** Whether an occasion has designs for a tradition (Griha Pravesh, for one, isn't offered for Nikah). */

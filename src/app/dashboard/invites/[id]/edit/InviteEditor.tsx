@@ -40,7 +40,7 @@ const LANG_CODES = LANGUAGES.map((l) => l.code as LangCode);
 const OCCASION_TOPS = Object.fromEntries(OCCASIONS.filter((o) => o !== 'wedding').map((o) => [o,
   [...new Map(LANG_CODES.flatMap((lang) => occasionLang(o, lang).names.map((n) => [n.top, { text: n.top, lang }] as const))).values()]]));
 /** The top line's placeholder for each occasion. */
-const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥', birthday: 'Happy Birthday', 'godh-bharai': '॥ शुभ गोद भराई ॥' } as const;
+const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥', birthday: 'Happy Birthday', 'godh-bharai': '॥ शुभ गोद भराई ॥', naamkaran: '॥ शुभ नामकरण ॥' } as const;
 
 export function InviteEditor({ id }: { id: string }) {
   const qc = useQueryClient();
@@ -281,16 +281,16 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
       {/* Unpaid: the "publish with Premium" offer. (Premium's short link is on the Share page.) */}
       {!draft.premium && <LinkSection invite={draft} />}
 
-      <Section title={occasionOf(draft) === 'griha-pravesh' ? 'The hosts' : singleName(occasionOf(draft)) ? 'Whose birthday' : 'The couple'} tour="ed-couple">
+      <Section title={occasionOf(draft) === 'griha-pravesh' ? 'The hosts' : occasionOf(draft) === 'birthday' ? 'Whose birthday' : occasionOf(draft) === 'naamkaran' ? 'The baby' : 'The couple'} tour="ed-couple">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="partner1" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 1' : singleName(occasionOf(draft)) ? 'Name' : 'Partner 1'} error={errors.partner1}><input {...text('partner1')} /></Field>
-          {singleName(occasionOf(draft)) ? (
+          {occasionOf(draft) === 'birthday' ? (
             // A birthday: one name, and the age they're turning (drawn big on the birthday looks).
             <Field id="age" label="Turning (age)" error={errors.age}>
               <input id="age" type="number" inputMode="numeric" min={0} max={125} className="input" value={draft.age ?? ''}
                 onChange={(e) => update({ age: e.target.value === '' ? null : Math.max(0, Math.min(125, Math.round(Number(e.target.value)))) })} />
             </Field>
-          ) : <Field id="partner2" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 2' : 'Partner 2'} error={errors.partner2}><input {...text('partner2')} /></Field>}
+          ) : singleName(occasionOf(draft)) ? null : <Field id="partner2" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 2' : 'Partner 2'} error={errors.partner2}><input {...text('partner2')} /></Field>}
           <Field id="blessing" label="Blessing (top line)">
             {/* Any language: suggestions in every script, or type your own. */}
             <input {...text('blessing')} dir="auto" list="blessing-options" placeholder={TOP_PLACEHOLDER[occasionOf(draft)]} />

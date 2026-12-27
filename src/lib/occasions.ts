@@ -7,7 +7,7 @@
  */
 import type { LangCode } from '@/lib/templates/languages';
 
-export const OCCASIONS = ['wedding', 'engagement', 'griha-pravesh', 'birthday', 'godh-bharai'] as const;
+export const OCCASIONS = ['wedding', 'engagement', 'griha-pravesh', 'birthday', 'godh-bharai', 'naamkaran'] as const;
 export type Occasion = (typeof OCCASIONS)[number];
 export const isOccasion = (s: unknown): s is Occasion => typeof s === 'string' && (OCCASIONS as readonly string[]).includes(s);
 /** Occasions with looks of their own (weddings and engagements share the wedding looks). */
@@ -15,7 +15,7 @@ export type LookOccasion = Exclude<Occasion, 'wedding' | 'engagement'>;
 /** Occasions about a couple (the shagun and blessing lines speak of "the couple"); the rest speak of "the family". */
 export const coupleOccasion = (o: string) => o === 'wedding' || o === 'engagement' || o === 'anniversary';
 /** Occasions celebrating one person, so there is one name, not two. */
-export const singleName = (o: Occasion) => o === 'birthday';
+export const singleName = (o: Occasion) => o === 'birthday' || o === 'naamkaran';
 /** "Aarav & Meera", or "Aarav" alone when there is one name (a birthday). */
 export const namesOf = (a: string, b?: string | null) => (b?.trim() ? `${a} & ${b}` : a);
 /** An invite's occasion ('wedding' when not set). */
@@ -308,8 +308,8 @@ export const GRIHA_PRAVESH: Record<LangCode, OccasionLang> = {
 /** The functions a new invite for an occasion starts with: the ceremony and a meal (same day). */
 export function occasionEvents(occasion: Exclude<Occasion, 'wedding'>, lang: LangCode, eventName: string, date: string) {
   if (occasion === 'engagement') return engagementEvents(lang, eventName, date);
-  if (occasion === 'godh-bharai') return [
-    { id: 'ev-ceremony', name: eventName, emoji: '🌸', date, time: '11:00', venue: '', mapUrl: '', note: '' },
+  if (occasion === 'godh-bharai' || occasion === 'naamkaran') return [
+    { id: 'ev-ceremony', name: eventName, emoji: occasion === 'naamkaran' ? '👶' : '🌸', date, time: '11:00', venue: '', mapUrl: '', note: '' },
     { id: 'ev-meal', name: occasionLang(occasion, lang).meal, emoji: '🍽️', date, time: '13:00', venue: '', mapUrl: '', note: '' },
   ];
   if (occasion === 'birthday') return [
@@ -589,13 +589,147 @@ export const GODH_BHARAI: Record<LangCode, OccasionLang> = {
   },
 };
 
+/*
+ * Naamkaran and the baby's other ceremonies (Mundan, Annaprashan, Barasala,
+ * Noolukettu, Aqiqah…). The "couple" in these lines is the baby's name; the
+ * words say "ceremony" (संस्कार, விழா…) so they fit whichever one it is.
+ */
+export const NAAMKARAN: Record<LangCode, OccasionLang> = {
+  en: {
+    names: [n('Naamkaran', 'Naming Ceremony', 'Naamkaran', 'Naamkaran Ceremony'), n('Annaprashan', 'First Rice', 'Annaprashan', 'Annaprashan'), n('Mundan', 'Mundan', 'Mundan Ceremony', 'Mundan'), n('Cradle ceremony', 'Cradle Ceremony', 'Cradle Ceremony', 'Cradle Ceremony'), n('Aqiqah', 'Aqiqah', 'Aqiqah', 'Aqiqah')],
+    meal: 'Lunch',
+    timeUntil: 'Time until the ceremony', done: 'Thank you for your blessings ♥', celebrations: 'The ceremony', ofLine: 'Bless our little one',
+    invited: (c) => `You're invited to bless our little one, ${c}`,
+    familyLine: (c, w) => `With joy, we invite you and your family to bless our little one, ${c} (${w}).`,
+    metaTitle: (c) => `${c} — Ceremony Invitation`, metaShareTitle: (c) => `Come and bless little ${c} 👶`,
+    message: 'With joy and gratitude, we invite you to bless our little one',
+  },
+  hi: {
+    names: [n('Naamkaran', 'नामकरण', '॥ शुभ नामकरण ॥', 'नामकरण संस्कार'), n('Annaprashan', 'अन्नप्राशन', '॥ शुभ अन्नप्राशन ॥', 'अन्नप्राशन संस्कार'), n('Mundan', 'मुंडन', '॥ शुभ मुंडन ॥', 'मुंडन संस्कार')],
+    meal: 'भोजन',
+    timeUntil: 'संस्कार में बाकी समय', done: 'आपके आशीर्वाद के लिए धन्यवाद ♥', celebrations: 'कार्यक्रम', ofLine: 'शुभ संस्कार',
+    invited: (c) => `${c} के संस्कार समारोह में आप सादर आमंत्रित हैं`,
+    familyLine: (c, w) => `हर्ष के साथ हम आपको सपरिवार हमारे नन्हे ${c} के संस्कार समारोह (${w}) में आमंत्रित करते हैं।`,
+    metaTitle: (c) => `${c} — संस्कार निमंत्रण`, metaShareTitle: (c) => `${c} को आशीर्वाद देने आइए 👶`,
+    message: 'हमारे नन्हे-मुन्ने को आशीर्वाद देने, आप सपरिवार अवश्य पधारें',
+  },
+  bho: {
+    names: [n('Naamkaran', 'नामकरण', '॥ शुभ नामकरण ॥', 'नामकरण संस्कार'), n('Barahi', 'बरही', '॥ शुभ बरही ॥', 'बरही'), n('Mundan', 'मुंडन', '॥ शुभ मुंडन ॥', 'मुंडन'), n('Annaprashan', 'अन्नप्रासन', '॥ शुभ अन्नप्रासन ॥', 'अन्नप्रासन')],
+    meal: 'भोज',
+    timeUntil: 'संस्कार में बाकी समय', done: 'आसीरबाद खातिर धन्यवाद ♥', celebrations: 'कार्यक्रम', ofLine: 'शुभ संस्कार',
+    invited: (c) => `${c} के संस्कार में रउआ सादर आमंत्रित बानी`,
+    familyLine: (c, w) => `खुसी के साथ हमनी के रउआ के सपरिवार अपना ${c} के संस्कार (${w}) में नेवता देत बानी।`,
+    metaTitle: (c) => `${c} — संस्कार निमंत्रण`, metaShareTitle: (c) => `${c} के आसीरबाद देवे आईं 👶`,
+    message: 'हमनी के नन्हका के आसीरबाद देवे, रउआ सपरिवार जरूर आईं',
+  },
+  mr: {
+    names: [n('Barse', 'बारसे', '॥ शुभ बारसे ॥', 'नामकरण सोहळा'), n('Javal', 'जावळ', '॥ जावळ ॥', 'जावळ'), n('Annaprashan', 'अन्नप्राशन', '॥ अन्नप्राशन ॥', 'अन्नप्राशन')],
+    meal: 'स्नेहभोजन',
+    timeUntil: 'सोहळ्याला उरलेला वेळ', done: 'आपल्या आशीर्वादाबद्दल धन्यवाद ♥', celebrations: 'कार्यक्रम', ofLine: 'शुभ सोहळा',
+    invited: (c) => `${c} च्या सोहळ्याचे आपणास सस्नेह निमंत्रण`,
+    familyLine: (c, w) => `आनंदाने आम्ही आपणास सहकुटुंब आमच्या ${c} च्या सोहळ्यासाठी (${w}) आमंत्रित करतो.`,
+    metaTitle: (c) => `${c} — सोहळा निमंत्रण`, metaShareTitle: (c) => `${c} ला आशीर्वाद द्यायला या 👶`,
+    message: 'आमच्या छोट्याला आशीर्वाद देण्यासाठी आपण सहकुटुंब नक्की या',
+  },
+  gu: {
+    names: [n('Naamkaran', 'નામકરણ', '॥ શુભ નામકરણ ॥', 'નામકરણ વિધિ'), n('Chhathi', 'છઠ્ઠી', '॥ શુભ છઠ્ઠી ॥', 'છઠ્ઠી'), n('Mundan', 'મુંડન', '॥ શુભ મુંડન ॥', 'મુંડન'), n('Annaprashan', 'અન્નપ્રાશન', '॥ શુભ અન્નપ્રાશન ॥', 'અન્નપ્રાશન')],
+    meal: 'ભોજન',
+    timeUntil: 'પ્રસંગમાં બાકી સમય', done: 'આપના આશીર્વાદ બદલ આભાર ♥', celebrations: 'કાર્યક્રમો', ofLine: 'શુભ પ્રસંગ',
+    invited: (c) => `${c}ના શુભ પ્રસંગે આપને ભાવભર્યું આમંત્રણ`,
+    familyLine: (c, w) => `આનંદ સાથે અમે આપને સહપરિવાર અમારા ${c}ના શુભ પ્રસંગ (${w})માં આમંત્રિત કરીએ છીએ.`,
+    metaTitle: (c) => `${c} — શુભ પ્રસંગ આમંત્રણ`, metaShareTitle: (c) => `${c}ને આશીર્વાદ આપવા પધારો 👶`,
+    message: 'અમારા નાનકડાને આશીર્વાદ આપવા આપ સહપરિવાર જરૂર પધારજો',
+  },
+  pa: {
+    names: [n('Naamkaran', 'ਨਾਮਕਰਨ', '॥ ਸ਼ੁਭ ਨਾਮਕਰਨ ॥', 'ਨਾਮਕਰਨ'), n('Naam sanskar (Gurdwara)', 'ਨਾਮ ਸੰਸਕਾਰ', 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ', 'ਨਾਮ ਸੰਸਕਾਰ'), n('Mundan', 'ਮੁੰਡਨ', '॥ ਸ਼ੁਭ ਮੁੰਡਨ ॥', 'ਮੁੰਡਨ')],
+    meal: 'ਭੋਜਨ',
+    timeUntil: 'ਸਮਾਗਮ ਵਿੱਚ ਬਾਕੀ ਸਮਾਂ', done: 'ਆਪ ਜੀ ਦੇ ਅਸ਼ੀਰਵਾਦ ਲਈ ਧੰਨਵਾਦ ♥', celebrations: 'ਸਮਾਗਮ', ofLine: 'ਸ਼ੁਭ ਸਮਾਗਮ',
+    invited: (c) => `${c} ਦੇ ਸਮਾਗਮ ਵਿੱਚ ਆਪ ਜੀ ਨੂੰ ਨਿੱਘਾ ਸੱਦਾ`,
+    familyLine: (c, w) => `ਖੁਸ਼ੀ ਨਾਲ ਅਸੀਂ ਆਪ ਜੀ ਨੂੰ ਪਰਿਵਾਰ ਸਮੇਤ ਸਾਡੇ ${c} ਦੇ ਸਮਾਗਮ (${w}) ਵਿੱਚ ਸੱਦਾ ਦਿੰਦੇ ਹਾਂ।`,
+    metaTitle: (c) => `${c} — ਸਮਾਗਮ ਸੱਦਾ`, metaShareTitle: (c) => `${c} ਨੂੰ ਅਸ਼ੀਰਵਾਦ ਦੇਣ ਆਓ 👶`,
+    message: 'ਸਾਡੇ ਨਿੱਕੇ ਜਿਹੇ ਨੂੰ ਅਸ਼ੀਰਵਾਦ ਦੇਣ ਲਈ ਆਪ ਜੀ ਪਰਿਵਾਰ ਸਮੇਤ ਜ਼ਰੂਰ ਆਓ ਜੀ',
+  },
+  bn: {
+    names: [n('Annaprashan', 'অন্নপ্রাশন', '॥ শুভ অন্নপ্রাশন ॥', 'অন্নপ্রাশন'), n('Mukhe Bhaat', 'মুখেভাত', '॥ শুভ মুখেভাত ॥', 'মুখেভাত'), n('Namkoron', 'নামকরণ', '॥ শুভ নামকরণ ॥', 'নামকরণ')],
+    meal: 'মধ্যাহ্নভোজ',
+    timeUntil: 'অনুষ্ঠানের বাকি সময়', done: 'আপনার আশীর্বাদের জন্য ধন্যবাদ ♥', celebrations: 'অনুষ্ঠানসূচি', ofLine: 'শুভ অনুষ্ঠান',
+    invited: (c) => `${c}-এর শুভ অনুষ্ঠানে আপনাকে সাদর আমন্ত্রণ`,
+    familyLine: (c, w) => `আনন্দের সঙ্গে আমরা আপনাকে সপরিবারে আমাদের ছোট্ট ${c}-এর শুভ অনুষ্ঠানে (${w}) আমন্ত্রণ জানাই।`,
+    metaTitle: (c) => `${c} — শুভ অনুষ্ঠানের নিমন্ত্রণ`, metaShareTitle: (c) => `${c}-কে আশীর্বাদ করতে আসুন 👶`,
+    message: 'আমাদের ছোট্ট সোনাকে আশীর্বাদ করতে সপরিবারে অবশ্যই আসবেন',
+  },
+  as: {
+    names: [n('Naamkoron', 'নামকৰণ', '॥ শুভ নামকৰণ ॥', 'নামকৰণ'), n('Annaprashan', 'অন্নপ্ৰাশন', '॥ শুভ অন্নপ্ৰাশন ॥', 'অন্নপ্ৰাশন')],
+    meal: 'মধ্যাহ্নভোজ',
+    timeUntil: 'অনুষ্ঠানলৈ বাকী সময়', done: 'আশীৰ্বাদৰ বাবে ধন্যবাদ ♥', celebrations: 'অনুষ্ঠানসূচী', ofLine: 'শুভ অনুষ্ঠান',
+    invited: (c) => `${c}ৰ শুভ অনুষ্ঠানলৈ আপোনাক সাদৰ নিমন্ত্ৰণ`,
+    familyLine: (c, w) => `আনন্দেৰে আমি আপোনাক সপৰিয়ালে আমাৰ সৰু ${c}ৰ শুভ অনুষ্ঠানলৈ (${w}) নিমন্ত্ৰণ জনাইছোঁ।`,
+    metaTitle: (c) => `${c} — শুভ অনুষ্ঠানৰ নিমন্ত্ৰণ`, metaShareTitle: (c) => `${c}ক আশীৰ্বাদ দিবলৈ আহক 👶`,
+    message: 'আমাৰ সৰু সোণটিক আশীৰ্বাদ দিবলৈ সপৰিয়ালে নিশ্চয় আহিব',
+  },
+  or: {
+    names: [n('Namakarana', 'ନାମକରଣ', '॥ ଶୁଭ ନାମକରଣ ॥', 'ନାମକରଣ'), n('Annaprashana', 'ଅନ୍ନପ୍ରାଶନ', '॥ ଶୁଭ ଅନ୍ନପ୍ରାଶନ ॥', 'ଅନ୍ନପ୍ରାଶନ')],
+    meal: 'ମଧ୍ୟାହ୍ନ ଭୋଜନ',
+    timeUntil: 'ଉତ୍ସବକୁ ବାକି ସମୟ', done: 'ଆପଣଙ୍କ ଆଶୀର୍ବାଦ ପାଇଁ ଧନ୍ୟବାଦ ♥', celebrations: 'କାର୍ଯ୍ୟକ୍ରମ', ofLine: 'ଶୁଭ ଉତ୍ସବ',
+    invited: (c) => `${c}ଙ୍କ ଶୁଭ ଉତ୍ସବକୁ ଆପଣଙ୍କୁ ସାଦର ନିମନ୍ତ୍ରଣ`,
+    familyLine: (c, w) => `ଆନନ୍ଦର ସହ ଆମେ ଆପଣଙ୍କୁ ସପରିବାର ଆମ ଛୋଟ ${c}ଙ୍କ ଶୁଭ ଉତ୍ସବକୁ (${w}) ନିମନ୍ତ୍ରଣ କରୁଛୁ।`,
+    metaTitle: (c) => `${c} — ଶୁଭ ଉତ୍ସବ ନିମନ୍ତ୍ରଣ`, metaShareTitle: (c) => `${c}ଙ୍କୁ ଆଶୀର୍ବାଦ ଦେବାକୁ ଆସନ୍ତୁ 👶`,
+    message: 'ଆମ ଛୋଟ ଧନକୁ ଆଶୀର୍ବାଦ ଦେବାକୁ ସପରିବାର ନିଶ୍ଚୟ ଆସନ୍ତୁ',
+  },
+  ta: {
+    names: [n('Peyar Soottu Vizha', 'பெயர் சூட்டு விழா', 'பெயர் சூட்டு விழா', 'பெயர் சூட்டு விழா'), n('Kaadhu Kuthu', 'காது குத்து', 'காது குத்து விழா', 'காது குத்து'), n('Annaprasanam', 'அன்னப்பிராசனம்', 'அன்னப்பிராசனம்', 'அன்னப்பிராசனம்')],
+    meal: 'விருந்து',
+    timeUntil: 'விழாவுக்கு இன்னும்', done: 'உங்கள் ஆசீர்வாதத்திற்கு நன்றி ♥', celebrations: 'விழா நிகழ்வுகள்', ofLine: 'சுப விழா',
+    invited: (c) => `எங்கள் செல்லம் ${c} விழாவிற்கு உங்களை அன்புடன் அழைக்கிறோம்`,
+    familyLine: (c, w) => `எங்கள் செல்லம் ${c} விழாவிற்கு (${w}) உங்களைக் குடும்பத்துடன் மகிழ்ச்சியுடன் அழைக்கிறோம்.`,
+    metaTitle: (c) => `${c} — விழா அழைப்பிதழ்`, metaShareTitle: (c) => `${c}-ஐ ஆசீர்வதிக்க வாருங்கள் 👶`,
+    message: 'எங்கள் செல்லக் குழந்தையை ஆசீர்வதிக்க குடும்பத்துடன் அவசியம் வாருங்கள்',
+  },
+  te: {
+    names: [n('Barasala', 'బారసాల', 'శుభ బారసాల', 'బారసాల'), n('Namakaranam', 'నామకరణం', 'శుభ నామకరణం', 'నామకరణ మహోత్సవం'), n('Annaprasana', 'అన్నప్రాసన', 'శుభ అన్నప్రాసన', 'అన్నప్రాసన')],
+    meal: 'విందు',
+    timeUntil: 'వేడుకకు మిగిలిన సమయం', done: 'మీ ఆశీస్సులకు ధన్యవాదాలు ♥', celebrations: 'కార్యక్రమాలు', ofLine: 'శుభ వేడుక',
+    invited: (c) => `మా చిన్నారి ${c} వేడుకకు మీకు సాదర ఆహ్వానం`,
+    familyLine: (c, w) => `ఆనందంతో మా చిన్నారి ${c} వేడుకకు (${w}) మిమ్మల్ని సకుటుంబ సమేతంగా ఆహ్వానిస్తున్నాము.`,
+    metaTitle: (c) => `${c} — వేడుక ఆహ్వానం`, metaShareTitle: (c) => `${c}ని ఆశీర్వదించడానికి రండి 👶`,
+    message: 'మా చిన్నారిని ఆశీర్వదించడానికి మీరు సకుటుంబ సమేతంగా తప్పక రండి',
+  },
+  kn: {
+    names: [n('Namakarana', 'ನಾಮಕರಣ', 'ಶುಭ ನಾಮಕರಣ', 'ನಾಮಕರಣ'), n('Thottilu Shastra', 'ತೊಟ್ಟಿಲು ಶಾಸ್ತ್ರ', 'ಶುಭ ನಾಮಕರಣ', 'ತೊಟ್ಟಿಲು ಶಾಸ್ತ್ರ'), n('Annaprashana', 'ಅನ್ನಪ್ರಾಶನ', 'ಶುಭ ಅನ್ನಪ್ರಾಶನ', 'ಅನ್ನಪ್ರಾಶನ')],
+    meal: 'ಭೋಜನ',
+    timeUntil: 'ಸಮಾರಂಭಕ್ಕೆ ಉಳಿದ ಸಮಯ', done: 'ನಿಮ್ಮ ಆಶೀರ್ವಾದಕ್ಕೆ ಧನ್ಯವಾದಗಳು ♥', celebrations: 'ಕಾರ್ಯಕ್ರಮಗಳು', ofLine: 'ಶುಭ ಸಮಾರಂಭ',
+    invited: (c) => `ನಮ್ಮ ಪುಟ್ಟ ${c} ಅವರ ಸಮಾರಂಭಕ್ಕೆ ನಿಮಗೆ ಆತ್ಮೀಯ ಆಹ್ವಾನ`,
+    familyLine: (c, w) => `ಸಂತೋಷದಿಂದ ನಮ್ಮ ಪುಟ್ಟ ${c} ಅವರ ಸಮಾರಂಭಕ್ಕೆ (${w}) ನಿಮ್ಮನ್ನು ಕುಟುಂಬ ಸಮೇತ ಆಹ್ವಾನಿಸುತ್ತೇವೆ.`,
+    metaTitle: (c) => `${c} — ಸಮಾರಂಭದ ಆಹ್ವಾನ`, metaShareTitle: (c) => `${c} ಅವರನ್ನು ಆಶೀರ್ವದಿಸಲು ಬನ್ನಿ 👶`,
+    message: 'ನಮ್ಮ ಪುಟ್ಟ ಕಂದನನ್ನು ಆಶೀರ್ವದಿಸಲು ಕುಟುಂಬ ಸಮೇತ ಖಂಡಿತ ಬನ್ನಿ',
+  },
+  ml: {
+    names: [n('Noolukettu', 'നൂലുകെട്ട്', 'നൂലുകെട്ട്', 'നൂലുകെട്ട്'), n('Choroonu', 'ചോറൂണ്', 'ചോറൂണ്', 'ചോറൂണ്'), n('Peridal', 'പേരിടൽ', 'പേരിടൽ ചടങ്ങ്', 'പേരിടൽ')],
+    meal: 'സദ്യ',
+    timeUntil: 'ചടങ്ങിന് ഇനി', done: 'നിങ്ങളുടെ അനുഗ്രഹത്തിന് നന്ദി ♥', celebrations: 'ചടങ്ങുകൾ', ofLine: 'ശുഭ ചടങ്ങ്',
+    invited: (c) => `ഞങ്ങളുടെ കുഞ്ഞ് ${c} യുടെ ചടങ്ങിന് നിങ്ങളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു`,
+    familyLine: (c, w) => `ഞങ്ങളുടെ കുഞ്ഞ് ${c} യുടെ ചടങ്ങിന് (${w}) നിങ്ങളെ കുടുംബസമേതം സന്തോഷത്തോടെ ക്ഷണിക്കുന്നു.`,
+    metaTitle: (c) => `${c} — ചടങ്ങിലേക്ക് ക്ഷണം`, metaShareTitle: (c) => `${c} യെ അനുഗ്രഹിക്കാൻ വരൂ 👶`,
+    message: 'ഞങ്ങളുടെ പൊന്നോമനയെ അനുഗ്രഹിക്കാൻ കുടുംബസമേതം തീർച്ചയായും വരണം',
+  },
+  ur: {
+    names: [n('Aqiqah', 'عقیقہ', 'عقیقہ', 'عقیقہ'), n('Naming ceremony', 'نام رکھائی', 'نام رکھائی', 'نام رکھائی'), n('Mundan', 'منڈن', 'منڈن', 'منڈن')],
+    meal: 'ضیافت',
+    timeUntil: 'تقریب میں باقی وقت', done: 'آپ کی دعاؤں کا شکریہ ♥', celebrations: 'تقریبات', ofLine: 'تقریب',
+    invited: (c) => `ہمارے ننھے ${c} کی تقریب میں آپ کو دلی دعوت`,
+    familyLine: (c, w) => `خوشی کے ساتھ ہم آپ کو اہلِ خانہ سمیت ہمارے ننھے ${c} کی تقریب (${w}) میں مدعو کرتے ہیں۔`,
+    metaTitle: (c) => `${c} — تقریب کی دعوت`, metaShareTitle: (c) => `${c} کو دعائیں دینے تشریف لائیں 👶`,
+    message: 'ہمارے ننھے مہمان کو دعائیں دینے کے لیے اہلِ خانہ سمیت ضرور تشریف لائیں',
+  },
+};
+
 /** The words for an occasion other than a wedding, in a language. */
 export function occasionLang(occasion: Exclude<Occasion, 'wedding'>, lang: LangCode): OccasionLang {
-  const all: Record<Exclude<Occasion, 'wedding'>, Record<LangCode, OccasionLang>> = { engagement: ENGAGEMENT, 'griha-pravesh': GRIHA_PRAVESH, birthday: BIRTHDAY, 'godh-bharai': GODH_BHARAI };
+  const all: Record<Exclude<Occasion, 'wedding'>, Record<LangCode, OccasionLang>> = { engagement: ENGAGEMENT, 'griha-pravesh': GRIHA_PRAVESH, birthday: BIRTHDAY, 'godh-bharai': GODH_BHARAI, naamkaran: NAAMKARAN };
   return all[occasion][lang];
 }
 /** The emoji at the end of share messages. */
-export const OCCASION_EMOJI: Record<Occasion, string> = { wedding: '💍', engagement: '💍', 'griha-pravesh': '🏡', birthday: '🎂', 'godh-bharai': '🍼' };
+export const OCCASION_EMOJI: Record<Occasion, string> = { wedding: '💍', engagement: '💍', 'griha-pravesh': '🏡', birthday: '🎂', 'godh-bharai': '🍼', naamkaran: '👶' };
 
 /** Each occasion's words in the dashboard (English): its name, the date and day labels, and the two name fields. */
 export const OCCASION_INFO: Record<Occasion, { title: string; note: string; noun: string; people: [string, string]; placeholders: [string, string]; venue: string }> = {
@@ -603,17 +737,18 @@ export const OCCASION_INFO: Record<Occasion, { title: string; note: string; noun
   engagement: { title: 'Engagement', note: 'Roka, Sagai, Mangni, ring ceremony', noun: 'engagement', people: ["Groom's / partner's name", "Bride's / partner's name"], placeholders: ['Aarav', 'Meera'], venue: 'Main venue' },
   'griha-pravesh': { title: 'Griha Pravesh', note: 'Housewarming, Vastu Shanti, Gruhapravesam', noun: 'griha pravesh', people: ["Host's name", "Second host's name"], placeholders: ['Rohit', 'Priya'], venue: "New home's address" },
   'godh-bharai': { title: 'Godh Bharai', note: 'Baby shower, Seemantham, Valaikaapu', noun: 'godh bharai', people: ['Mother-to-be’s name', 'Father-to-be’s name'], placeholders: ['Priya', 'Rohit'], venue: 'Venue' },
+  naamkaran: { title: 'Naamkaran', note: 'Naming, Mundan, Annaprashan, Barasala', noun: 'ceremony', people: ['Baby’s name', ''], placeholders: ['Aarav', ''], venue: 'Venue' },
   birthday: { title: 'Birthday', note: 'First birthday, 60th, 75th and every year', noun: 'birthday', people: ['Birthday person’s name', ''], placeholders: ['Myra', ''], venue: 'Venue' },
 };
 /** "Wedding date", "Griha pravesh date"… */
 export const dateLabel = (o: Occasion) => `${OCCASION_INFO[o].noun[0].toUpperCase()}${OCCASION_INFO[o].noun.slice(1)} date`;
 
 /** What's pressed into the envelope's wax seal for each occasion. */
-export type SealKind = 'initials' | 'rings' | 'kalash' | 'cake' | 'bangles';
-export const OCCASION_SEAL: Record<Occasion, SealKind> = { wedding: 'initials', engagement: 'rings', 'griha-pravesh': 'kalash', birthday: 'cake', 'godh-bharai': 'bangles' };
+export type SealKind = 'initials' | 'rings' | 'kalash' | 'cake' | 'bangles' | 'cradle';
+export const OCCASION_SEAL: Record<Occasion, SealKind> = { wedding: 'initials', engagement: 'rings', 'griha-pravesh': 'kalash', birthday: 'cake', 'godh-bharai': 'bangles', naamkaran: 'cradle' };
 /** The sample names on demos and previews of an occasion's looks. */
-export const DEMO_NAMES: Record<Occasion, [string, string]> = { wedding: ['Ananya', 'Aarav'], engagement: ['Ananya', 'Aarav'], 'griha-pravesh': ['Rohit', 'Priya'], birthday: ['Myra', ''], 'godh-bharai': ['Priya', 'Rohit'] };
+export const DEMO_NAMES: Record<Occasion, [string, string]> = { wedding: ['Ananya', 'Aarav'], engagement: ['Ananya', 'Aarav'], 'griha-pravesh': ['Rohit', 'Priya'], birthday: ['Myra', ''], 'godh-bharai': ['Priya', 'Rohit'], naamkaran: ['Aarav', ''] };
 /** The occasions with looks of their own, in the order they're offered (home page, catalogue, start). */
-export const LOOK_OCCASIONS: LookOccasion[] = ['griha-pravesh', 'birthday', 'godh-bharai'];
+export const LOOK_OCCASIONS: LookOccasion[] = ['griha-pravesh', 'birthday', 'godh-bharai', 'naamkaran'];
 /** Occasions still to come, by name (shown as "Coming soon"). */
-export const COMING_SOON = ['Naamkaran', 'Anniversary', 'Shradhanjali'];
+export const COMING_SOON = ['Anniversary', 'Shradhanjali'];

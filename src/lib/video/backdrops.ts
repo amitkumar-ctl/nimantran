@@ -9,9 +9,9 @@
  * kind from `backdrop()` instead of the painting: everything else stays.
  */
 import type { Tradition } from '@/lib/templates/languages';
-import { BIRTHDAY, ENGAGEMENT, GODH_BHARAI, GRIHA_PRAVESH } from '@/lib/occasions';
+import { BIRTHDAY, ENGAGEMENT, GODH_BHARAI, GRIHA_PRAVESH, NAAMKARAN } from '@/lib/occasions';
 
-export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'home' | 'party' | 'shower' | 'general';
+export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'home' | 'party' | 'shower' | 'baby' | 'general';
 
 // ---------------------------------------------------------------- which kind
 
@@ -30,6 +30,9 @@ const WORDS: [FnKind, string[]][] = [
   // A godh bharai: गोद भराई, வளைகாப்பு, సీమంతం, डोहाळे जेवण, baby shower…
   ['shower', [...new Set(['godh bharai', 'godbharai', 'baby shower', 'seemantham', 'seemantha', 'simant', 'valaikaapu', 'valaikappu', 'valakaapu', 'dohale', 'sadh',
     ...Object.values(GODH_BHARAI).flatMap((e) => e.names.flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 3)],
+  // A baby's ceremonies: नामकरण, अन्नप्राशन, बारसे, బారసాల, நூலுகெட்டு, Aqiqah…
+  ['baby', [...new Set(['naamkaran', 'namkaran', 'naming', 'annaprashan', 'annaprasana', 'mundan', 'barsa', 'barasala', 'barse', 'cradle', 'aqiqah', 'aqeeqah', 'noolukettu', 'choroonu', 'mukhe bhaat',
+    ...Object.values(NAAMKARAN).flatMap((e) => e.names.flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 3)],
   ['haldi', ['haldi', 'haldhi', 'halad', 'pithi', 'peethi', 'mayian', 'maiyan', 'manjal', 'nalugu', 'holud', 'halud', 'ubtan', 'हल्दी', 'हलदी', 'हळद', 'पीठी', 'उबटन', 'ਹਲਦੀ', 'ਮਾਈਆਂ', 'হলুদ', 'হলদি', 'હલદી', 'પીઠી', 'ହଳଦୀ', 'மஞ்சள்', 'పసుపు', 'ಅರಿಶಿನ', 'ಹಳದಿ', 'മഞ്ഞൾ', 'ہلدی', 'مایوں']],
   ['mehndi', ['mehndi', 'mehendi', 'mehandi', 'mehedi', 'henna', 'मेहंदी', 'मेहँदी', 'मेंहदी', 'मेहेंदी', 'ਮਹਿੰਦੀ', 'ਮਹਿੰਦੀ', 'মেহেন্দি', 'মেহেদি', 'મહેંદી', 'ମେହେନ୍ଦି', 'மெஹந்தி', 'மருதாணி', 'మెహందీ', 'గోరింటాకు', 'ಮೆಹಂದಿ', 'മെഹന്തി', 'മൈലാഞ്ചി', 'مہندی']],
   ['sangeet', ['sangeet', 'sangeeth', 'sangit', 'garba', 'dandiya', 'raas', 'jaggo', 'jago', 'music', 'dance', 'dj night', 'संगीत', 'गरबा', 'डांडिया', 'ਸੰਗੀਤ', 'ਜਾਗੋ', 'সঙ্গীত', 'সংগীত', 'સંગીત', 'ગરબા', 'દાંડિયા', 'ସଙ୍ଗୀତ', 'சங்கீத்', 'సంగీత్', 'ಸಂಗೀತ', 'സംഗീത്', 'سنگیت']],
@@ -482,9 +485,29 @@ function paintShower(c: C) {
   vignette(c, 0.3);
 }
 
+/** A baby's ceremony: a pastel nursery with a cradle under a moon and stars. */
+function paintBaby(c: C) {
+  const R = rng(33);
+  const bg = c.createLinearGradient(0, 0, 0, BACK_H); bg.addColorStop(0, '#dcecff'); bg.addColorStop(0.6, '#eef5ff'); bg.addColorStop(1, '#ffe6ef');
+  c.fillStyle = bg; c.fillRect(0, 0, BACK_W, BACK_H);
+  for (let i = 0; i < 40; i++) { const x = R() * BACK_W, y = R() * 700; c.fillStyle = i % 2 ? '#ffd76a' : '#ffffff'; c.beginPath(); for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU - Math.PI / 2, r = k % 2 ? 5 : 12; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.fill(); }
+  // A crescent moon.
+  c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(400, 300, 110, 0, TAU); c.fill();
+  c.fillStyle = '#dcecff'; c.beginPath(); c.arc(450, 270, 100, 0, TAU); c.fill();
+  // The cradle on its stand.
+  c.strokeStyle = '#8a5a2a'; c.lineWidth = 10;
+  c.beginPath(); c.moveTo(180, 1140); c.lineTo(400, 560); c.lineTo(620, 1140); c.stroke();
+  const wood = c.createLinearGradient(0, 760, 0, 980); wood.addColorStop(0, '#c08a4a'); wood.addColorStop(1, '#7a4a1a');
+  c.fillStyle = wood; c.beginPath(); c.moveTo(200, 800); c.quadraticCurveTo(400, 1060, 600, 800); c.closePath(); c.fill();
+  c.fillStyle = '#ffb6cc'; c.beginPath(); c.moveTo(214, 800); c.quadraticCurveTo(400, 740, 586, 800); c.closePath(); c.fill();
+  for (let i = 0; i < 18; i++) { c.fillStyle = i % 2 ? '#ffc400' : '#fffdf2'; c.beginPath(); c.arc(208 + i * 22.5, 812 + Math.sin((i / 17) * Math.PI) * 90, 9, 0, TAU); c.fill(); }
+  c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(400, 1200, 300, 50, 0, 0, TAU); c.fill();
+  vignette(c, 0.25);
+}
+
 const PAINT: Record<FnKind, (c: C) => void> = {
   haldi: paintHaldi, mehndi: paintMehndi, sangeet: paintSangeet, puja: paintPuja,
-  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, home: paintHome, party: paintParty, shower: paintShower, general: paintGeneral,
+  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, home: paintHome, party: paintParty, shower: paintShower, baby: paintBaby, general: paintGeneral,
 };
 const painted = new Map<FnKind, HTMLCanvasElement>();
 

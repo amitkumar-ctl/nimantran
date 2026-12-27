@@ -551,7 +551,7 @@ function cardMark(g: Ctx, look: VideoLook, k: Colors, accent: string, y: number)
 }
 
 /** When each kind of function's card arrives, after its own moment (seconds into its scene, at full length). */
-const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, party: 2.0, shower: 2.0, general: 0.7 };
+const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, party: 2.0, shower: 2.0, baby: 2.0, general: 0.7 };
 
 /** A turmeric splash: blobs with drips, growing from the centre and corners. Adds to the current path. */
 function splashPath(g: Ctx, e: number) {
@@ -646,6 +646,22 @@ function fnMoment(g: Ctx, input: VideoInput, kind: FnKind, u: number, sc: number
       glowAt(g, x, y, 28, 'rgba(255,214,130,1)', 0.9); g.fillStyle = '#fff6d6'; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
     }
     fireworks(g, u / sc, [[1.9, 170, 330, 45], [2.2, 560, 280, 330], [2.6, 360, 420, 190], [3.1, 230, 250, 280]]);
+  } else if (kind === 'baby') {
+    // A baby's ceremony: little stars drift down into the cradle and twinkle.
+    const fade = 1 - prog(u, at(1.9), 0.5);
+    if (fade > 0) {
+      g.save(); g.globalAlpha *= fade;
+      glowAt(g, cx, 520, 220, 'rgba(255,240,200,1)', 0.45);
+      for (let i = 0; i < 16; i++) {
+        const p = easeOut(prog(u, at(0.2 + (i % 8) * 0.12), 0.9));
+        if (p <= 0) continue;
+        const x = cx + (rand(i) - 0.5) * 360 * (1 - p * 0.6), y = 120 + p * (430 + rand(i + 5) * 60), r = 10 + rand(i + 9) * 8;
+        g.fillStyle = i % 2 ? '#ffd76a' : '#ffffff'; g.beginPath();
+        for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 - Math.PI / 2 + u * 2, rr = k % 2 ? r * 0.42 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+        g.fill();
+      }
+      g.restore();
+    }
   } else if (kind === 'shower') {
     // A godh bharai: glass bangles drop one by one onto a stack, each with a glint.
     const fade = 1 - prog(u, at(1.9), 0.5);

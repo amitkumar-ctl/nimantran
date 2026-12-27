@@ -28,6 +28,9 @@ import { swarna } from './Swarna';
 import { choodi } from './Choodi';
 import { jhoola } from './Jhoola';
 import { lori } from './Lori';
+import { palna } from './Palna';
+import { kadam } from './Kadam';
+import { katori } from './Katori';
 
 /** Every styled look; 'classic' is rendered by InviteView/ThemeSwatch themselves. */
 export const STYLE_VIEWS: Record<Exclude<Layout, 'classic'>, StyleView> = {
@@ -37,4 +40,5 @@ export const STYLE_VIEWS: Record<Exclude<Layout, 'classic'>, StyleView> = {
   dwaar, mangal, aangan,
   gubbare, mithaas, swarna,
   choodi, jhoola, lori,
+  palna, kadam, katori,
 };
