@@ -24,7 +24,7 @@ import { TemplateBrowser } from '@/components/templates/TemplateBrowser';
 import { pastDateErrors, todayIST } from '@/lib/format';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { DASHBOARD_TOUR } from '@/components/tour/tours';
-import { goToPage } from '@/components/ui/PageLink';
+import { goToPage, PageLink } from '@/components/ui/PageLink';
 
 type Step = 'occasion' | 'tradition' | 'community' | 'language' | 'name' | 'details';
 const ALL_STEPS: { id: Step; name: string }[] = [
@@ -80,7 +80,11 @@ function firstStep(template: Theme | null, occasion: Occasion | null): Step {
   return 'tradition';
 }
 
-export function StartInvite({ template, occasion = null }: { template: Theme | null; occasion?: Occasion | null }) {
+export function StartInvite({ template, occasion = null, made = {} }: {
+  template: Theme | null; occasion?: Occasion | null;
+  /** The wedding / engagement invite this account already has (one of each per account): shown as made, with a link. */
+  made?: Partial<Record<Occasion, string>>;
+}) {
   // Arriving with a design already picked (Designs page): its tradition is known, so after the occasion go to the details.
   const first = firstStep(template, occasion);
   const [step, setStepState] = useState<Step>(first);
@@ -161,7 +165,16 @@ export function StartInvite({ template, occasion = null }: { template: Theme | n
         <Question title="What are you inviting for?" hint="It decides the wording, the functions your invite starts with and the designs we show first." onBack={leave}>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {OCCASION_CHOICES.map((o) => (
-              <li key={o.id}><ChoiceCard on={a.occasion === o.id} onClick={() => pickOccasion(o.id)} title={o.title} note={o.note} /></li>
+              <li key={o.id}>
+                {made[o.id] ? (
+                  <PageLink href={`/dashboard/invites/${made[o.id]}`}
+                    className="flex h-full w-full flex-col items-start rounded-2xl border-2 border-dashed border-line bg-white/60 p-4 text-left transition hover:border-gold">
+                    <span className="mb-1.5 flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-800"><Check className="h-3 w-3" /> You have one</span>
+                    <span className="font-display text-xl leading-tight font-semibold text-maroon-900">{o.title}</span>
+                    <span className="mt-1 text-xs text-muted">One per account. <span className="text-maroon underline underline-offset-2">Open it</span></span>
+                  </PageLink>
+                ) : <ChoiceCard on={a.occasion === o.id} onClick={() => pickOccasion(o.id)} title={o.title} note={o.note} />}
+              </li>
             ))}
             {COMING.map(([title, note]) => (
               <li key={title} className="relative flex h-full flex-col items-start rounded-2xl border-2 border-dashed border-line bg-white/60 p-4 opacity-70">
