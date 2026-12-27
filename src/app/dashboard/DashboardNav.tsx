@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation';
 import { BookHeart, HeartHandshake, IdCard, Mail, Send, Users, type LucideIcon } from 'lucide-react';
 
 /*
- * The app is built around one invite per account, so the menu is that
- * invite's parts: edit it, share it, and what comes back (guests, shagun,
+ * The menu is the open invite's parts (an account can have several: one
+ * wedding, one engagement, any number of birthdays…; the account menu lists them): edit it, share it, and what comes back (guests, shagun,
  * blessings). On computers it's the top menu; on phones and tablets a bottom tab bar.
  */
 
