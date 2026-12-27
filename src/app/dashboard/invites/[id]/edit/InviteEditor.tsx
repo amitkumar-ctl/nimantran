@@ -394,8 +394,13 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
         <label className="mb-3 flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-cream/50 p-3.5">
           <input type="checkbox" className="mt-0.5 h-5 w-5 flex-none accent-maroon" checked={draft.blessingsEnabled !== false} onChange={(e) => update({ blessingsEnabled: e.target.checked })} />
           <span>
-            <span className="block font-semibold text-ink">Let guests send blessings (Aashirwad)</span>
-            <span className="block text-sm text-muted">Guests record a short voice or video blessing with their name. Only you see them, under <b>Blessings</b> in the menu, unless you choose to show one on the invite.</span>
+            {calmOccasion(occasionOf(draft)) ? <>
+              <span className="block font-semibold text-ink">Let guests send messages of condolence</span>
+              <span className="block text-sm text-muted">Guests record a few words or a short video for the family, with their name. Only you see them, under <b>Messages</b> in the menu, unless you choose to show one on the invite.</span>
+            </> : <>
+              <span className="block font-semibold text-ink">Let guests send blessings (Aashirwad)</span>
+              <span className="block text-sm text-muted">Guests record a short voice or video blessing with their name. Only you see them, under <b>Blessings</b> in the menu, unless you choose to show one on the invite.</span>
+            </>}
           </span>
         </label>
         {/* Some families only want to send a beautiful card, without asking anyone to reply. */}

@@ -11,7 +11,7 @@ export const DASHBOARD_TOUR: TourStep[] = [
   },
   { target: 'create-choices', title: 'Your tradition and language', body: <>The designs below are from your community, and your invite will start with its functions and top line. Guests will read buttons and dates in the language you chose. Change any of it here, or later in the editor.</> },
   { target: 'create-names', title: 'Start with your names', body: <>They appear on the invite in elegant lettering, and in the WhatsApp preview card when you share the link.</> },
-  { target: 'create-date', title: 'Pick the wedding date', body: <>Choose today or any day after. It powers the live countdown, and we pre-fill haldi, mehndi, sangeet and the other functions around it. You can change them all later.</> },
+  { target: 'create-date', title: 'Pick the date', body: <>Choose today or any day after. It powers the live countdown, and we pre-fill the functions around it. You can change them all later.</> },
   { target: 'create-design', title: 'Choose from thousands of designs', body: <>Search by colour (“red”, “pastel”, “lal”), tradition (“nikah”, “south indian”) or motif (“lotus”, “peacock”). The previews show <b>your</b> names. You can switch designs anytime, even after sharing.</> },
   { target: 'create-submit', title: 'Create your invite', body: <>This opens the editor, where you add venues, maps, guest replies and UPI shagun. Designing is free, and nothing is public until you publish. You can change everything anytime.</> },
   { target: 'tour-replay', title: 'Need a refresher?', body: <>Replay this tour anytime from here. Happy planning! 💐</> },

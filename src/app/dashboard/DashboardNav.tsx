@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import { BookHeart, HeartHandshake, IdCard, Mail, Send, Users, type LucideIcon } from 'lucide-react';
+import { api, queryKeys } from '@/lib/api-client';
+import { calmOccasion } from '@/lib/occasions';
 
 /*
  * The menu is the open invite's parts (an account can have several: one
@@ -20,6 +23,14 @@ const ITEMS: { section: Section; label: string; short: string; icon: LucideIcon;
   { section: 'shagun', label: 'Shagun', short: 'Shagun', icon: BookHeart, sub: '/shagun' },
   { section: 'blessings', label: 'Blessings', short: 'Blessings', icon: HeartHandshake, sub: '/blessings' },
 ];
+
+/** The open invite's tabs: a prayer meeting (calm) has no shagun, and its guests leave condolence messages, not blessings. */
+function useItems(inviteId: string | null) {
+  const { data } = useQuery({ queryKey: queryKeys.invites, queryFn: api.listInvites, enabled: !!inviteId });
+  const occasion = data?.find((i) => i.id === inviteId)?.occasion;
+  if (!occasion || !calmOccasion(occasion)) return ITEMS;
+  return ITEMS.filter((i) => i.section !== 'shagun').map((i) => (i.section === 'blessings' ? { ...i, label: 'Messages', short: 'Messages' } : i));
+}
 
 /** Which part of the app this path belongs to, and the invite it's about (if any). */
 export function sectionOf(pathname: string): { section: Section | null; inviteId: string | null } {
@@ -44,11 +55,12 @@ export function DashboardNav() {
 /** Top menu (computers and tablets). Also the instant placeholder inside <Suspense>. */
 export function NavLinks({ pathname }: { pathname: string }) {
   const { section, inviteId } = sectionOf(pathname);
+  const items = useItems(inviteId);
   // /dashboard itself is all invites, or starting a new one: no invite is open, so no invite tabs.
   if (pathname === '/dashboard') return null;
   return (
     <nav aria-label="App" className="hidden items-center gap-1 lg:flex">
-      {ITEMS.map(({ section: s, label, icon: Icon, sub }) => {
+      {items.map(({ section: s, label, icon: Icon, sub }) => {
         const on = section === s;
         return (
           <Link key={s} href={hrefFor(sub, s, inviteId)} aria-current={on ? 'page' : undefined} data-tour={`nav-${s}`}
@@ -65,11 +77,12 @@ export function NavLinks({ pathname }: { pathname: string }) {
 export function BottomTabs() {
   const pathname = usePathname();
   const { section, inviteId } = sectionOf(pathname);
+  const items = useItems(inviteId);
   if (pathname === '/dashboard') return null;
   return (
     <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden">
-      <ul className="grid grid-cols-6">
-        {ITEMS.map(({ section: s, short, icon: Icon, sub }) => {
+      <ul className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+        {items.map(({ section: s, short, icon: Icon, sub }) => {
           const on = section === s;
           return (
             <li key={s}>
