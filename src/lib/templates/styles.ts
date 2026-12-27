@@ -436,6 +436,46 @@ export const STYLES: StyleInfo[] = [
       pal('jamuni', 'Violet Night', 'Purple', true, ['purple', 'violet', 'jamuni'], { heroFrom: '#1a0e3a', heroVia: '#3a2270', heroTo: '#5a3a9a', heroText: '#f6f0ff', accent: '#ffd98a', primary: '#5a3ab0', heading: '#2e1a5a', surface: '#f7f4ff', chip: 'rgba(255,255,255,.08)', alt: '#d0c0ff', deep: '#0e0624' }),
     ],
   },
+  // ── Naamkaran looks (naming, Annaprashan, Mundan…): offered only for that occasion, in every tradition ──
+  {
+    id: 'palna', name: 'Palna', tagline: 'A flower-hung cradle with dangling toys', occasion: 'naamkaran',
+    description: 'A carved wooden cradle hung with flowers rocks gently, with a toy moon, star, parrot and ball dangling above it on ribbons against a pastel nursery wall. The baby’s name in a soft script; each function is a rounded card with a little star.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Naamkaran, Barasala, Barse and cradle ceremonies',
+    words: ['naamkaran', 'naming ceremony', 'barasala', 'barse', 'cradle', 'palna', 'thottil', 'baby', 'pastel', 'toys'],
+    cultures: '*',
+    palettes: [
+      pal('aasmaan', 'Baby Blue', 'Blue & teal', false, ['blue', 'baby blue', 'boy'], { heroFrom: '#f2f8ff', heroVia: '#e0eeff', heroTo: '#c8e0ff', heroText: '#1a3a5a', accent: '#4a8ad6', primary: '#2a5aa8', heading: '#1a3a5a', surface: '#f6faff', chip: 'rgba(26,58,90,.06)', alt: '#f2b51a', deep: '#0f2440' }),
+      pal('gulabi', 'Baby Pink', 'Pink', false, ['pink', 'baby pink', 'girl'], { heroFrom: '#fff6f9', heroVia: '#ffe6ef', heroTo: '#ffcfe0', heroText: '#5a1a3a', accent: '#e8679a', primary: '#b03a6a', heading: '#5a1a3a', surface: '#fff9fb', chip: 'rgba(90,26,58,.06)', alt: '#f2b51a', deep: '#3a0a24' }),
+      pal('pudina', 'Mint', 'Green', false, ['mint', 'green', 'pudina'], { heroFrom: '#f4fdf8', heroVia: '#e0f6ea', heroTo: '#c4ecd6', heroText: '#1a3a2a', accent: '#3aa86a', primary: '#2a7a4a', heading: '#1a3a2a', surface: '#f8fefb', chip: 'rgba(26,58,42,.06)', alt: '#f2b51a', deep: '#0f2418' }),
+      pal('peach', 'Peach', 'Orange & yellow', false, ['peach', 'orange'], { heroFrom: '#fff8f2', heroVia: '#ffeadb', heroTo: '#ffd4b8', heroText: '#5a2a14', accent: '#f08a4a', primary: '#c0521e', heading: '#5a2a14', surface: '#fffaf6', chip: 'rgba(90,42,20,.06)', alt: '#e8b51a', deep: '#3a1a08' }),
+    ],
+  },
+  {
+    id: 'kadam', name: 'Nanhe Kadam', tagline: 'Tiny kumkum footprints walking to a rangoli', occasion: 'naamkaran',
+    description: 'A trail of little kumkum footprints walks up the page between scattered rangoli flowers, each print appearing in turn, towards a small round rangoli. The baby’s name in round, gentle letters; each function is a card with a pair of footprints.',
+    category: 'Traditional', nameStyle: 'serif', bestFor: 'Naamkaran, Annaprashan and a baby’s first ceremonies',
+    words: ['naamkaran', 'annaprashan', 'footprints', 'kadam', 'kumkum', 'lakshmi', 'baby', 'rangoli', 'first steps'],
+    cultures: '*',
+    palettes: [
+      pal('kumkum', 'Kumkum Cream', 'Orange & yellow', false, ['cream', 'kumkum', 'red'], { heroFrom: '#fffaf2', heroVia: '#fff0dc', heroTo: '#ffe0c0', heroText: '#4a1a10', accent: '#e8641a', primary: '#c8102e', heading: '#4a1a10', surface: '#fffbf5', chip: 'rgba(74,26,16,.06)', alt: '#f2b51a', deep: '#2a0a06' }),
+      pal('gulabi', 'Rose', 'Pink', false, ['pink', 'rose', 'gulabi'], { heroFrom: '#fff7f9', heroVia: '#ffe8ee', heroTo: '#ffd2de', heroText: '#5a1a32', accent: '#e8467a', primary: '#c8102e', heading: '#5a1a32', surface: '#fff9fb', chip: 'rgba(90,26,50,.06)', alt: '#f2b51a', deep: '#3a0a20' }),
+      pal('neela', 'Sky', 'Blue & teal', false, ['blue', 'sky', 'neela'], { heroFrom: '#f4f9ff', heroVia: '#e2efff', heroTo: '#cbe2ff', heroText: '#14305a', accent: '#3a7ad6', primary: '#c8102e', heading: '#14305a', surface: '#f8fbff', chip: 'rgba(20,48,90,.06)', alt: '#f2b51a', deep: '#0a1a3a' }),
+      pal('hara', 'Leaf', 'Green', false, ['green', 'leaf', 'hara'], { heroFrom: '#f7fcf2', heroVia: '#e8f5da', heroTo: '#d0ebb8', heroText: '#1e3a14', accent: '#3a9a3a', primary: '#c8102e', heading: '#1e3a14', surface: '#fafdf6', chip: 'rgba(30,58,20,.06)', alt: '#f2b51a', deep: '#10240a' }),
+    ],
+  },
+  {
+    id: 'katori', name: 'Katori', tagline: 'A silver bowl of kheer on a banana leaf', occasion: 'naamkaran',
+    description: 'For the first rice: on a banana leaf sits a silver katori of kheer with a little spoon and a silver glass, ringed with marigolds, while a glint passes over the silver. The baby’s name below; each function is a card with a silver rim.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Annaprashan, Mukhe Bhaat, Choroonu and Naamkaran',
+    words: ['annaprashan', 'annaprasana', 'mukhe bhaat', 'choroonu', 'first rice', 'silver', 'katori', 'kheer', 'banana leaf', 'naamkaran'],
+    cultures: '*',
+    palettes: [
+      pal('neela', 'Peacock Blue', 'Blue & teal', true, ['blue', 'peacock', 'neela'], { heroFrom: '#06203a', heroVia: '#0f3a5e', heroTo: '#1f5a80', heroText: '#f0f6fb', accent: '#f2d27a', primary: '#0f3a5e', heading: '#0f3a5e', surface: '#f2f6f9', chip: 'rgba(255,255,255,.08)', alt: '#ff9a2a', deep: '#03101e' }),
+      pal('lal', 'Kumkum Red', 'Red', true, ['red', 'kumkum', 'lal'], { heroFrom: '#3a060c', heroVia: '#6a0f1e', heroTo: '#8a1a2a', heroText: '#fff0e6', accent: '#f2c66d', primary: '#6a0f1e', heading: '#6a0f1e', surface: '#fbf1e6', chip: 'rgba(255,255,255,.08)', alt: '#ff9a2a', deep: '#1e0306' }),
+      pal('hara', 'Banana Leaf', 'Green', true, ['green', 'banana leaf', 'hara'], { heroFrom: '#06200f', heroVia: '#0f3a1e', heroTo: '#1f5a30', heroText: '#f2f8ee', accent: '#f2d27a', primary: '#0f3a1e', heading: '#0f3a1e', surface: '#f2f7ef', chip: 'rgba(255,255,255,.08)', alt: '#ff9a2a', deep: '#031008' }),
+      pal('jamuni', 'Plum', 'Purple', true, ['purple', 'plum', 'jamuni'], { heroFrom: '#1e0a26', heroVia: '#3a1446', heroTo: '#5a2066', heroText: '#fbf0ff', accent: '#f2d27a', primary: '#3a1446', heading: '#3a1446', surface: '#f8f2fa', chip: 'rgba(255,255,255,.08)', alt: '#ff9a2a', deep: '#0e0414' }),
+    ],
+  },
 ];
 
 const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
@@ -461,6 +501,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   dwaar: { ornament: 'kalash', frame: 'toran' }, mangal: { ornament: 'kalash', frame: 'double' }, aangan: { ornament: 'mandala', frame: 'corners' },
   gubbare: { ornament: 'sun', frame: 'single' }, mithaas: { ornament: 'sun', frame: 'single' }, swarna: { ornament: 'marigold', frame: 'double' },
   choodi: { ornament: 'mandala', frame: 'single' }, jhoola: { ornament: 'marigold', frame: 'single' }, lori: { ornament: 'sun', frame: 'single' },
+  palna: { ornament: 'sun', frame: 'single' }, kadam: { ornament: 'lotus', frame: 'single' }, katori: { ornament: 'marigold', frame: 'single' },
 };
 
 export const styledId = (style: string, culture: string, palette: string) => `s-${style}-${culture}-${palette}`;

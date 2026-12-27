@@ -4,7 +4,7 @@
  * register"…), and kept to what the feature really does.
  */
 
-export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation' | 'godh-bharai-invitation';
+export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation' | 'godh-bharai-invitation' | 'naamkaran-invitation';
 
 type Feature = {
   /** Short name, for links and breadcrumbs. */
@@ -250,5 +250,34 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
       { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Godh Bharai invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
     ],
     closing: 'Bless the mother-to-be, together.',
+  },
+  'naamkaran-invitation': {
+    name: 'Naamkaran invitation',
+    title: 'Naamkaran, Annaprashan & Mundan Invitation Online, in 14 Languages',
+    description: 'Make a naamkaran (naming ceremony), annaprashan or mundan invitation online: Barasala, Barse, Mukhe Bhaat, Noolukettu, Choroonu or Aqiqah, in 14 Indian languages. Designs with a cradle, tiny footprints or a silver bowl of kheer.',
+    h1: 'Naamkaran, Annaprashan and Mundan invitations',
+    lede: 'An invitation to bless your little one, called what your family calls it: Naamkaran, Barasala, Barse, Peyar Soottu Vizha, Noolukettu, Annaprashan, Mukhe Bhaat, Choroonu, Mundan or Aqiqah. Designs drawn for a baby, in the language your family reads.',
+    cta: 'Make your naamkaran invite',
+    steps: [
+      { title: 'Choose Naamkaran', text: 'Start your invite, choose Naamkaran, then your tradition and the language your family reads.' },
+      { title: 'Pick the ceremony', text: 'Naamkaran, Annaprashan, Mundan, Barasala, Noolukettu, Aqiqah and more. The name goes on top of the invite and on the ceremony.' },
+      { title: 'Send it on WhatsApp', text: 'Make a card for each family and share their links, or make a short video for WhatsApp Status. Guests reply on the invite.' },
+    ],
+    getTitle: 'What you get',
+    points: [
+      'Three looks drawn for a baby: a flower-hung cradle with dangling toys, tiny kumkum footprints, and a silver bowl of kheer on a banana leaf',
+      'The baby’s name, big on the invite',
+      'The ceremony and a lunch, each with its time; add a havan or a dinner if you like',
+      'Wording in 14 Indian languages, with the name your family uses',
+      'A cradle pressed into the wax seal on every family’s envelope',
+      'A video for WhatsApp where little stars drift into the cradle',
+    ],
+    faq: [
+      { q: 'Can I use it for an Annaprashan or Mundan?', a: 'Yes. Pick Annaprashan, Mundan or your region’s name for the ceremony. The guest wording says “ceremony” in each language, so it fits whichever one it is.' },
+      { q: 'What if we haven’t announced the name yet?', a: 'Write “Baby of Priya & Rohit” or “our little one” as the name, and change it in the editor after the ceremony.' },
+      { q: 'Can I add more than one function?', a: 'Yes. Your invite starts with the ceremony and a lunch; add a havan, a katha or a dinner, each with its own time and venue.' },
+      { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Naamkaran invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
+    ],
+    closing: 'Welcome your little one, with everyone’s blessings.',
   },
 };
