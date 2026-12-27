@@ -34,7 +34,7 @@ function videoEvents(inv: InviteData, t: GuestText): VideoInput['events'] {
   return list.map((e) => ({
     name: e.name,
     // With no functions listed, the day itself: the wedding, or the engagement.
-    kind: inv.events.length ? fnKind(e.name, t.tradition) : inv.occasion === 'engagement' ? 'engagement' : inv.occasion === 'griha-pravesh' ? 'home' : inv.occasion === 'birthday' ? 'party' : inv.occasion === 'godh-bharai' ? 'shower' : inv.occasion === 'naamkaran' ? 'baby' : inv.occasion === 'anniversary' ? 'love' : fnKind('wedding', t.tradition),
+    kind: inv.events.length ? fnKind(e.name, t.tradition) : inv.occasion === 'engagement' ? 'engagement' : inv.occasion === 'griha-pravesh' ? 'home' : inv.occasion === 'birthday' ? 'party' : inv.occasion === 'godh-bharai' ? 'shower' : inv.occasion === 'naamkaran' ? 'baby' : inv.occasion === 'anniversary' ? 'love' : inv.occasion === 'shradhanjali' ? 'prayer' : fnKind('wedding', t.tradition),
     date: e.date ? t.longDate(e.date) : '',
     time: e.time ? formatTime(e.time) : '',
     place: where(e.venue),
@@ -57,7 +57,7 @@ export function videoInput(inv: InviteData, fonts: VideoFonts, photos: Photos, s
     closing: inv.rsvpEnabled !== false ? t.willYouJoin : t.f.withBlessings,
     and: t.weds,
     events: videoEvents(inv, t),
-    colors: design.colors, look: { layout: design.layout, ornament: design.ornament, frame: design.frame }, photos, fonts, sample, page,
+    colors: design.colors, look: { layout: design.layout, ornament: design.ornament, frame: design.frame }, photos, fonts, sample, page, calm: inv.occasion === 'shradhanjali',
   };
 }
 

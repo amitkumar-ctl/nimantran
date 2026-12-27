@@ -23,7 +23,7 @@ import { SongPicker } from '@/components/video/SongPicker';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { EDITOR_TOUR } from '@/components/tour/tours';
 import { LinkSection } from '@/components/premium/LinkSection';
-import { OCCASION_INFO, occasionLang, occasionOf, OCCASIONS, singleName, namesOf } from '@/lib/occasions';
+import { calmOccasion, OCCASION_INFO, occasionLang, occasionOf, OCCASIONS, singleName, namesOf } from '@/lib/occasions';
 import type { LangCode } from '@/lib/templates/languages';
 import { BlessingsOnInvite } from '@/components/blessings/BlessingsOnInvite';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
@@ -40,7 +40,7 @@ const LANG_CODES = LANGUAGES.map((l) => l.code as LangCode);
 const OCCASION_TOPS = Object.fromEntries(OCCASIONS.filter((o) => o !== 'wedding').map((o) => [o,
   [...new Map(LANG_CODES.flatMap((lang) => occasionLang(o, lang).names.map((n) => [n.top, { text: n.top, lang }] as const))).values()]]));
 /** The top line's placeholder for each occasion. */
-const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥', birthday: 'Happy Birthday', 'godh-bharai': '॥ शुभ गोद भराई ॥', naamkaran: '॥ शुभ नामकरण ॥', anniversary: 'Happy Anniversary' } as const;
+const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥', birthday: 'Happy Birthday', 'godh-bharai': '॥ शुभ गोद भराई ॥', naamkaran: '॥ शुभ नामकरण ॥', anniversary: 'Happy Anniversary', shradhanjali: '॥ ॐ शांति ॥' } as const;
 
 export function InviteEditor({ id }: { id: string }) {
   const qc = useQueryClient();
@@ -281,7 +281,7 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
       {/* Unpaid: the "publish with Premium" offer. (Premium's short link is on the Share page.) */}
       {!draft.premium && <LinkSection invite={draft} />}
 
-      <Section title={occasionOf(draft) === 'griha-pravesh' ? 'The hosts' : occasionOf(draft) === 'birthday' ? 'Whose birthday' : occasionOf(draft) === 'naamkaran' ? 'The baby' : 'The couple'} tour="ed-couple">
+      <Section title={occasionOf(draft) === 'griha-pravesh' ? 'The hosts' : occasionOf(draft) === 'birthday' ? 'Whose birthday' : occasionOf(draft) === 'naamkaran' ? 'The baby' : occasionOf(draft) === 'shradhanjali' ? 'In memory of' : 'The couple'} tour="ed-couple">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="partner1" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 1' : singleName(occasionOf(draft)) ? 'Name' : 'Partner 1'} error={errors.partner1}><input {...text('partner1')} /></Field>
           {occasionOf(draft) === 'birthday' ? (
@@ -331,9 +331,12 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
         <LanguageFields />
       </Section>
 
-      <Section title="Animation & music" tour="ed-animation" hint="Premium: guests open your invite with a short animation and falling petals, and your song if you add one (they can pause it). The same song plays in your video invite.">
-        <AnimationFields />
-      </Section>
+      {/* A Shradhanjali opens calmly, with no animation or music. */}
+      {!calmOccasion(occasionOf(draft)) && (
+        <Section title="Animation & music" tour="ed-animation" hint="Premium: guests open your invite with a short animation and falling petals, and your song if you add one (they can pause it). The same song plays in your video invite.">
+          <AnimationFields />
+        </Section>
+      )}
 
       <Section title="Functions" tour="ed-functions" hint="Add every ceremony. Guests can choose which ones they'll attend.">
         <ol className="space-y-3">
@@ -386,7 +389,7 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
         )}
       </Section>
 
-      <Section title="Guest replies & shagun" tour="ed-rsvp">
+      <Section title={calmOccasion(occasionOf(draft)) ? 'Guest replies' : 'Guest replies & shagun'} tour="ed-rsvp">
         {/* Aashirwad: voice and video blessings from guests. */}
         <label className="mb-3 flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-cream/50 p-3.5">
           <input type="checkbox" className="mt-0.5 h-5 w-5 flex-none accent-maroon" checked={draft.blessingsEnabled !== false} onChange={(e) => update({ blessingsEnabled: e.target.checked })} />
@@ -412,8 +415,10 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
               <div className="hidden sm:block" />
             </>
           )}
-          <Field id="upiId" label="UPI ID for shagun (optional)" error={errors.upiId}><input {...text('upiId')} placeholder="name@okhdfcbank" autoCapitalize="none" /></Field>
-          <Field id="upiName" label="Name shown in UPI app"><input {...text('upiName')} placeholder="Aarav Sharma" /></Field>
+          {!calmOccasion(occasionOf(draft)) && <>
+            <Field id="upiId" label="UPI ID for shagun (optional)" error={errors.upiId}><input {...text('upiId')} placeholder="name@okhdfcbank" autoCapitalize="none" /></Field>
+            <Field id="upiName" label="Name shown in UPI app"><input {...text('upiName')} placeholder="Aarav Sharma" /></Field>
+          </>}
         </div>
         <p className="mt-3 rounded-xl bg-cream px-3 py-2.5 text-xs leading-relaxed text-muted">
           <b className="text-ink">Tips:</b> write the name exactly as your bank shows it, so guests can see they’re paying the right person.

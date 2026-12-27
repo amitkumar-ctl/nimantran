@@ -7,7 +7,7 @@
  */
 import type { LangCode } from '@/lib/templates/languages';
 
-export const OCCASIONS = ['wedding', 'engagement', 'griha-pravesh', 'birthday', 'godh-bharai', 'naamkaran', 'anniversary'] as const;
+export const OCCASIONS = ['wedding', 'engagement', 'griha-pravesh', 'birthday', 'godh-bharai', 'naamkaran', 'anniversary', 'shradhanjali'] as const;
 export type Occasion = (typeof OCCASIONS)[number];
 export const isOccasion = (s: unknown): s is Occasion => typeof s === 'string' && (OCCASIONS as readonly string[]).includes(s);
 /** Occasions with looks of their own (weddings and engagements share the wedding looks). */
@@ -15,7 +15,9 @@ export type LookOccasion = Exclude<Occasion, 'wedding' | 'engagement'>;
 /** Occasions about a newly-wed couple (the shagun and blessing lines speak of "the couple" or "the bride and groom"); the rest speak of "the family". */
 export const coupleOccasion = (o: string) => o === 'wedding' || o === 'engagement';
 /** Occasions celebrating one person, so there is one name, not two. */
-export const singleName = (o: Occasion) => o === 'birthday' || o === 'naamkaran';
+export const singleName = (o: Occasion) => o === 'birthday' || o === 'naamkaran' || o === 'shradhanjali';
+/** A sombre occasion: no envelope, petals, music, fireworks, countdown or shagun; condolences instead of blessings. */
+export const calmOccasion = (o: Occasion) => o === 'shradhanjali';
 /** "Aarav & Meera", or "Aarav" alone when there is one name (a birthday). */
 export const namesOf = (a: string, b?: string | null) => (b?.trim() ? `${a} & ${b}` : a);
 /** An invite's occasion ('wedding' when not set). */
@@ -308,6 +310,8 @@ export const GRIHA_PRAVESH: Record<LangCode, OccasionLang> = {
 /** The functions a new invite for an occasion starts with: the ceremony and a meal (same day). */
 export function occasionEvents(occasion: Exclude<Occasion, 'wedding'>, lang: LangCode, eventName: string, date: string) {
   if (occasion === 'engagement') return engagementEvents(lang, eventName, date);
+  // A prayer meeting: one gathering, no meal.
+  if (occasion === 'shradhanjali') return [{ id: 'ev-prayer', name: eventName, emoji: '🪔', date, time: '16:00', venue: '', mapUrl: '', note: '' }];
   if (occasion === 'godh-bharai' || occasion === 'naamkaran') return [
     { id: 'ev-ceremony', name: eventName, emoji: occasion === 'naamkaran' ? '👶' : '🌸', date, time: '11:00', venue: '', mapUrl: '', note: '' },
     { id: 'ev-meal', name: occasionLang(occasion, lang).meal, emoji: '🍽️', date, time: '13:00', venue: '', mapUrl: '', note: '' },
@@ -855,13 +859,147 @@ export const ANNIVERSARY: Record<LangCode, OccasionLang> = {
   },
 };
 
+/*
+ * Shradhanjali (a prayer meeting in memory: Chautha, Uthamna, Terahvin, Besnu,
+ * Antim Ardas, Shraddha, Ninaivanjali, Dua-e-Maghfirat…). Calm words; the "couple"
+ * is the name of the person remembered. One function, no meal.
+ */
+export const SHRADHANJALI: Record<LangCode, OccasionLang> = {
+  en: {
+    names: [n('Prayer meeting', 'Prayer Meeting', 'In Loving Memory', 'Prayer Meeting'), n('Shradhanjali', 'Shradhanjali', 'In Loving Memory', 'Shradhanjali Sabha'), n('Chautha / Uthamna', 'Chautha', 'In Loving Memory', 'Chautha'), n('Terahvin', 'Terahvin', 'In Loving Memory', 'Terahvin'), n('Barsi (first year)', 'Barsi', 'In Loving Memory', 'Barsi'), n('Memorial service', 'Memorial Service', 'In Loving Memory', 'Memorial Service')],
+    meal: '',
+    timeUntil: 'Prayer meeting', done: 'Thank you for your presence 🙏', celebrations: 'Prayer meeting', ofLine: 'In loving memory of',
+    invited: (c) => `You're invited to the prayer meeting in memory of ${c}`,
+    familyLine: (c, w) => `With heavy hearts, we invite you and your family to the prayer meeting in memory of ${c} (${w}).`,
+    metaTitle: (c) => `In Loving Memory of ${c}`, metaShareTitle: (c) => `In loving memory of ${c} 🙏`,
+    message: 'With heavy hearts, we invite you to join us in prayer for the peace of the departed soul',
+  },
+  hi: {
+    names: [n('Shradhanjali sabha', 'श्रद्धांजलि सभा', '॥ ॐ शांति ॥', 'श्रद्धांजलि सभा'), n('Uthavna', 'उठावना', '॥ ॐ शांति ॥', 'उठावना'), n('Terahvin', 'तेरहवीं', '॥ ॐ शांति ॥', 'तेरहवीं'), n('Rasam Pagdi', 'रस्म पगड़ी', '॥ ॐ शांति ॥', 'रस्म पगड़ी'), n('Barsi', 'बरसी', '॥ ॐ शांति ॥', 'बरसी')],
+    meal: '',
+    timeUntil: 'प्रार्थना सभा', done: 'उपस्थिति के लिए धन्यवाद 🙏', celebrations: 'प्रार्थना सभा', ofLine: 'स्वर्गीय',
+    invited: (c) => `स्वर्गीय ${c} की श्रद्धांजलि सभा में आप सादर आमंत्रित हैं`,
+    familyLine: (c, w) => `भारी मन से हम आपको सपरिवार स्वर्गीय ${c} की श्रद्धांजलि सभा (${w}) में आमंत्रित करते हैं।`,
+    metaTitle: (c) => `स्वर्गीय ${c} — श्रद्धांजलि सभा`, metaShareTitle: (c) => `स्वर्गीय ${c} को श्रद्धांजलि 🙏`,
+    message: 'दिवंगत आत्मा की शांति के लिए प्रार्थना में सम्मिलित होने हेतु आप सादर आमंत्रित हैं',
+  },
+  bho: {
+    names: [n('Shradhanjali sabha', 'श्रद्धांजलि सभा', '॥ ॐ शांति ॥', 'श्रद्धांजलि सभा'), n('Terahi', 'तेरही', '॥ ॐ शांति ॥', 'तेरही'), n('Barkhi', 'बरखी', '॥ ॐ शांति ॥', 'बरखी')],
+    meal: '',
+    timeUntil: 'प्रार्थना सभा', done: 'आवे खातिर धन्यवाद 🙏', celebrations: 'प्रार्थना सभा', ofLine: 'स्वर्गीय',
+    invited: (c) => `स्वर्गीय ${c} के श्रद्धांजलि सभा में रउआ सादर आमंत्रित बानी`,
+    familyLine: (c, w) => `भारी मन से हमनी के रउआ के सपरिवार स्वर्गीय ${c} के श्रद्धांजलि सभा (${w}) में नेवता देत बानी।`,
+    metaTitle: (c) => `स्वर्गीय ${c} — श्रद्धांजलि सभा`, metaShareTitle: (c) => `स्वर्गीय ${c} के श्रद्धांजलि 🙏`,
+    message: 'दिवंगत आत्मा के शांति खातिर प्रार्थना में सामिल होखे खातिर रउआ सादर आमंत्रित बानी',
+  },
+  mr: {
+    names: [n('Shraddhanjali sabha', 'श्रद्धांजली सभा', '॥ ॐ शांती ॥', 'श्रद्धांजली सभा'), n('Terava', 'तेरावा', '॥ ॐ शांती ॥', 'तेरावा'), n('Varshashraddha', 'वर्षश्राद्ध', '॥ ॐ शांती ॥', 'वर्षश्राद्ध')],
+    meal: '',
+    timeUntil: 'श्रद्धांजली सभा', done: 'उपस्थितीबद्दल धन्यवाद 🙏', celebrations: 'श्रद्धांजली सभा', ofLine: 'कै.',
+    invited: (c) => `कै. ${c} यांच्या श्रद्धांजली सभेस आपण उपस्थित राहावे ही विनंती`,
+    familyLine: (c, w) => `जड अंतःकरणाने आम्ही आपणास सहकुटुंब कै. ${c} यांच्या श्रद्धांजली सभेस (${w}) आमंत्रित करतो.`,
+    metaTitle: (c) => `कै. ${c} — श्रद्धांजली सभा`, metaShareTitle: (c) => `कै. ${c} यांना श्रद्धांजली 🙏`,
+    message: 'दिवंगत आत्म्यास शांती लाभो, यासाठीच्या प्रार्थनेत सहभागी व्हावे ही विनंती',
+  },
+  gu: {
+    names: [n('Besnu', 'બેસણું', '॥ ૐ શાંતિ ॥', 'બેસણું'), n('Prarthana sabha', 'પ્રાર્થના સભા', '॥ ૐ શાંતિ ॥', 'પ્રાર્થના સભા'), n('Uthamnu', 'ઉઠમણું', '॥ ૐ શાંતિ ॥', 'ઉઠમણું')],
+    meal: '',
+    timeUntil: 'પ્રાર્થના સભા', done: 'ઉપસ્થિતિ બદલ આભાર 🙏', celebrations: 'પ્રાર્થના સભા', ofLine: 'સ્વ.',
+    invited: (c) => `સ્વ. ${c}ની પ્રાર્થના સભામાં આપ સાદર આમંત્રિત છો`,
+    familyLine: (c, w) => `ભારે હૈયે અમે આપને સહપરિવાર સ્વ. ${c}ની પ્રાર્થના સભા (${w})માં આમંત્રિત કરીએ છીએ.`,
+    metaTitle: (c) => `સ્વ. ${c} — પ્રાર્થના સભા`, metaShareTitle: (c) => `સ્વ. ${c}ને શ્રદ્ધાંજલિ 🙏`,
+    message: 'દિવંગત આત્માની શાંતિ માટેની પ્રાર્થનામાં જોડાવા આપને વિનંતી',
+  },
+  pa: {
+    names: [n('Antim Ardas', 'ਅੰਤਿਮ ਅਰਦਾਸ', 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ', 'ਅੰਤਿਮ ਅਰਦਾਸ'), n('Sehaj Paath da Bhog', 'ਸਹਿਜ ਪਾਠ ਦਾ ਭੋਗ', 'ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ', 'ਸਹਿਜ ਪਾਠ ਦਾ ਭੋਗ ਅਤੇ ਅੰਤਿਮ ਅਰਦਾਸ'), n('Shardhanjali', 'ਸ਼ਰਧਾਂਜਲੀ ਸਮਾਗਮ', '॥ ਓਮ ਸ਼ਾਂਤੀ ॥', 'ਸ਼ਰਧਾਂਜਲੀ ਸਮਾਗਮ')],
+    meal: '',
+    timeUntil: 'ਸਮਾਗਮ', done: 'ਹਾਜ਼ਰੀ ਲਈ ਧੰਨਵਾਦ 🙏', celebrations: 'ਸਮਾਗਮ', ofLine: 'ਸਵਰਗੀ',
+    invited: (c) => `ਸਵਰਗੀ ${c} ਦੀ ਅੰਤਿਮ ਅਰਦਾਸ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਣ ਦੀ ਬੇਨਤੀ ਹੈ`,
+    familyLine: (c, w) => `ਭਾਰੇ ਮਨ ਨਾਲ ਅਸੀਂ ਆਪ ਜੀ ਨੂੰ ਪਰਿਵਾਰ ਸਮੇਤ ਸਵਰਗੀ ${c} ਦੀ ਅੰਤਿਮ ਅਰਦਾਸ (${w}) ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਣ ਦੀ ਬੇਨਤੀ ਕਰਦੇ ਹਾਂ।`,
+    metaTitle: (c) => `ਸਵਰਗੀ ${c} — ਅੰਤਿਮ ਅਰਦਾਸ`, metaShareTitle: (c) => `ਸਵਰਗੀ ${c} ਨੂੰ ਸ਼ਰਧਾਂਜਲੀ 🙏`,
+    message: 'ਵਿਛੜੀ ਆਤਮਾ ਦੀ ਸ਼ਾਂਤੀ ਲਈ ਅਰਦਾਸ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਣ ਦੀ ਬੇਨਤੀ ਹੈ',
+  },
+  bn: {
+    names: [n('Shraddha', 'শ্রাদ্ধ', '॥ ওঁ শান্তি ॥', 'শ্রাদ্ধানুষ্ঠান'), n('Smaran sabha', 'স্মরণসভা', '॥ ওঁ শান্তি ॥', 'স্মরণসভা'), n('Niyombhongo', 'নিয়মভঙ্গ', '॥ ওঁ শান্তি ॥', 'নিয়মভঙ্গ')],
+    meal: '',
+    timeUntil: 'অনুষ্ঠান', done: 'উপস্থিতির জন্য ধন্যবাদ 🙏', celebrations: 'অনুষ্ঠান', ofLine: 'প্রয়াত',
+    invited: (c) => `প্রয়াত ${c}-এর স্মরণসভায় আপনাকে সবিনয় আমন্ত্রণ`,
+    familyLine: (c, w) => `ভারাক্রান্ত হৃদয়ে আমরা আপনাকে সপরিবারে প্রয়াত ${c}-এর স্মরণসভায় (${w}) আমন্ত্রণ জানাই।`,
+    metaTitle: (c) => `প্রয়াত ${c} — স্মরণসভা`, metaShareTitle: (c) => `প্রয়াত ${c}-এর প্রতি শ্রদ্ধাঞ্জলি 🙏`,
+    message: 'প্রয়াত আত্মার শান্তি কামনায় প্রার্থনায় যোগ দিতে আপনাকে সবিনয় অনুরোধ',
+  },
+  as: {
+    names: [n('Shraddha', 'শ্ৰাদ্ধ', '॥ ওঁ শান্তি ॥', 'শ্ৰাদ্ধ'), n('Smriti sabha', 'স্মৃতিসভা', '॥ ওঁ শান্তি ॥', 'স্মৃতিসভা')],
+    meal: '',
+    timeUntil: 'অনুষ্ঠান', done: 'উপস্থিতিৰ বাবে ধন্যবাদ 🙏', celebrations: 'অনুষ্ঠান', ofLine: 'স্বৰ্গীয়',
+    invited: (c) => `স্বৰ্গীয় ${c}ৰ স্মৃতিসভালৈ আপোনাক বিনম্ৰ নিমন্ত্ৰণ`,
+    familyLine: (c, w) => `গধুৰ হৃদয়েৰে আমি আপোনাক সপৰিয়ালে স্বৰ্গীয় ${c}ৰ স্মৃতিসভালৈ (${w}) নিমন্ত্ৰণ জনাইছোঁ।`,
+    metaTitle: (c) => `স্বৰ্গীয় ${c} — স্মৃতিসভা`, metaShareTitle: (c) => `স্বৰ্গীয় ${c}লৈ শ্ৰদ্ধাঞ্জলি 🙏`,
+    message: 'পৰলোকগত আত্মাৰ শান্তি কামনাৰে প্ৰাৰ্থনাত যোগ দিবলৈ বিনম্ৰ অনুৰোধ',
+  },
+  or: {
+    names: [n('Shraddha', 'ଶ୍ରାଦ୍ଧ', '॥ ଓଁ ଶାନ୍ତି ॥', 'ଶ୍ରାଦ୍ଧ'), n('Smarana sabha', 'ସ୍ମରଣ ସଭା', '॥ ଓଁ ଶାନ୍ତି ॥', 'ସ୍ମରଣ ସଭା')],
+    meal: '',
+    timeUntil: 'କାର୍ଯ୍ୟକ୍ରମ', done: 'ଉପସ୍ଥିତି ପାଇଁ ଧନ୍ୟବାଦ 🙏', celebrations: 'କାର୍ଯ୍ୟକ୍ରମ', ofLine: 'ସ୍ୱର୍ଗତ',
+    invited: (c) => `ସ୍ୱର୍ଗତ ${c}ଙ୍କ ସ୍ମରଣ ସଭାକୁ ଆପଣଙ୍କୁ ବିନମ୍ର ନିମନ୍ତ୍ରଣ`,
+    familyLine: (c, w) => `ଭାରାକ୍ରାନ୍ତ ହୃଦୟରେ ଆମେ ଆପଣଙ୍କୁ ସପରିବାର ସ୍ୱର୍ଗତ ${c}ଙ୍କ ସ୍ମରଣ ସଭାକୁ (${w}) ନିମନ୍ତ୍ରଣ କରୁଛୁ।`,
+    metaTitle: (c) => `ସ୍ୱର୍ଗତ ${c} — ସ୍ମରଣ ସଭା`, metaShareTitle: (c) => `ସ୍ୱର୍ଗତ ${c}ଙ୍କୁ ଶ୍ରଦ୍ଧାଞ୍ଜଳି 🙏`,
+    message: 'ସ୍ୱର୍ଗତ ଆତ୍ମାର ଶାନ୍ତି କାମନାରେ ପ୍ରାର୍ଥନାରେ ଯୋଗ ଦେବାକୁ ବିନମ୍ର ଅନୁରୋଧ',
+  },
+  ta: {
+    names: [n('Ninaivanjali', 'நினைவஞ்சலி', 'நினைவஞ்சலி', 'நினைவஞ்சலி'), n('Karumathi', 'கருமாதி', 'நினைவஞ்சலி', 'கருமாதி'), n('Thithi', 'திதி', 'நினைவஞ்சலி', 'திதி')],
+    meal: '',
+    timeUntil: 'நிகழ்வு', done: 'வருகைக்கு நன்றி 🙏', celebrations: 'நிகழ்வு', ofLine: 'அமரர்',
+    invited: (c) => `அமரர் ${c} அவர்களின் நினைவஞ்சலி நிகழ்வுக்கு உங்களைப் பணிவுடன் அழைக்கிறோம்`,
+    familyLine: (c, w) => `கனத்த இதயத்துடன், அமரர் ${c} அவர்களின் நினைவஞ்சலி நிகழ்வுக்கு (${w}) உங்களைக் குடும்பத்துடன் அழைக்கிறோம்.`,
+    metaTitle: (c) => `அமரர் ${c} — நினைவஞ்சலி`, metaShareTitle: (c) => `அமரர் ${c} அவர்களுக்கு நினைவஞ்சலி 🙏`,
+    message: 'மறைந்த ஆன்மா சாந்தியடைய பிரார்த்தனையில் கலந்துகொள்ள பணிவுடன் அழைக்கிறோம்',
+  },
+  te: {
+    names: [n('Santapa sabha', 'సంతాప సభ', 'ఓం శాంతి', 'సంతాప సభ'), n('Peddakarma', 'పెద్దకర్మ', 'ఓం శాంతి', 'పెద్దకర్మ'), n('Samvatsarikam', 'సంవత్సరీకం', 'ఓం శాంతి', 'సంవత్సరీకం')],
+    meal: '',
+    timeUntil: 'కార్యక్రమం', done: 'హాజరైనందుకు ధన్యవాదాలు 🙏', celebrations: 'కార్యక్రమం', ofLine: 'కీ.శే.',
+    invited: (c) => `కీ.శే. ${c} గారి సంతాప సభకు మిమ్మల్ని సవినయంగా ఆహ్వానిస్తున్నాము`,
+    familyLine: (c, w) => `బరువెక్కిన హృదయంతో కీ.శే. ${c} గారి సంతాప సభకు (${w}) మిమ్మల్ని సకుటుంబంగా ఆహ్వానిస్తున్నాము.`,
+    metaTitle: (c) => `కీ.శే. ${c} — సంతాప సభ`, metaShareTitle: (c) => `కీ.శే. ${c} గారికి నివాళి 🙏`,
+    message: 'దివంగత ఆత్మకు శాంతి కలగాలని ప్రార్థనలో పాల్గొనవలసిందిగా సవినయ మనవి',
+  },
+  kn: {
+    names: [n('Shraddhanjali sabhe', 'ಶ್ರದ್ಧಾಂಜಲಿ ಸಭೆ', 'ಓಂ ಶಾಂತಿ', 'ಶ್ರದ್ಧಾಂಜಲಿ ಸಭೆ'), n('Vaikunta samaradhane', 'ವೈಕುಂಠ ಸಮಾರಾಧನೆ', 'ಓಂ ಶಾಂತಿ', 'ವೈಕುಂಠ ಸಮಾರಾಧನೆ')],
+    meal: '',
+    timeUntil: 'ಕಾರ್ಯಕ್ರಮ', done: 'ಹಾಜರಿಗೆ ಧನ್ಯವಾದಗಳು 🙏', celebrations: 'ಕಾರ್ಯಕ್ರಮ', ofLine: 'ದಿ.',
+    invited: (c) => `ದಿ. ${c} ಅವರ ಶ್ರದ್ಧಾಂಜಲಿ ಸಭೆಗೆ ತಮಗೆ ವಿನಮ್ರ ಆಹ್ವಾನ`,
+    familyLine: (c, w) => `ಭಾರವಾದ ಹೃದಯದಿಂದ ದಿ. ${c} ಅವರ ಶ್ರದ್ಧಾಂಜಲಿ ಸಭೆಗೆ (${w}) ತಮ್ಮನ್ನು ಕುಟುಂಬ ಸಮೇತ ಆಹ್ವಾನಿಸುತ್ತೇವೆ.`,
+    metaTitle: (c) => `ದಿ. ${c} — ಶ್ರದ್ಧಾಂಜಲಿ ಸಭೆ`, metaShareTitle: (c) => `ದಿ. ${c} ಅವರಿಗೆ ಶ್ರದ್ಧಾಂಜಲಿ 🙏`,
+    message: 'ಅಗಲಿದ ಆತ್ಮಕ್ಕೆ ಶಾಂತಿ ಕೋರುವ ಪ್ರಾರ್ಥನೆಯಲ್ಲಿ ಭಾಗವಹಿಸಬೇಕೆಂದು ವಿನಂತಿ',
+  },
+  ml: {
+    names: [n('Anusmaranam', 'അനുസ്മരണം', 'ഓം ശാന്തി', 'അനുസ്മരണ യോഗം'), n('Sanchayanam', 'സഞ്ചയനം', 'ഓം ശാന്തി', 'സഞ്ചയനം'), n('Prarthana yogam', 'പ്രാർത്ഥനായോഗം', 'ഓം ശാന്തി', 'പ്രാർത്ഥനായോഗം')],
+    meal: '',
+    timeUntil: 'ചടങ്ങ്', done: 'സാന്നിധ്യത്തിന് നന്ദി 🙏', celebrations: 'ചടങ്ങ്', ofLine: 'സ്നേഹസ്മരണ',
+    invited: (c) => `${c} യുടെ അനുസ്മരണ യോഗത്തിലേക്ക് നിങ്ങളെ വിനയപൂർവ്വം ക്ഷണിക്കുന്നു`,
+    familyLine: (c, w) => `ഭാരമേറിയ ഹൃദയത്തോടെ ${c} യുടെ അനുസ്മരണ യോഗത്തിലേക്ക് (${w}) നിങ്ങളെ കുടുംബസമേതം ക്ഷണിക്കുന്നു.`,
+    metaTitle: (c) => `${c} — അനുസ്മരണം`, metaShareTitle: (c) => `${c} യ്ക്ക് ആദരാഞ്ജലികൾ 🙏`,
+    message: 'വിട പറഞ്ഞ ആത്മാവിന്റെ ശാന്തിക്കായുള്ള പ്രാർത്ഥനയിൽ പങ്കുചേരാൻ വിനയപൂർവ്വം ക്ഷണിക്കുന്നു',
+  },
+  ur: {
+    names: [n('Dua-e-Maghfirat', 'دعائے مغفرت', 'انا للہ وانا الیہ راجعون', 'دعائے مغفرت'), n('Qul Khwani', 'قل خوانی', 'انا للہ وانا الیہ راجعون', 'قل خوانی'), n('Chehlum', 'چہلم', 'انا للہ وانا الیہ راجعون', 'چہلم')],
+    meal: '',
+    timeUntil: 'تقریب', done: 'تشریف آوری کا شکریہ 🤲', celebrations: 'تقریب', ofLine: 'یادِ رفتگاں',
+    invited: (c) => `${c} کی دعائے مغفرت میں آپ سے شرکت کی درخواست ہے`,
+    familyLine: (c, w) => `بھاری دل کے ساتھ ہم آپ اور آپ کے اہلِ خانہ سے ${c} کی دعائے مغفرت (${w}) میں شرکت کی درخواست کرتے ہیں۔`,
+    metaTitle: (c) => `${c} — دعائے مغفرت`, metaShareTitle: (c) => `${c} کے لیے دعائے مغفرت 🤲`,
+    message: 'اللہ تعالیٰ مغفرت فرمائے۔ دعا میں شرکت کی درخواست ہے',
+  },
+};
+
 /** The words for an occasion other than a wedding, in a language. */
 export function occasionLang(occasion: Exclude<Occasion, 'wedding'>, lang: LangCode): OccasionLang {
-  const all: Record<Exclude<Occasion, 'wedding'>, Record<LangCode, OccasionLang>> = { engagement: ENGAGEMENT, 'griha-pravesh': GRIHA_PRAVESH, birthday: BIRTHDAY, 'godh-bharai': GODH_BHARAI, naamkaran: NAAMKARAN, anniversary: ANNIVERSARY };
+  const all: Record<Exclude<Occasion, 'wedding'>, Record<LangCode, OccasionLang>> = { engagement: ENGAGEMENT, 'griha-pravesh': GRIHA_PRAVESH, birthday: BIRTHDAY, 'godh-bharai': GODH_BHARAI, naamkaran: NAAMKARAN, anniversary: ANNIVERSARY, shradhanjali: SHRADHANJALI };
   return all[occasion][lang];
 }
 /** The emoji at the end of share messages. */
-export const OCCASION_EMOJI: Record<Occasion, string> = { wedding: '💍', engagement: '💍', 'griha-pravesh': '🏡', birthday: '🎂', 'godh-bharai': '🍼', naamkaran: '👶', anniversary: '💞' };
+export const OCCASION_EMOJI: Record<Occasion, string> = { wedding: '💍', engagement: '💍', 'griha-pravesh': '🏡', birthday: '🎂', 'godh-bharai': '🍼', naamkaran: '👶', anniversary: '💞', shradhanjali: '🙏' };
 
 /** Each occasion's words in the dashboard (English): its name, the date and day labels, and the two name fields. */
 export const OCCASION_INFO: Record<Occasion, { title: string; note: string; noun: string; people: [string, string]; placeholders: [string, string]; venue: string }> = {
@@ -871,17 +1009,37 @@ export const OCCASION_INFO: Record<Occasion, { title: string; note: string; noun
   'godh-bharai': { title: 'Godh Bharai', note: 'Baby shower, Seemantham, Valaikaapu', noun: 'godh bharai', people: ['Mother-to-be’s name', 'Father-to-be’s name'], placeholders: ['Priya', 'Rohit'], venue: 'Venue' },
   naamkaran: { title: 'Naamkaran', note: 'Naming, Mundan, Annaprashan, Barasala', noun: 'ceremony', people: ['Baby’s name', ''], placeholders: ['Aarav', ''], venue: 'Venue' },
   anniversary: { title: 'Anniversary', note: 'Silver, ruby, golden and every year', noun: 'anniversary', people: ["Husband's name", "Wife's name"], placeholders: ['Rajesh', 'Sunita'], venue: 'Venue' },
+  shradhanjali: { title: 'Shradhanjali', note: 'Prayer meeting, Chautha, Terahvin, Barsi', noun: 'prayer meeting', people: ['Name of the departed', ''], placeholders: ['Shri Ramesh Sharma', ''], venue: 'Venue' },
   birthday: { title: 'Birthday', note: 'First birthday, 60th, 75th and every year', noun: 'birthday', people: ['Birthday person’s name', ''], placeholders: ['Myra', ''], venue: 'Venue' },
 };
 /** "Wedding date", "Griha pravesh date"… */
 export const dateLabel = (o: Occasion) => `${OCCASION_INFO[o].noun[0].toUpperCase()}${OCCASION_INFO[o].noun.slice(1)} date`;
 
 /** What's pressed into the envelope's wax seal for each occasion. */
-export type SealKind = 'initials' | 'rings' | 'kalash' | 'cake' | 'bangles' | 'cradle' | 'hearts';
-export const OCCASION_SEAL: Record<Occasion, SealKind> = { wedding: 'initials', engagement: 'rings', 'griha-pravesh': 'kalash', birthday: 'cake', 'godh-bharai': 'bangles', naamkaran: 'cradle', anniversary: 'hearts' };
+export type SealKind = 'initials' | 'rings' | 'kalash' | 'cake' | 'bangles' | 'cradle' | 'hearts' | 'diya';
+export const OCCASION_SEAL: Record<Occasion, SealKind> = { wedding: 'initials', engagement: 'rings', 'griha-pravesh': 'kalash', birthday: 'cake', 'godh-bharai': 'bangles', naamkaran: 'cradle', anniversary: 'hearts', shradhanjali: 'diya' };
 /** The sample names on demos and previews of an occasion's looks. */
-export const DEMO_NAMES: Record<Occasion, [string, string]> = { wedding: ['Ananya', 'Aarav'], engagement: ['Ananya', 'Aarav'], 'griha-pravesh': ['Rohit', 'Priya'], birthday: ['Myra', ''], 'godh-bharai': ['Priya', 'Rohit'], naamkaran: ['Aarav', ''], anniversary: ['Rajesh', 'Sunita'] };
+export const DEMO_NAMES: Record<Occasion, [string, string]> = { wedding: ['Ananya', 'Aarav'], engagement: ['Ananya', 'Aarav'], 'griha-pravesh': ['Rohit', 'Priya'], birthday: ['Myra', ''], 'godh-bharai': ['Priya', 'Rohit'], naamkaran: ['Aarav', ''], anniversary: ['Rajesh', 'Sunita'], shradhanjali: ['Shri Ramesh Sharma', ''] };
 /** The occasions with looks of their own, in the order they're offered (home page, catalogue, start). */
-export const LOOK_OCCASIONS: LookOccasion[] = ['griha-pravesh', 'birthday', 'godh-bharai', 'naamkaran', 'anniversary'];
+export const LOOK_OCCASIONS: LookOccasion[] = ['griha-pravesh', 'birthday', 'godh-bharai', 'naamkaran', 'anniversary', 'shradhanjali'];
 /** Occasions still to come, by name (shown as "Coming soon"). */
-export const COMING_SOON = ['Shradhanjali'];
+export const COMING_SOON: string[] = [];
+
+/* Calm guest lines for a Shradhanjali, in each language: the reply button, the thank-you, and condolence messages in place of blessings. */
+type CalmWords = { joyfullyYes: string; thanksComing: string; messagePlaceholder: string; blessingsTitle: string; withBlessings: string; sendBlessing: string; thanksBlessing: string; blessingInvite: (c: string) => string };
+export const CALM_WORDS: Record<LangCode, CalmWords> = {
+  en: { joyfullyYes: 'I will attend', thanksComing: 'Thank you. 🙏', messagePlaceholder: 'Our thoughts and prayers are with you.', blessingsTitle: 'Messages of condolence', withBlessings: 'With your prayers', sendBlessing: 'Share a message', thanksBlessing: 'Thank you. Your message has been shared with the family.', blessingInvite: (c) => `A few words in memory of ${c}, or a short video, for the family.` },
+  hi: { joyfullyYes: 'मैं उपस्थित रहूँगा/रहूँगी', thanksComing: 'धन्यवाद। 🙏', messagePlaceholder: 'ईश्वर दिवंगत आत्मा को शांति दें।', blessingsTitle: 'श्रद्धांजलि संदेश', withBlessings: 'आपकी प्रार्थनाओं के साथ', sendBlessing: 'संदेश भेजें', thanksBlessing: 'धन्यवाद। आपका संदेश परिवार तक पहुँचा दिया गया है।', blessingInvite: (c) => `${c} की स्मृति में कुछ शब्द या छोटा वीडियो, परिवार के लिए।` },
+  bho: { joyfullyYes: 'हम आइब', thanksComing: 'धन्यवाद। 🙏', messagePlaceholder: 'भगवान दिवंगत आत्मा के शांति देस।', blessingsTitle: 'श्रद्धांजलि संदेस', withBlessings: 'रउआ प्रार्थना के संगे', sendBlessing: 'संदेस भेजीं', thanksBlessing: 'धन्यवाद। रउआ संदेस परिवार तक पहुँच गइल।', blessingInvite: (c) => `${c} के इयाद में कुछ बात भा छोट वीडियो, परिवार खातिर।` },
+  mr: { joyfullyYes: 'मी उपस्थित राहीन', thanksComing: 'धन्यवाद. 🙏', messagePlaceholder: 'दिवंगत आत्म्यास शांती लाभो.', blessingsTitle: 'श्रद्धांजली संदेश', withBlessings: 'आपल्या प्रार्थनांसह', sendBlessing: 'संदेश पाठवा', thanksBlessing: 'धन्यवाद. आपला संदेश कुटुंबापर्यंत पोहोचवला आहे.', blessingInvite: (c) => `${c} यांच्या स्मृतीत काही शब्द किंवा छोटा व्हिडिओ, कुटुंबासाठी.` },
+  gu: { joyfullyYes: 'હું હાજર રહીશ', thanksComing: 'આભાર. 🙏', messagePlaceholder: 'પ્રભુ દિવંગત આત્માને શાંતિ આપે.', blessingsTitle: 'શ્રદ્ધાંજલિ સંદેશ', withBlessings: 'આપની પ્રાર્થનાઓ સાથે', sendBlessing: 'સંદેશ મોકલો', thanksBlessing: 'આભાર. આપનો સંદેશ પરિવાર સુધી પહોંચાડ્યો છે.', blessingInvite: (c) => `${c}ની સ્મૃતિમાં થોડા શબ્દો કે નાનો વીડિયો, પરિવાર માટે.` },
+  pa: { joyfullyYes: 'ਮੈਂ ਹਾਜ਼ਰ ਹੋਵਾਂਗਾ/ਗੀ', thanksComing: 'ਧੰਨਵਾਦ। 🙏', messagePlaceholder: 'ਵਾਹਿਗੁਰੂ ਵਿਛੜੀ ਆਤਮਾ ਨੂੰ ਆਪਣੇ ਚਰਨਾਂ ਵਿੱਚ ਨਿਵਾਸ ਬਖਸ਼ਣ।', blessingsTitle: 'ਸ਼ਰਧਾਂਜਲੀ ਸੁਨੇਹੇ', withBlessings: 'ਆਪ ਜੀ ਦੀਆਂ ਅਰਦਾਸਾਂ ਨਾਲ', sendBlessing: 'ਸੁਨੇਹਾ ਭੇਜੋ', thanksBlessing: 'ਧੰਨਵਾਦ। ਆਪ ਜੀ ਦਾ ਸੁਨੇਹਾ ਪਰਿਵਾਰ ਤੱਕ ਪਹੁੰਚਾ ਦਿੱਤਾ ਗਿਆ ਹੈ।', blessingInvite: (c) => `${c} ਦੀ ਯਾਦ ਵਿੱਚ ਕੁਝ ਸ਼ਬਦ ਜਾਂ ਛੋਟਾ ਵੀਡੀਓ, ਪਰਿਵਾਰ ਲਈ।` },
+  bn: { joyfullyYes: 'আমি উপস্থিত থাকব', thanksComing: 'ধন্যবাদ। 🙏', messagePlaceholder: 'প্রয়াত আত্মার শান্তি কামনা করি।', blessingsTitle: 'শোকবার্তা', withBlessings: 'আপনার প্রার্থনার সঙ্গে', sendBlessing: 'বার্তা পাঠান', thanksBlessing: 'ধন্যবাদ। আপনার বার্তা পরিবারের কাছে পৌঁছে দেওয়া হয়েছে।', blessingInvite: (c) => `${c}-এর স্মৃতিতে কিছু কথা বা ছোট ভিডিও, পরিবারের জন্য।` },
+  as: { joyfullyYes: 'মই উপস্থিত থাকিম', thanksComing: 'ধন্যবাদ। 🙏', messagePlaceholder: 'পৰলোকগত আত্মাৰ চিৰশান্তি কামনা কৰিলোঁ।', blessingsTitle: 'শোকবাৰ্তা', withBlessings: 'আপোনাৰ প্ৰাৰ্থনাৰে', sendBlessing: 'বাৰ্তা পঠিয়াওক', thanksBlessing: 'ধন্যবাদ। আপোনাৰ বাৰ্তা পৰিয়াললৈ পঠিওৱা হৈছে।', blessingInvite: (c) => `${c}ৰ স্মৃতিত কেইষাৰমান কথা বা চুটি ভিডিঅ’, পৰিয়ালৰ বাবে।` },
+  or: { joyfullyYes: 'ମୁଁ ଉପସ୍ଥିତ ରହିବି', thanksComing: 'ଧନ୍ୟବାଦ। 🙏', messagePlaceholder: 'ସ୍ୱର୍ଗତ ଆତ୍ମାର ସଦଗତି କାମନା କରୁଛି।', blessingsTitle: 'ଶୋକ ବାର୍ତ୍ତା', withBlessings: 'ଆପଣଙ୍କ ପ୍ରାର୍ଥନା ସହ', sendBlessing: 'ବାର୍ତ୍ତା ପଠାନ୍ତୁ', thanksBlessing: 'ଧନ୍ୟବାଦ। ଆପଣଙ୍କ ବାର୍ତ୍ତା ପରିବାର ପାଖରେ ପହଞ୍ଚାଇ ଦିଆଯାଇଛି।', blessingInvite: (c) => `${c}ଙ୍କ ସ୍ମୃତିରେ କିଛି କଥା ବା ଛୋଟ ଭିଡିଓ, ପରିବାର ପାଇଁ।` },
+  ta: { joyfullyYes: 'நான் கலந்துகொள்வேன்', thanksComing: 'நன்றி. 🙏', messagePlaceholder: 'மறைந்த ஆன்மா சாந்தியடைய பிரார்த்திக்கிறோம்.', blessingsTitle: 'இரங்கல் செய்திகள்', withBlessings: 'உங்கள் பிரார்த்தனைகளுடன்', sendBlessing: 'செய்தி அனுப்புங்கள்', thanksBlessing: 'நன்றி. உங்கள் செய்தி குடும்பத்தினரிடம் சேர்க்கப்பட்டது.', blessingInvite: (c) => `${c} அவர்களின் நினைவாக சில வார்த்தைகள் அல்லது சிறு வீடியோ, குடும்பத்தினருக்கு.` },
+  te: { joyfullyYes: 'నేను హాజరవుతాను', thanksComing: 'ధన్యవాదాలు. 🙏', messagePlaceholder: 'దివంగత ఆత్మకు శాంతి కలగాలని ప్రార్థిస్తున్నాము.', blessingsTitle: 'సంతాప సందేశాలు', withBlessings: 'మీ ప్రార్థనలతో', sendBlessing: 'సందేశం పంపండి', thanksBlessing: 'ధన్యవాదాలు. మీ సందేశం కుటుంబానికి చేరింది.', blessingInvite: (c) => `${c} గారి జ్ఞాపకంగా కొన్ని మాటలు లేదా చిన్న వీడియో, కుటుంబం కోసం.` },
+  kn: { joyfullyYes: 'ನಾನು ಹಾಜರಾಗುತ್ತೇನೆ', thanksComing: 'ಧನ್ಯವಾದಗಳು. 🙏', messagePlaceholder: 'ಅಗಲಿದ ಆತ್ಮಕ್ಕೆ ಶಾಂತಿ ಸಿಗಲಿ.', blessingsTitle: 'ಸಂತಾಪ ಸಂದೇಶಗಳು', withBlessings: 'ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆಗಳೊಂದಿಗೆ', sendBlessing: 'ಸಂದೇಶ ಕಳುಹಿಸಿ', thanksBlessing: 'ಧನ್ಯವಾದಗಳು. ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಕುಟುಂಬಕ್ಕೆ ತಲುಪಿಸಲಾಗಿದೆ.', blessingInvite: (c) => `${c} ಅವರ ನೆನಪಿನಲ್ಲಿ ಕೆಲವು ಮಾತುಗಳು ಅಥವಾ ಸಣ್ಣ ವೀಡಿಯೊ, ಕುಟುಂಬಕ್ಕಾಗಿ.` },
+  ml: { joyfullyYes: 'ഞാൻ പങ്കെടുക്കും', thanksComing: 'നന്ദി. 🙏', messagePlaceholder: 'വിട പറഞ്ഞ ആത്മാവിന് നിത്യശാന്തി നേരുന്നു.', blessingsTitle: 'അനുശോചന സന്ദേശങ്ങൾ', withBlessings: 'നിങ്ങളുടെ പ്രാർത്ഥനകളോടെ', sendBlessing: 'സന്ദേശം അയയ്ക്കൂ', thanksBlessing: 'നന്ദി. നിങ്ങളുടെ സന്ദേശം കുടുംബത്തെ അറിയിച്ചു.', blessingInvite: (c) => `${c} യുടെ ഓർമ്മയ്ക്കായി കുറച്ച് വാക്കുകൾ അല്ലെങ്കിൽ ഒരു ചെറു വീഡിയോ, കുടുംബത്തിനായി.` },
+  ur: { joyfullyYes: 'میں شرکت کروں گا/گی', thanksComing: 'شکریہ۔ 🤲', messagePlaceholder: 'اللہ تعالیٰ مغفرت فرمائے۔', blessingsTitle: 'تعزیتی پیغامات', withBlessings: 'آپ کی دعاؤں کے ساتھ', sendBlessing: 'پیغام بھیجیں', thanksBlessing: 'شکریہ۔ آپ کا پیغام اہلِ خانہ تک پہنچا دیا گیا ہے۔', blessingInvite: (c) => `${c} کی یاد میں چند الفاظ یا مختصر ویڈیو، اہلِ خانہ کے لیے۔` },
+};

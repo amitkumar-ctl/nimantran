@@ -516,6 +516,46 @@ export const STYLES: StyleInfo[] = [
       pal('neela', 'Dusk Blue', 'Blue & teal', false, ['blue', 'dusk'], { heroFrom: '#eef2f8', heroVia: '#dbe3ef', heroTo: '#bfcde2', heroText: '#1a2a44', accent: '#4a6a9a', primary: '#8a2a3a', heading: '#1a2a44', surface: '#f5f7fb', chip: 'rgba(26,42,68,.06)', alt: '#c9962e', deep: '#0c1424' }),
     ],
   },
+  // ── Shradhanjali looks: calm and still, offered only for that occasion, in every tradition ──
+  {
+    id: 'jyoti', name: 'Jyoti', tagline: 'A single diya burning steadily', occasion: 'shradhanjali',
+    description: 'A calm, dark card with a single brass diya whose small flame burns steadily inside a soft halo, resting on a few white flowers. Nothing falls, bursts or counts down. The name in a quiet serif.',
+    category: 'Traditional', nameStyle: 'serif', bestFor: 'Shradhanjali sabha, Chautha, Terahvin and Barsi',
+    words: ['shradhanjali', 'shraddhanjali', 'prayer meeting', 'chautha', 'uthamna', 'terahvin', 'barsi', 'diya', 'jyoti', 'memorial', 'om shanti', 'calm'],
+    cultures: '*',
+    palettes: [
+      pal('raat', 'Night', 'Black & grey', true, ['black', 'dark', 'night'], { heroFrom: '#0a0a10', heroVia: '#16161f', heroTo: '#24242e', heroText: '#efece4', accent: '#e7cf94', primary: '#24242e', heading: '#24242e', surface: '#f4f3f0', chip: 'rgba(255,255,255,.06)', alt: '#b89a5a', deep: '#050508' }),
+      pal('neela', 'Deep Blue', 'Blue & teal', true, ['blue', 'navy', 'deep'], { heroFrom: '#060b18', heroVia: '#101a30', heroTo: '#1c2a48', heroText: '#eef1f6', accent: '#e2cf9e', primary: '#1c2a48', heading: '#1c2a48', surface: '#f2f4f7', chip: 'rgba(255,255,255,.06)', alt: '#b89a5a', deep: '#03060c' }),
+      pal('maroon', 'Deep Maroon', 'Red', true, ['maroon', 'deep'], { heroFrom: '#120406', heroVia: '#24090e', heroTo: '#381218', heroText: '#f4ece6', accent: '#e2c48e', primary: '#381218', heading: '#381218', surface: '#f6f2ef', chip: 'rgba(255,255,255,.06)', alt: '#b89a5a', deep: '#080203' }),
+      pal('slate', 'Slate', 'Black & grey', true, ['grey', 'slate'], { heroFrom: '#121417', heroVia: '#1f2328', heroTo: '#2e343b', heroText: '#eef0f2', accent: '#d9d2bf', primary: '#2e343b', heading: '#2e343b', surface: '#f3f4f5', chip: 'rgba(255,255,255,.06)', alt: '#9aa0a8', deep: '#08090a' }),
+    ],
+  },
+  {
+    id: 'pushpanjali', name: 'Pushpanjali', tagline: 'A garland of white flowers around a portrait oval', occasion: 'shradhanjali',
+    description: 'A floral tribute: on a soft ivory or grey card, a garland of white jasmine and rajnigandha with a few leaves frames an oval like a memorial portrait, holding the first letter of the name. Completely still.',
+    category: 'Traditional', nameStyle: 'serif', bestFor: 'Shradhanjali, Besnu, Shraddha and prayer meetings',
+    words: ['shradhanjali', 'pushpanjali', 'prayer meeting', 'besnu', 'shraddha', 'white flowers', 'jasmine', 'rajnigandha', 'garland', 'memorial', 'calm'],
+    cultures: '*',
+    palettes: [
+      pal('shwet', 'White', 'White & silver', false, ['white', 'shwet'], { heroFrom: '#ffffff', heroVia: '#f4f2ec', heroTo: '#e8e4da', heroText: '#2a2a2a', accent: '#8a7a5a', primary: '#4a4030', heading: '#2a2a2a', surface: '#fbfaf7', chip: 'rgba(42,42,42,.06)', alt: '#b8a878', deep: '#1a1a1a' }),
+      pal('grey', 'Soft Grey', 'Black & grey', false, ['grey', 'soft'], { heroFrom: '#f6f6f6', heroVia: '#e8e8e8', heroTo: '#d6d6d6', heroText: '#222222', accent: '#707070', primary: '#3a3a3a', heading: '#222222', surface: '#fafafa', chip: 'rgba(34,34,34,.06)', alt: '#a0a0a0', deep: '#111111' }),
+      pal('chandan', 'Sandal', 'Ivory & gold', false, ['sandal', 'beige', 'ivory'], { heroFrom: '#fbf7ef', heroVia: '#f0e8d8', heroTo: '#e2d4b8', heroText: '#3a2e1e', accent: '#9a7a4a', primary: '#5a4428', heading: '#3a2e1e', surface: '#fdfaf4', chip: 'rgba(58,46,30,.06)', alt: '#c0a070', deep: '#241a0e' }),
+      pal('neela', 'Pale Blue', 'Blue & teal', false, ['blue', 'pale'], { heroFrom: '#f6f8fb', heroVia: '#e6ecf3', heroTo: '#d2dce8', heroText: '#1e2a38', accent: '#6a7a8e', primary: '#2e3e52', heading: '#1e2a38', surface: '#f9fbfd', chip: 'rgba(30,42,56,.06)', alt: '#9aaabe', deep: '#0e1620' }),
+    ],
+  },
+  {
+    id: 'smriti', name: 'Smriti', tagline: 'The quietest card, for every faith', occasion: 'shradhanjali',
+    description: 'Remembrance: a pale ground, a fine double border and a single sprig of leaves drawn in one line above the text, with no religious symbol, so it suits every family, from a Shradhanjali to a memorial service or a Dua-e-Maghfirat. No motion.',
+    category: 'Pastel & modern', nameStyle: 'serif', bestFor: 'Memorial services, prayer meetings and Dua-e-Maghfirat',
+    words: ['shradhanjali', 'memorial service', 'prayer meeting', 'dua e maghfirat', 'qul', 'remembrance', 'smriti', 'minimal', 'simple', 'calm'],
+    cultures: '*',
+    palettes: [
+      pal('ivory', 'Ivory', 'Ivory & gold', false, ['ivory', 'cream'], { heroFrom: '#fdfbf6', heroVia: '#f5f1e8', heroTo: '#ebe5d8', heroText: '#2e2a22', accent: '#8e8068', primary: '#4e4636', heading: '#2e2a22', surface: '#fdfcf9', chip: 'rgba(46,42,34,.06)', alt: '#b0a488', deep: '#1a1712' }),
+      pal('grey', 'Mist', 'Black & grey', false, ['grey', 'mist'], { heroFrom: '#f7f8f8', heroVia: '#eceeee', heroTo: '#dde1e1', heroText: '#232828', accent: '#6e7878', primary: '#3a4242', heading: '#232828', surface: '#fafbfb', chip: 'rgba(35,40,40,.06)', alt: '#a0a8a8', deep: '#111515' }),
+      pal('sage', 'Sage', 'Green', false, ['sage', 'green'], { heroFrom: '#f6f8f4', heroVia: '#e8ede3', heroTo: '#d6dfcf', heroText: '#24301f', accent: '#6e8264', primary: '#3a4a32', heading: '#24301f', surface: '#f9fbf7', chip: 'rgba(36,48,31,.06)', alt: '#9aae90', deep: '#121a0e' }),
+      pal('lavender', 'Lavender Mist', 'Purple', false, ['lavender', 'lilac'], { heroFrom: '#f8f7fb', heroVia: '#eeecf4', heroTo: '#dedbe9', heroText: '#2a2638', accent: '#7a7290', primary: '#443e5a', heading: '#2a2638', surface: '#fbfafd', chip: 'rgba(42,38,56,.06)', alt: '#aaa2c0', deep: '#16131e' }),
+    ],
+  },
 ];
 
 const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
@@ -543,6 +583,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   choodi: { ornament: 'mandala', frame: 'single' }, jhoola: { ornament: 'marigold', frame: 'single' }, lori: { ornament: 'sun', frame: 'single' },
   palna: { ornament: 'sun', frame: 'single' }, kadam: { ornament: 'lotus', frame: 'single' }, katori: { ornament: 'marigold', frame: 'single' },
   tota: { ornament: 'leaves', frame: 'single' }, jubilee: { ornament: 'rings', frame: 'double' }, yaadein: { ornament: 'hearts', frame: 'single' },
+  jyoti: { ornament: 'lamp', frame: 'single' }, pushpanjali: { ornament: 'lotus', frame: 'single' }, smriti: { ornament: 'leaves', frame: 'single' },
 };
 
 export const styledId = (style: string, culture: string, palette: string) => `s-${style}-${culture}-${palette}`;

@@ -16,11 +16,11 @@ import { GuestTextProvider } from '@/lib/i18n/guest/context';
 import { NativeLine, ScriptText } from './styles/common';
 import { Say } from './Say';
 import { InviteIntro } from './InviteIntro';
-import { OCCASION_SEAL as SEAL, occasionOf, type Occasion } from '@/lib/occasions';
+import { calmOccasion, OCCASION_SEAL as SEAL, occasionOf, type Occasion } from '@/lib/occasions';
 import type { Ornament } from '@/lib/themes';
 
 /** The crest on classic designs for occasions other than weddings. */
-const OCCASION_CREST: Partial<Record<Occasion, Ornament>> = { engagement: 'rings', 'griha-pravesh': 'kalash', birthday: 'sun', 'godh-bharai': 'lotus', naamkaran: 'sun', anniversary: 'hearts' };
+const OCCASION_CREST: Partial<Record<Occasion, Ornament>> = { engagement: 'rings', 'griha-pravesh': 'kalash', birthday: 'sun', 'godh-bharai': 'lotus', naamkaran: 'sun', anniversary: 'hearts', shradhanjali: 'lamp' };
 
 const EVENT_TINTS = ['#fdf1c7', '#e3f2df', '#f6e1ec', '#f9dede', '#e4e6f7', '#e6f3f7', '#f3eadf'];
 
@@ -62,13 +62,14 @@ function InviteBody({ invite, rsvpSlot, shagunSlot, blessingsSlot, framed = fals
   const t = guestTextFor(invite, design);
   const theme = design.id;
   // Premium: the animated opening, petals and the couple's song (not in the editor's preview).
-  const intro = (invite.premium || invite.perks) && invite.animated !== false && !framed && (
+  // A Shradhanjali opens straight on the invite: no envelope, petals or music.
+  const intro = (invite.premium || invite.perks) && invite.animated !== false && !framed && !calmOccasion(occasionOf(invite)) && (
     <InviteIntro partner1={invite.partner1} partner2={invite.partner2} blessing={invite.blessing} seal={SEAL[occasionOf(invite)]}
       music={invite.song?.url ?? null} opening={design.layout !== 'lifafa' && design.layout !== 'haveli'} />
   );
   // Replies can be switched off (an invitation card only); shagun shows when a UPI ID is set.
   const replies = invite.rsvpEnabled !== false ? rsvpSlot : null;
-  const shagun = invite.upiId ? shagunSlot : null;
+  const shagun = invite.upiId && !calmOccasion(occasionOf(invite)) ? shagunSlot : null;
   const blessings = invite.blessingsEnabled !== false ? blessingsSlot : null;
 
   // Styled looks (palace, envelope, temple…) draw their own hero and functions.

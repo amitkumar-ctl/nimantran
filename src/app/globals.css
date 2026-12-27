@@ -334,6 +334,9 @@
 /* Birthday looks (Gubbare, Mithaas) */
 .bd-bob { animation: bd-bob 3.2s ease-in-out infinite; }
 .bd-fall { animation: bd-fall 8s linear infinite; }
+/* Shradhanjali (Jyoti): the flame and halo breathe very slowly */
+.sj-breathe { animation: sj-breathe 6s ease-in-out infinite; transform-box: view-box; }
+@keyframes sj-breathe { 50% { scale: 1.04; opacity: .85; } }
 /* Godh Bharai looks (Jhoola, Lori) */
 .jh-swing { animation: jh-swing 4.5s ease-in-out infinite; transform-box: view-box; }
 .lr-drift { animation: lr-drift 14s ease-in-out infinite alternate; }

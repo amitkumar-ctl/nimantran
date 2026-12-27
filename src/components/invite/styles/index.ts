@@ -34,6 +34,9 @@ import { katori } from './Katori';
 import { totaMaina } from './TotaMaina';
 import { jubilee } from './Jubilee';
 import { yaadein } from './Yaadein';
+import { jyoti } from './Jyoti';
+import { pushpanjali } from './Pushpanjali';
+import { smriti } from './Smriti';
 
 /** Every styled look; 'classic' is rendered by InviteView/ThemeSwatch themselves. */
 export const STYLE_VIEWS: Record<Exclude<Layout, 'classic'>, StyleView> = {
@@ -45,4 +48,5 @@ export const STYLE_VIEWS: Record<Exclude<Layout, 'classic'>, StyleView> = {
   choodi, jhoola, lori,
   palna, kadam, katori,
   tota: totaMaina, jubilee, yaadein,
+  jyoti, pushpanjali, smriti,
 };
