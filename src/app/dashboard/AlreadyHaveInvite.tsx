@@ -1,22 +1,27 @@
 'use client';
-import { namesOf } from '@/lib/occasions';
+import { aOccasion, namesOf, OCCASION_INFO, type Occasion } from '@/lib/occasions';
 
 /*
- * Shown when someone who already has an invite asks for a new one ("Start
- * designing free" → /dashboard?new=1). Each account has one invite, so we
- * explain that and offer the ways forward: open it, edit it, or delete it and
- * start again (with a clear second step saying what deleting loses).
+ * Shown when someone asks for a second wedding or engagement invite. Each
+ * account has one of each, so we explain that and offer the ways forward: open
+ * it, edit it, make an invite for another occasion, or delete it and start
+ * again (with a clear second step saying what deleting loses).
  */
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Eye, Loader2, Pencil, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Eye, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { goToPage } from '@/components/ui/PageLink';
 import { formatLongDate } from '@/lib/format';
 import type { InviteSummary } from '@/lib/types';
 
-export function AlreadyHaveInvite({ invites, onStartNew, onClose }: {
+export function AlreadyHaveInvite({ invites, occasion, onStartNew, onOtherOccasion, onClose }: {
+  /** The account's invites for this occasion. */
   invites: InviteSummary[];
+  /** A one-per-account occasion: a wedding or an engagement. */
+  occasion: Occasion;
+  /** Make an invite for another occasion instead (a birthday, a griha pravesh…). */
+  onOtherOccasion: () => void;
   /** The invite was deleted: show the start questions. */
   onStartNew: () => void;
   /** Closed without choosing (✕, Escape, outside). */
@@ -28,6 +33,7 @@ export function AlreadyHaveInvite({ invites, onStartNew, onClose }: {
   const inv = invites[0];
   const several = invites.length > 1;
   const couple = namesOf(inv.partner1, inv.partner2);
+  const kind = OCCASION_INFO[occasion].noun;
 
   const del = useMutation({
     mutationFn: () => api.deleteInvite(inv.id),
@@ -62,12 +68,12 @@ export function AlreadyHaveInvite({ invites, onStartNew, onClose }: {
 
         {step === 'choose' ? (
           <>
-            <h2 id="one-invite-title" className="pr-8 font-display text-3xl font-semibold text-maroon-900">You already have an invite</h2>
+            <h2 id="one-invite-title" className="pr-8 font-display text-3xl font-semibold text-maroon-900">You already have {aOccasion(occasion)} invite</h2>
             {several ? (
-              <p className="mt-2 text-ink/80">Your account has {invites.length} invites from before, and new ones can’t be added. Open the one you’re working on and change anything in it.</p>
+              <p className="mt-2 text-ink/80">Your account has {invites.length} {kind} invites from before, and new {kind} invites can’t be added. Open the one you’re working on and change anything in it. Invites for other occasions can be made anytime.</p>
             ) : (
               <>
-                <p className="mt-2 text-ink/80">Each account has one invite. You can change its names, date, design and functions anytime, so you don’t need another.</p>
+                <p className="mt-2 text-ink/80">Each account has one {kind} invite. You can change its names, date, design and functions anytime, so you don’t need another. Invites for other occasions, like a birthday or a griha pravesh, can be made anytime.</p>
                 <div className="mt-4 rounded-xl border border-line bg-cream px-4 py-3">
                   <p className="font-display text-xl font-semibold text-maroon-900">{couple}</p>
                   <p className="text-sm text-muted">{formatLongDate(inv.weddingDate)} · <span className={inv.published ? 'text-green-700' : 'text-amber-700'}>{inv.published ? 'Live' : 'Draft'}</span></p>
@@ -77,11 +83,15 @@ export function AlreadyHaveInvite({ invites, onStartNew, onClose }: {
 
             <div className="mt-5 grid gap-2">
               {several ? (
-                <button ref={first} type="button" className="btn btn-primary" onClick={onClose}>See my invites</button>
+                <>
+                  <button ref={first} type="button" className="btn btn-primary" onClick={onClose}>See my invites</button>
+                  <button type="button" className="btn btn-outline" onClick={onOtherOccasion}><Plus className="h-4 w-4" /> Invite for another occasion</button>
+                </>
               ) : (
                 <>
-                  <button ref={first} type="button" className="btn btn-primary" onClick={() => goToPage(`/dashboard/invites/${inv.id}/edit`)}><Pencil className="h-4 w-4" /> Edit my invite</button>
+                  <button ref={first} type="button" className="btn btn-primary" onClick={() => goToPage(`/dashboard/invites/${inv.id}/edit`)}><Pencil className="h-4 w-4" /> Edit my {kind} invite</button>
                   <button type="button" className="btn btn-outline" onClick={() => goToPage(`/dashboard/invites/${inv.id}`)}><Eye className="h-4 w-4" /> View my invite</button>
+                  <button type="button" className="btn btn-outline" onClick={onOtherOccasion}><Plus className="h-4 w-4" /> Invite for another occasion</button>
                   <button type="button" className="btn btn-ghost mt-1 text-red-700 hover:bg-red-50" onClick={() => setStep('confirm')}><Trash2 className="h-4 w-4" /> Delete it and start a new one</button>
                 </>
               )}

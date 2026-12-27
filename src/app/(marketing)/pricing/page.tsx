@@ -28,7 +28,7 @@ const LIVE = ['Guest replies with headcount per function', 'UPI shagun straight 
 const QA = [
   { q: 'Is it a subscription?', a: 'No. You pay once for one wedding’s invite. Nothing renews and there is nothing to cancel.' },
   { q: 'Do I have to pay before I see anything?', a: 'No. Sign up, pick a design and fill in everything. You see the finished invite in the live preview before you pay. You pay only when you want to share it.' },
-  { q: 'Can I make more than one invite?', a: 'Each account has one invite. You can change its names, date, design and functions as often as you like.' },
+  { q: 'Can I make more than one invite?', a: 'Yes, for different occasions. An account has one wedding invite and one engagement invite, and you can change their names, date, design and functions as often as you like. Birthdays, griha pravesh, baby showers, naamkaran, anniversaries and prayer meetings can have as many invites as you need. Premium is per invite.' },
   { q: 'How do I pay?', a: 'UPI, debit or credit card, netbanking or wallets, through Razorpay. We never see your card or UPI PIN.' },
   { q: 'What if I change my mind?', a: <>Write to us within 7 days of paying for a full refund. See the <Link href="/refund-policy" className="underline">refund policy</Link>.</> },
 ];

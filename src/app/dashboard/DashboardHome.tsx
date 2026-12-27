@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react';
 import { sharePath } from '@/lib/links';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarHeart, Crown, ExternalLink, Loader2, Pencil, Users } from 'lucide-react';
+import { CalendarHeart, Crown, ExternalLink, Loader2, Pencil, Plus, Users } from 'lucide-react';
 import { PriceLine, UpgradeButton, usePlan } from '@/components/premium/Upgrade';
 import { canShareWith, rupees } from '@/lib/payments/plan';
 import { api, queryKeys } from '@/lib/api-client';
-import { isTheme, type Theme } from '@/lib/themes';
-import { isOccasion, namesOf } from '@/lib/occasions';
+import { forOccasion, getTemplate, isTheme, type Theme } from '@/lib/themes';
+import { aOccasion, isOccasion, namesOf, OCCASION_INFO, ONE_PER_ACCOUNT, onePerAccount, type Occasion } from '@/lib/occasions';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 import { formatLongDate } from '@/lib/format';
 import { DeleteInvite } from '@/components/invite/DeleteInvite';
@@ -26,43 +26,69 @@ export function DashboardHome() {
   // Arriving from an occasion card on the home page (/dashboard?occasion=engagement): skip that question.
   const rawOccasion = params.get('occasion');
   const occasion = rawOccasion && isOccasion(rawOccasion) ? rawOccasion : null;
-  const [wantsNew, setWantsNew] = useState(params.get('new') === '1' || !!occasion);
-  const dropNew = () => { setWantsNew(false); window.history.replaceState(null, '', '/dashboard'); };
+  // Follows the address (the account menu's "New invite" links here while the dashboard is open); closing the dialog drops it for this address.
+  const [droppedAt, setDroppedAt] = useState<string | null>(null);
+  const wantsNew = droppedAt !== params.toString() && (params.get('new') === '1' || !!occasion);
+  const dropNew = () => { setDroppedAt(params.toString()); window.history.replaceState(null, '', '/dashboard'); };
   const template = raw && isTheme(raw) ? raw : null;
   const count = invites?.length ?? 0;
   const plan = usePlan();
   const unpaid = plan?.enabled ? invites?.find((inv) => !canShareWith(inv, plan)) : undefined;
 
-  // One invite per account: the dashboard *is* that invite, so go straight to it.
-  const only = count === 1 && !template && !wantsNew ? invites![0].id : null;
+  // One wedding and one engagement invite per account; other occasions (each birthday, each puja…) can be many.
+  const ofKind = (o: Occasion) => invites?.filter((i) => i.occasion === o) ?? [];
+  // The one-per-account occasions this account already has, and the invite for each.
+  const made: Partial<Record<Occasion, string>> = Object.fromEntries(ONE_PER_ACCOUNT.flatMap((o) => (ofKind(o)[0] ? [[o, ofKind(o)[0].id]] : [])));
+  // What the visitor asked to make: the occasion they chose, else the picked design's (wedding designs have none).
+  const wanted: Occasion | null = occasion ?? (template ? getTemplate(template).occasion ?? 'wedding' : null);
+  // A second wedding (or engagement) while one exists: offer this design on it, or explain the rule.
+  const sameKind = wanted && onePerAccount(wanted) ? ofKind(wanted) : [];
+  const second = sameKind.length > 0;
+  // A wedding design picked without an occasion may still suit an engagement: offer a new engagement invite with it.
+  const [startEngagement, setStartEngagement] = useState(false);
+
+  // Just one invite and nothing new asked for: the dashboard *is* that invite, so go straight to it
+  // (unless they asked to see all their invites, from the account menu).
+  const only = count === 1 && !template && !wantsNew && params.get('all') !== '1' ? invites![0].id : null;
   useEffect(() => { if (only) goToPage(`/dashboard/invites/${only}`); }, [only]);
 
   if (isPending || only) return <div className="container-page py-8 sm:py-12"><div className="card h-96 animate-pulse" /></div>;
   if (isError) return <div className="container-page py-8 sm:py-12"><p className="card p-6 text-red-800" role="alert">{error.message}</p></div>;
 
-  // No invite yet: a few questions, then names, date and design.
-  if (count === 0) return <StartInvite template={template} occasion={occasion} />;
+  // No invite yet, or a new one asked for that the account can have: a few questions, then names, date and design.
+  // (With no occasion chosen, the occasion question shows a wedding or engagement already made, with a link to it.)
+  if (count === 0 || startEngagement || ((wantsNew || template) && !second)) {
+    return <StartInvite key={startEngagement ? 'engagement' : wanted ?? 'any'} template={template} occasion={startEngagement ? 'engagement' : wanted} made={made} />;
+  }
 
-  // Asked for a new invite but already has one: explain, and offer edit / view / delete and start again.
-  if (wantsNew && !template) {
+  // Asked for a second wedding (or engagement) invite: explain, and offer edit / view / delete and start again, or another occasion.
+  if (second && wanted && !template) {
     return (
       <>
         <div className="container-page py-8 sm:py-12"><div className="card h-96" /></div>
-        <AlreadyHaveInvite invites={invites!} onStartNew={dropNew}
-          onClose={() => (count === 1 ? goToPage(`/dashboard/invites/${invites![0].id}`) : dropNew())} />
+        <AlreadyHaveInvite invites={sameKind} occasion={wanted} onStartNew={dropNew}
+          onOtherOccasion={() => goToPage('/dashboard?new=1')}
+          onClose={() => (count === 1 ? goToPage(`/dashboard/invites/${invites![0].id}`) : goToPage('/dashboard?all=1'))} />
       </>
     );
   }
 
-  // Already has an invite and picked a design on the Designs page: offer it for that invite.
-  if (template) return <UseDesignOnMyInvite invites={invites!} theme={template} />;
+  // Picked a design for an occasion the account already has an invite for: offer it on that invite
+  // (and, for a wedding design that suits an engagement too, a new engagement invite with it).
+  if (template && second && wanted) {
+    return <UseDesignOnMyInvite invites={sameKind} occasion={wanted} theme={template}
+      onNewInvite={wanted === 'wedding' && !occasion && !made.engagement && forOccasion(getTemplate(template), 'engagement') ? () => setStartEngagement(true) : undefined} />;
+  }
 
-  // Accounts from before "one invite per account" may have several: let them pick.
+  // Several invites: pick one, or start another.
   return (
     <div className="container-page py-8 sm:py-12">
-      <div className="mb-8">
-        <h1 className="font-display text-4xl font-semibold text-maroon-900">Your invites</h1>
-        <p className="max-w-2xl text-muted">Your account has more than one invite from before. Open the one you’re working on. New invites can’t be added; edit an existing one instead.</p>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-4xl font-semibold text-maroon-900">Your invites</h1>
+          <p className="max-w-2xl text-muted">Open the one you’re working on, or make a new invite for another occasion.</p>
+        </div>
+        <PageLink href="/dashboard?new=1" className="btn btn-primary"><Plus className="h-4 w-4" /> New invite</PageLink>
       </div>
 
       {/* Unpaid invite: say plainly that guests can't see it yet, and what Premium adds. */}
@@ -86,8 +112,9 @@ export function DashboardHome() {
             <li key={inv.id} data-tour={i === 0 ? 'invite-card' : undefined} className="card overflow-hidden">
               <ThemeSwatch theme={inv.theme} names={[inv.partner1, inv.partner2]} />
               <div className="p-4">
+                <p className="font-display text-xl font-semibold leading-tight text-maroon-900">{namesOf(inv.partner1, inv.partner2)}</p>
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <p className="flex items-center gap-1.5 text-sm text-muted"><CalendarHeart className="h-4 w-4" />{formatLongDate(inv.weddingDate)}</p>
+                  <p className="flex items-center gap-1.5 text-sm text-muted"><CalendarHeart className="h-4 w-4" />{OCCASION_INFO[inv.occasion].title} · {formatLongDate(inv.weddingDate)}</p>
                   <span className="flex flex-none gap-1.5">
                     {inv.premium && <span className="rounded-full bg-[#fff3d1] px-2 py-0.5 text-[11px] font-semibold text-[#7a5410]">Premium</span>}
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${inv.published ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
@@ -119,8 +146,9 @@ export function DashboardHome() {
   );
 }
 
-/** "Use this design" when an invite already exists: one invite per account, so apply it there. */
-function UseDesignOnMyInvite({ invites, theme }: { invites: { id: string; partner1: string; partner2: string }[]; theme: Theme }) {
+/** "Use this design" (a wedding design) when a wedding invite already exists: one per account, so apply it there. */
+function UseDesignOnMyInvite({ invites, occasion, theme, onNewInvite }: { invites: { id: string; partner1: string; partner2: string }[]; occasion: Occasion; theme: Theme; onNewInvite?: () => void }) {
+  const kind = OCCASION_INFO[occasion].noun;
   const qc = useQueryClient();
   const apply = useMutation({
     mutationFn: (id: string) => api.updateInvite(id, { theme }),
@@ -131,18 +159,19 @@ function UseDesignOnMyInvite({ invites, theme }: { invites: { id: string; partne
       <div className="card mx-auto max-w-2xl overflow-hidden">
         <ThemeSwatch theme={theme} names={[invites[0].partner1, invites[0].partner2]} />
         <div className="p-5 sm:p-6">
-          <h1 className="font-display text-3xl font-semibold text-maroon-900">You already have an invite</h1>
-          <p className="mt-1 text-ink/80">Each account has one invite, and you can change its design, names and dates anytime. Use this design on your invite? Your names, functions and guest replies stay as they are.</p>
+          <h1 className="font-display text-3xl font-semibold text-maroon-900">You already have {aOccasion(occasion)} invite</h1>
+          <p className="mt-1 text-ink/80">Each account has one {kind} invite, and you can change its design, names and dates anytime. Use this design on it? Your names, functions and guest replies stay as they are.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {invites.map((inv) => (
               <button key={inv.id} type="button" className="btn btn-primary" disabled={apply.isPending} onClick={() => apply.mutate(inv.id)}>
-                {apply.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Use it on {invites.length > 1 ? namesOf(inv.partner1, inv.partner2) : 'my invite'}
+                {apply.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Use it on {invites.length > 1 ? namesOf(inv.partner1, inv.partner2) : `my ${kind} invite`}
               </button>
             ))}
+            {onNewInvite && <button type="button" className="btn btn-outline" onClick={onNewInvite}><Plus className="h-4 w-4" /> New invite for an engagement</button>}
             <PageLink href="/templates" className="btn btn-ghost">Keep looking</PageLink>
           </div>
           {apply.isError && <p className="mt-3 text-sm text-red-700" role="alert">{apply.error.message}</p>}
-          <p className="mt-4 text-sm text-muted">Want to start completely fresh? Delete your invite at the bottom of <b>My invite</b> first; then you can create a new one.</p>
+          <p className="mt-4 text-sm text-muted">Want a fresh {kind} invite? Delete this one at the bottom of <b>My invite</b> first; then you can create a new one. Invites for other occasions (a birthday, a griha pravesh…) can be made anytime from <PageLink href="/dashboard?new=1" className="underline underline-offset-2">New invite</PageLink>.</p>
         </div>
       </div>
     </div>

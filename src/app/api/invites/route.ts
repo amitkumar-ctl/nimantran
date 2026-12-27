@@ -6,7 +6,7 @@ import { Rsvp } from '@/lib/models/Rsvp';
 import { error, json, parseBody, requireUser } from '@/lib/api-helpers';
 import { makeSlug, toInviteData } from '@/lib/invites';
 import { createInviteSchema } from '@/lib/validation';
-import { occasionEvents, occasionLang, occasionMessage, singleName } from '@/lib/occasions';
+import { aOccasion, occasionEvents, occasionLang, occasionMessage, occasionOf, onePerAccount, singleName } from '@/lib/occasions';
 import { sampleInvite } from '@/lib/sample';
 import { DEFAULT_THEME, firstDesign, forOccasion, getTemplate } from '@/lib/themes';
 import { guestLangOf, traditionOf } from '@/lib/i18n/guest';
@@ -33,6 +33,7 @@ export async function GET() {
     premium: i.premium === true,
     customSlug: i.customSlug ?? '',
     createdAt: ((i.createdAt as Date | undefined) ?? new Date(0)).toISOString(),
+    occasion: occasionOf(i),
   }));
   return json({ invites: data });
 }
@@ -44,9 +45,18 @@ export async function POST(req: Request) {
   const body = await parseBody(req, createInviteSchema);
   if ('response' in body) return body.response;
 
-  // One invite per account: you change names, dates and design on the one you have.
+  // One wedding and one engagement invite per account (you change names, dates and design on it);
+  // other occasions (each birthday, each puja…) can have as many as needed.
+  // Invites from before occasions existed have none saved: they are weddings.
+  const occasion = body.data.occasion;
+  if (onePerAccount(occasion)) {
+    const same = occasion === 'wedding' ? { $or: [{ occasion: 'wedding' }, { occasion: { $exists: false } }, { occasion: null }] } : { occasion };
+    if (await Invite.exists({ owner: auth.userId, ...same })) {
+      return error(`Your account already has ${aOccasion(occasion)} invite. You can change its names, dates and design anytime. To start a new one, delete that invite first.`, 403);
+    }
+  }
   if ((await Invite.countDocuments({ owner: auth.userId })) >= MAX_INVITES) {
-    return error('Your account already has an invite. You can change its names, dates and design in My invite. To start a new one, delete that invite first.', 403);
+    return error(`Your account has ${MAX_INVITES} invites, the most it can hold. Delete one you no longer need to make another.`, 403);
   }
   const { partner1, partner2, weddingDate } = body.data;
   // A design made for another occasion (or a wedding design for a griha pravesh) is swapped for the occasion's first design in that language.
@@ -71,7 +81,6 @@ export async function POST(req: Request) {
   // Keep the start answers only where they differ from what the design implies,
   // so a later design change still updates the guest language and tradition.
   const design = getTemplate(theme);
-  const occasion = body.data.occasion;
   // Another occasion's language (engagement, griha pravesh…): the one chosen, else the design's.
   const lang = guestLangOf({ blessing: body.data.blessing || sample.blessing, guestLang: body.data.guestLang ?? '' }, design);
   const named = occasion !== 'wedding' ? occasionLang(occasion, lang).names[0] : null;

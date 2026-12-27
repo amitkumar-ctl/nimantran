@@ -20,7 +20,7 @@ export type InviteData = InviteContent & {
   song: { url: string; name: string; /** Length of the part they chose; it loops in the video. */ seconds: number } | null;
 };
 
-export type InviteSummary = Pick<InviteData, 'id' | 'slug' | 'published' | 'partner1' | 'partner2' | 'weddingDate' | 'theme' | 'updatedAt' | 'rsvpEnabled' | 'premium' | 'customSlug' | 'createdAt'> & {
+export type InviteSummary = Pick<InviteData, 'id' | 'slug' | 'published' | 'partner1' | 'partner2' | 'weddingDate' | 'theme' | 'updatedAt' | 'rsvpEnabled' | 'premium' | 'customSlug' | 'createdAt' | 'occasion'> & {
   rsvpCount: number;
 };
 

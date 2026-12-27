@@ -1,5 +1,5 @@
 'use client';
-import { namesOf } from '@/lib/occasions';
+import { namesOf, OCCASION_INFO } from '@/lib/occasions';
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -18,7 +18,7 @@ const SECTIONS: Record<Section['path'], Section> = {
   blessings: { path: 'blessings', title: 'Blessings book', icon: HeartHandshake, empty: 'Your blessings book starts with your invite. Create it first; guests send their voice and video blessings from it.' },
 };
 
-/** Sends the couple to this part of their invite; with several invites (older accounts), lets them pick. */
+/** Sends the family to this part of their invite; with several invites (a wedding, a birthday…), lets them pick. */
 export function OpenForInvite({ section }: { section: Section['path'] }) {
   const { title, icon: Icon, empty } = SECTIONS[section];
   const router = useRouter();
@@ -39,7 +39,7 @@ export function OpenForInvite({ section }: { section: Section['path'] }) {
       ) : (
         <ul className="mt-6 space-y-2">
           {invites.map((i) => (
-            <li key={i.id}><PageLink href={`/dashboard/invites/${i.id}/${section}`} className="card flex items-center justify-between p-4 hover:border-gold"><span className="font-semibold">{namesOf(i.partner1, i.partner2)}</span><span className="text-sm text-muted">Open {title.toLowerCase()} →</span></PageLink></li>
+            <li key={i.id}><PageLink href={`/dashboard/invites/${i.id}/${section}`} className="card flex items-center justify-between p-4 hover:border-gold"><span><span className="font-semibold">{namesOf(i.partner1, i.partner2)}</span> <span className="text-sm text-muted">· {OCCASION_INFO[i.occasion].title}</span></span><span className="text-sm text-muted">Open {title.toLowerCase()} →</span></PageLink></li>
           ))}
         </ul>
       )}
