@@ -1,4 +1,5 @@
 'use client';
+import { namesOf } from '@/lib/occasions';
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -38,7 +39,7 @@ export function OpenForInvite({ section }: { section: Section['path'] }) {
       ) : (
         <ul className="mt-6 space-y-2">
           {invites.map((i) => (
-            <li key={i.id}><PageLink href={`/dashboard/invites/${i.id}/${section}`} className="card flex items-center justify-between p-4 hover:border-gold"><span className="font-semibold">{i.partner1} &amp; {i.partner2}</span><span className="text-sm text-muted">Open {title.toLowerCase()} →</span></PageLink></li>
+            <li key={i.id}><PageLink href={`/dashboard/invites/${i.id}/${section}`} className="card flex items-center justify-between p-4 hover:border-gold"><span className="font-semibold">{namesOf(i.partner1, i.partner2)}</span><span className="text-sm text-muted">Open {title.toLowerCase()} →</span></PageLink></li>
           ))}
         </ul>
       )}

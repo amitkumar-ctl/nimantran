@@ -23,7 +23,7 @@ import { SongPicker } from '@/components/video/SongPicker';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { EDITOR_TOUR } from '@/components/tour/tours';
 import { LinkSection } from '@/components/premium/LinkSection';
-import { OCCASION_INFO, occasionLang, occasionOf, OCCASIONS } from '@/lib/occasions';
+import { OCCASION_INFO, occasionLang, occasionOf, OCCASIONS, singleName, namesOf } from '@/lib/occasions';
 import type { LangCode } from '@/lib/templates/languages';
 import { BlessingsOnInvite } from '@/components/blessings/BlessingsOnInvite';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
@@ -40,7 +40,7 @@ const LANG_CODES = LANGUAGES.map((l) => l.code as LangCode);
 const OCCASION_TOPS = Object.fromEntries(OCCASIONS.filter((o) => o !== 'wedding').map((o) => [o,
   [...new Map(LANG_CODES.flatMap((lang) => occasionLang(o, lang).names.map((n) => [n.top, { text: n.top, lang }] as const))).values()]]));
 /** The top line's placeholder for each occasion. */
-const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥' } as const;
+const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥', birthday: 'Happy Birthday' } as const;
 
 export function InviteEditor({ id }: { id: string }) {
   const qc = useQueryClient();
@@ -133,8 +133,8 @@ export function InviteEditor({ id }: { id: string }) {
                   framed
                   invite={draft}
                   rsvpSlot={<RsvpForm preview slug={draft.slug} events={draft.events.map((e) => e.name)} />}
-                  shagunSlot={<Shagun upiId={draft.upiId} upiName={draft.upiName} couple={`${draft.partner1} & ${draft.partner2}`} preview />}
-                  blessingsSlot={<BlessingsOnInvite slug={draft.slug} couple={`${draft.partner1} & ${draft.partner2}`} preview />}
+                  shagunSlot={<Shagun upiId={draft.upiId} upiName={draft.upiName} couple={namesOf(draft.partner1, draft.partner2)} preview />}
+                  blessingsSlot={<BlessingsOnInvite slug={draft.slug} couple={namesOf(draft.partner1, draft.partner2)} preview />}
                 />
                 <PreviewFooter invite={draft} />
               </div>
@@ -161,7 +161,7 @@ function EditorTopBar({ draft, dirty, saving, onSave, onDone, saveError, toVideo
       <div className="container-page flex flex-wrap items-center justify-between gap-3 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="min-w-0">
-            <p className="truncate font-display text-xl font-semibold text-maroon-900">{draft.partner1} &amp; {draft.partner2}</p>
+            <p className="truncate font-display text-xl font-semibold text-maroon-900">{namesOf(draft.partner1, draft.partner2)}</p>
             <p className="text-xs text-muted">
               <span className={draft.published ? 'text-green-700' : 'text-amber-700'}>{draft.published ? '● Live' : '● Draft'}</span>
               {dirty ? ' · Unsaved changes' : ' · All changes saved'}
@@ -281,10 +281,16 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
       {/* Unpaid: the "publish with Premium" offer. (Premium's short link is on the Share page.) */}
       {!draft.premium && <LinkSection invite={draft} />}
 
-      <Section title={occasionOf(draft) === 'griha-pravesh' ? 'The hosts' : 'The couple'} tour="ed-couple">
+      <Section title={occasionOf(draft) === 'griha-pravesh' ? 'The hosts' : singleName(occasionOf(draft)) ? 'Whose birthday' : 'The couple'} tour="ed-couple">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="partner1" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 1' : 'Partner 1'} error={errors.partner1}><input {...text('partner1')} /></Field>
-          <Field id="partner2" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 2' : 'Partner 2'} error={errors.partner2}><input {...text('partner2')} /></Field>
+          <Field id="partner1" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 1' : singleName(occasionOf(draft)) ? 'Name' : 'Partner 1'} error={errors.partner1}><input {...text('partner1')} /></Field>
+          {singleName(occasionOf(draft)) ? (
+            // A birthday: one name, and the age they're turning (drawn big on the birthday looks).
+            <Field id="age" label="Turning (age)" error={errors.age}>
+              <input id="age" type="number" inputMode="numeric" min={0} max={125} className="input" value={draft.age ?? ''}
+                onChange={(e) => update({ age: e.target.value === '' ? null : Math.max(0, Math.min(125, Math.round(Number(e.target.value)))) })} />
+            </Field>
+          ) : <Field id="partner2" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 2' : 'Partner 2'} error={errors.partner2}><input {...text('partner2')} /></Field>}
           <Field id="blessing" label="Blessing (top line)">
             {/* Any language: suggestions in every script, or type your own. */}
             <input {...text('blessing')} dir="auto" list="blessing-options" placeholder={TOP_PLACEHOLDER[occasionOf(draft)]} />
@@ -313,7 +319,7 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
           theme,
           // Swap the top line to the new design's language, unless the couple wrote their own.
           ...(!draft.blessing.trim() || DEFAULT_BLESSINGS.has(draft.blessing.trim()) ? { blessing: getTemplate(theme).sample.blessing } : {}),
-        })} names={[draft.partner1 || 'A', draft.partner2 || 'B']} />
+        })} names={[draft.partner1 || 'A', singleName(occasionOf(draft)) ? '' : draft.partner2 || 'B']} />
       </Section>
 
       <Section title="Language & tradition" tour="ed-language" hint="Buttons, forms and dates on your invite appear in this language, and words like Shagun or Aashirwad follow your tradition.">

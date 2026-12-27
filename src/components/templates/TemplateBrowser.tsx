@@ -11,7 +11,7 @@ import {
 import { ORNAMENTS } from '@/lib/templates/parts';
 import { getCulture, LANGUAGES, scriptProps } from '@/lib/templates/languages';
 import { getStyle, LAYOUTS } from '@/lib/templates/styles';
-import type { Occasion } from '@/lib/occasions';
+import { LOOK_OCCASIONS, OCCASION_INFO, type Occasion } from '@/lib/occasions';
 import { colourName, groupLooks, lookName, type Look } from '@/lib/templates/looks';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 
@@ -20,7 +20,7 @@ type PickProps = { mode: 'pick'; selected: Theme; onSelect: (id: Theme) => void;
 type Props = (BrowseProps | PickProps) & { pageSize?: number; className?: string; occasion?: Occasion };
 
 /** The occasions with designs of their own, for the catalogue's switch (engagements use the wedding designs). */
-const DESIGN_OCCASIONS: { id: Occasion; name: string }[] = [{ id: 'wedding', name: 'Weddings & engagements' }, { id: 'griha-pravesh', name: 'Griha Pravesh' }];
+const DESIGN_OCCASIONS: { id: Occasion; name: string }[] = [{ id: 'wedding', name: 'Weddings & engagements' }, ...LOOK_OCCASIONS.map((id) => ({ id, name: OCCASION_INFO[id].title }))];
 /** A look's occasion (none = weddings and engagements). */
 const lookFor = (layout: string, occasion: Occasion) => (getStyle(layout)?.occasion ?? null) === (occasion === 'wedding' || occasion === 'engagement' ? null : occasion);
 

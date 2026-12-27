@@ -331,6 +331,11 @@
 .gp-turn { animation: gp-turn 80s linear infinite; transform-box: view-box; }
 .gp-glow { animation: gp-glow 6s ease-in-out infinite; transform-box: view-box; }
 .gp-draw { animation: gp-draw 1s ease-out both; }
+/* Birthday looks (Gubbare, Mithaas) */
+.bd-bob { animation: bd-bob 3.2s ease-in-out infinite; }
+.bd-fall { animation: bd-fall 8s linear infinite; }
+@keyframes bd-bob { 50% { translate: 0 -7px; } }
+@keyframes bd-fall { to { translate: 0 900px; rotate: 200deg; } }
 @keyframes gp-sway { 50% { rotate: .6deg; } }
 @keyframes gp-flame { from { scale: 1 1; } to { scale: .82 1.15; opacity: .85; } }
 @keyframes gp-turn { to { rotate: 360deg; } }

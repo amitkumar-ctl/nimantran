@@ -1,4 +1,5 @@
 'use client';
+import { namesOf } from '@/lib/occasions';
 
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -67,7 +68,7 @@ export function GuestList({ id }: { id: string }) {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-4xl font-semibold text-maroon-900">Guest list</h1>
-          {invite.data && <p className="text-muted">{invite.data.partner1} &amp; {invite.data.partner2}</p>}
+          {invite.data && <p className="text-muted">{namesOf(invite.data.partner1, invite.data.partner2)}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <TourButton id="guests"><Compass className="h-4 w-4" /> Tour</TourButton>

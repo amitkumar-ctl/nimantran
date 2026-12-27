@@ -50,6 +50,12 @@ export function ScriptText({ text, as: As = 'p', className = '', latinClass = ''
   );
 }
 
+/** A Latin font class for Latin text; otherwise the script's own font (so "షష్టిపూర్తి" isn't set in a Latin script face). */
+export function scriptClass(text: string, latinClass: string) {
+  const s = scriptProps(text);
+  return s.script === 'latin' ? latinClass : s.className;
+}
+
 /**
  * The design's language line under a heading ("நிகழ்ச்சிகள்", "অনুষ্ঠান"…);
  * nothing for English designs, or when the guest words are already in an
@@ -179,8 +185,8 @@ export function HeroNames({ a, b, H1, className, amp, sizes = ['text-[12.5cqw]',
   return (
     <H1 className={`leading-[1.06] ${sizes[nameTier(a, b)]} ${className}`}>
       <span className="block break-words">{a}</span>
-      <span className={`block text-[0.45em] ${amp ?? ''}`}>&amp;</span>
-      <span className="block break-words">{b}</span>
+      {/* One name (a birthday): no "&" and no second line. */}
+      {b.trim() && <><span className={`block text-[0.45em] ${amp ?? ''}`}>&amp;</span><span className="block break-words">{b}</span></>}
     </H1>
   );
 }

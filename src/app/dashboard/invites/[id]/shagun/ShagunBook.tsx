@@ -1,4 +1,5 @@
 'use client';
+import { namesOf } from '@/lib/occasions';
 
 import { useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -58,7 +59,7 @@ export function ShagunBook({ id }: { id: string }) {
     toCheck: toCheck.reduce((n, e) => n + e.amount, 0),
     items: entries.filter((e) => e.confirmed && e.amount === 0).length,
   };
-  const couple = invite.data ? `${invite.data.partner1} & ${invite.data.partner2}` : '';
+  const couple = invite.data ? namesOf(invite.data.partner1, invite.data.partner2) : '';
 
   return (
     <div className="container-page py-8 sm:py-10">

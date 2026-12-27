@@ -1,6 +1,6 @@
 'use client';
 
-import { occasionOf } from '@/lib/occasions';
+import { occasionOf, namesOf, OCCASION_INFO } from '@/lib/occasions';
 import { useEffect, useRef, useState } from 'react';
 import { UpgradeButton, usePlan } from '@/components/premium/Upgrade';
 import { rupees } from '@/lib/payments/plan';
@@ -19,7 +19,7 @@ export function familyMessage(invite: InviteData, family: string, link: string, 
   const code = familyLang(invite, lang);
   const t = guestText(code, undefined, occasionOf(invite));
   return t.familyMessage({
-    salutation: getLanguage(code).salutation, family, couple: `${invite.partner1} & ${invite.partner2}`,
+    salutation: getLanguage(code).salutation, family, couple: namesOf(invite.partner1, invite.partner2),
     date: t.longDate(invite.weddingDate), city: invite.city, reply: invite.rsvpEnabled !== false, link,
   });
 }
@@ -56,7 +56,7 @@ export function FamilyCardDialog({ invite, family, link, lang, onClose, onSent, 
     const font = (k: string, fallback: string) => (fontRefs.current[k] ? getComputedStyle(fontRefs.current[k]!).fontFamily : fallback);
     drawFamilyCard({
       family, partner1: invite.partner1, partner2: invite.partner2, blessing: invite.blessing,
-      salutation: language.salutation, invited: language.invited, english: language.code === 'en',
+      salutation: language.salutation, invited: language.invited, english: language.code === 'en', toThe: `to the ${OCCASION_INFO[occasionOf(invite)].noun} of`,
       dateLabel: t.longDate(invite.weddingDate), place: invite.venue || invite.city, link, scanLine: t.scanToSee(invite.rsvpEnabled !== false),
       colors: design.colors, nameStyle: design.nameStyle, sample,
       fonts: { script: font('script', 'cursive'), display: font('display', 'serif'), body: font('body', 'sans-serif'), blessing: font('blessing', 'serif'), lang: font('lang', 'serif') },

@@ -1,4 +1,4 @@
-import { OCCASION_INFO, occasionOf } from './occasions';
+import { namesOf, OCCASION_INFO, occasionOf } from './occasions';
 import type { InviteData } from './types';
 import type { InviteEvent } from './validation';
 
@@ -43,7 +43,7 @@ const nextDay = (date: string) => {
 };
 const utcStamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); // 20261210T060000Z
 
-const titleOf = (ev: InviteEvent, invite: Pick<InviteData, 'partner1' | 'partner2'>) => `${ev.name}: ${invite.partner1} & ${invite.partner2}`;
+const titleOf = (ev: InviteEvent, invite: Pick<InviteData, 'partner1' | 'partner2'>) => `${ev.name}: ${namesOf(invite.partner1, invite.partner2)}`;
 const placeOf = (ev: InviteEvent, invite: Pick<InviteData, 'venue' | 'city'>) =>
   [ev.venue || invite.venue, invite.city].filter(Boolean).join(', ');
 const detailsOf = (ev: InviteEvent, link: string) => [ev.note, `Invitation, map and reply: ${link}`].filter(Boolean).join('\n\n');
@@ -77,7 +77,7 @@ function fold(line: string) {
 
 export function buildIcs(invite: InviteData, events: InviteEvent[], link: string, now = new Date()) {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nimantran//Wedding invitation//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    `X-WR-CALNAME:${escapeText(`${invite.partner1} & ${invite.partner2} ${OCCASION_INFO[occasionOf(invite)].noun}`)}`];
+    `X-WR-CALNAME:${escapeText(`${namesOf(invite.partner1, invite.partner2)} ${OCCASION_INFO[occasionOf(invite)].noun}`)}`];
   for (const ev of events) {
     const w = eventWindow(ev);
     lines.push(

@@ -1,5 +1,5 @@
 import { Countdown } from '../Countdown';
-import { ArtHero, HeroNames, Say, colorsOf, type FullColors, EventActions, fit, mainEventId, NativeLine, r2, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
+import { ArtHero, HeroNames, Say, colorsOf, type FullColors, EventActions, fit, mainEventId, NativeLine, r2, SaveAll, scriptClass, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
 
 /*
  * Dwaar (for a Griha Pravesh): the front door of the new home, dressed for the
@@ -116,7 +116,7 @@ function Hero({ invite, design, framed, H1, t }: StyleProps) {
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true"><Door c={c} id={`dw-${design.id}`} /></svg>
       <div className="absolute inset-x-[22%] top-[27%] bottom-[16%] flex flex-col items-center justify-center text-center">
         {invite.blessing && <ScriptText text={invite.blessing} className="text-[5.2cqw] leading-tight text-inv-accent" latinClass="font-marcellus tracking-[0.12em] text-[4cqw]" />}
-        {invite.message && <p className="mt-[2.5cqw] line-clamp-3 font-marcellus text-[3.6cqw] leading-snug opacity-85">{invite.message}</p>}
+        {invite.message && <ScriptText text={invite.message} className="mt-[2.5cqw] line-clamp-3 text-[3.6cqw] leading-snug opacity-85" latinClass="font-marcellus" />}
         <HeroNames a={invite.partner1} b={invite.partner2} H1={H1} className="mt-[3cqw] font-pinyon text-inv-hero-text [text-shadow:0_2px_14px_rgba(0,0,0,.45)]" amp="font-marcellus text-inv-accent"
           sizes={['text-[13cqw]', 'text-[11cqw]', 'text-[9cqw]', 'text-[7.4cqw]']} />
         <p className="mt-[3.5cqw] font-marcellus text-[4.6cqw] tracking-wide text-inv-accent"><time dateTime={invite.weddingDate}><Say text={t.longDate(invite.weddingDate)} lang={t.lang} /></time></p>
@@ -144,7 +144,7 @@ function Events({ invite, design, framed, link, H2, H3, t }: StyleProps) {
               <li key={ev.id} className="relative rounded-xl p-[6px] shadow-md" style={{ background: 'linear-gradient(135deg,#6a3a1c,#4a2410)' }}>
                 <div className="relative rounded-lg px-6 py-5 text-center" style={{ background: on ? `linear-gradient(135deg, ${c.accent}, ${c.alt})` : `linear-gradient(135deg, ${c.surface}, #fff)`, color: c.deep }}>
                   {[['left-2 top-2'], ['right-2 top-2'], ['left-2 bottom-2'], ['right-2 bottom-2']].map(([p]) => <span key={p} aria-hidden="true" className={`absolute ${p} h-2 w-2 rounded-full`} style={{ background: c.deep, opacity: 0.45 }} />)}
-                  <H3 className="font-marcellus text-[24px] leading-tight">{ev.name}</H3>
+                  <H3 className={`${scriptClass(ev.name, 'font-marcellus')} text-[24px] leading-tight`}>{ev.name}</H3>
                   <p className="mt-1 font-marcellus text-[15px]"><time dateTime={ev.date}><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>{ev.time && <> · {ev.time}</>}</p>
                   {ev.venue && <p className="text-[15px] opacity-85">{ev.venue}</p>}
                   {ev.note && <p className="text-sm opacity-80">{ev.note}</p>}

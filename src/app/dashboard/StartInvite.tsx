@@ -17,7 +17,7 @@ import { api, ApiError, queryKeys } from '@/lib/api-client';
 import { createInviteSchema, fieldErrors } from '@/lib/validation';
 import { DEFAULT_THEME, getTemplate, searchTemplates, type Theme } from '@/lib/themes';
 import { getLanguage, LANGUAGES, scriptProps, type LangCode } from '@/lib/templates/languages';
-import { dateLabel, OCCASION_INFO, occasionLang, type EngagementName, type Occasion } from '@/lib/occasions';
+import { dateLabel, OCCASION_INFO, occasionLang, singleName, type EngagementName, type Occasion } from '@/lib/occasions';
 import { firstDesign, forOccasion, getTemplate as templateOf } from '@/lib/themes';
 import { communityLang, TRADITION_CHOICES, type Community, type TraditionChoice } from '@/lib/templates/communities';
 import { TemplateBrowser } from '@/components/templates/TemplateBrowser';
@@ -46,9 +46,9 @@ function undoFrom(step: Step, a: Answers): Answers {
 }
 
 /** What's on offer now, and what's coming. */
-const OCCASION_CHOICES = (['wedding', 'engagement', 'griha-pravesh'] as const).map((id) => ({ id, title: OCCASION_INFO[id].title, note: OCCASION_INFO[id].note }));
+const OCCASION_CHOICES = (['wedding', 'engagement', 'griha-pravesh', 'birthday'] as const).map((id) => ({ id, title: OCCASION_INFO[id].title, note: OCCASION_INFO[id].note }));
 const COMING = [
-  ['Birthday', 'For any age'], ['Godh Bharai', 'Baby shower, Seemantham'],
+  ['Godh Bharai', 'Baby shower, Seemantham'],
   ['Naamkaran & more', 'Mundan, Annaprashan'], ['Anniversary', 'Silver, golden and every year'], ['Shradhanjali', 'Prayer meeting'],
 ] as const;
 
@@ -321,7 +321,7 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
   const plan = usePlan();
   const culture = answers.community?.culture;
   const [form, setForm] = useState(() => ({
-    partner1: '', partner2: '', weddingDate: '',
+    partner1: '', partner2: '', weddingDate: '', age: '',
     // The community's first design, unless one was already picked on the Designs page.
     theme: startTheme(template, culture, answers.occasion ?? 'wedding'),
   }));
@@ -339,8 +339,12 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
+    const occ = answers.occasion ?? 'wedding';
     const parsed = createInviteSchema.safeParse({
       ...form,
+      // A birthday: one name, and the age they're turning (optional).
+      partner2: singleName(occ) ? '' : form.partner2,
+      age: occ === 'birthday' && form.age.trim() ? Number(form.age) : null,
       guestLang: answers.lang ?? '',
       tradition: answers.tradition?.id ?? '',
       occasion: answers.occasion ?? 'wedding',
@@ -350,6 +354,7 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
       ...((answers.occasion ?? 'wedding') === 'wedding' && answers.community?.blessing ? { blessing: answers.community.blessing } : {}),
     });
     if (!parsed.success) return setErrors(fieldErrors(parsed.error));
+    if (!singleName(occ) && !parsed.data.partner2) return setErrors({ partner2: 'Name is required' });
     const past = pastDateErrors({ weddingDate: parsed.data.weddingDate });
     if (past.weddingDate) return setErrors(past);
     setErrors({});
@@ -361,7 +366,7 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
       <h2 className="font-display text-3xl font-semibold text-maroon-900">Your names and date ✨</h2>
       <p className="mb-6 text-sm text-muted">You can add every function, venue and your UPI shagun next.{plan?.enabled ? ' Designing and previewing is free; you pay only when you publish it for guests.' : ''}</p>
       <div className="grid gap-4 sm:grid-cols-2">
-        {(['partner1', 'partner2'] as const).map((k, i) => (
+        {(singleName(answers.occasion ?? 'wedding') ? ['partner1'] as const : ['partner1', 'partner2'] as const).map((k, i) => (
           <div key={k} data-tour={i === 0 ? 'create-names' : undefined}>
             <label htmlFor={k} className="label">{OCCASION_INFO[answers.occasion ?? 'wedding'].people[i]}</label>
             <input id={k} className="input" value={form[k]} placeholder={OCCASION_INFO[answers.occasion ?? 'wedding'].placeholders[i]} aria-invalid={!!errors[k]}
@@ -369,6 +374,14 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
             {errors[k] && <p className="mt-1 text-xs text-red-700">{errors[k]}</p>}
           </div>
         ))}
+        {answers.occasion === 'birthday' && (
+          <div>
+            <label htmlFor="age" className="label">Turning (age) <span className="font-normal normal-case text-muted">optional</span></label>
+            <input id="age" type="number" inputMode="numeric" min={0} max={125} className="input" value={form.age} placeholder="1" aria-invalid={!!errors.age}
+              onChange={(e) => setForm((f) => ({ ...f, age: e.target.value }))} />
+            {errors.age ? <p className="mt-1 text-xs text-red-700">{errors.age}</p> : <p className="mt-1 text-xs text-muted">Shown big on the invite, like a balloon or gold numerals.</p>}
+          </div>
+        )}
         <div data-tour="create-date">
           <label htmlFor="weddingDate" className="label">{dateLabel(answers.occasion ?? 'wedding')}</label>
           <input id="weddingDate" type="date" className="input" min={todayIST()} value={form.weddingDate} aria-invalid={!!errors.weddingDate}
@@ -382,7 +395,7 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
         <TemplateBrowser
           mode="pick" className="mt-1" selected={form.theme}
           onSelect={(theme) => setForm((f) => ({ ...f, theme }))} occasion={answers.occasion ?? 'wedding'}
-          names={form.partner1 && form.partner2 ? [form.partner1, form.partner2] : undefined}
+          names={form.partner1 && (form.partner2 || singleName(answers.occasion ?? 'wedding')) ? [form.partner1, singleName(answers.occasion ?? 'wedding') ? '' : form.partner2] : undefined}
           initialFilters={culture && !template ? { culture } : undefined}
           cultureLabel={answers.community && answers.tradition ? communityLabel(answers.tradition, answers.community) : undefined}
         />

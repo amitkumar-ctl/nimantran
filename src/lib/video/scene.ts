@@ -1,3 +1,4 @@
+import { namesOf } from '@/lib/occasions';
 /*
  * The video invite, drawn frame by frame on a canvas. Every frame is a pure
  * function of time, so the live preview and the exported MP4 are identical,
@@ -340,14 +341,23 @@ function sceneCouple(g: Ctx, input: VideoInput, t: number, a: number) {
       if (z > 0) { g.save(); g.translate(VIDEO_W / 2, cy); g.scale(z, z); portrait(g, input, have[0], 0, 0, 170, t, prog(t, 4.5, 1.2)); g.restore(); }
     }
     sparkles(g, k, VIDEO_W / 2, cy, prog(t, 5.6, 1.4));
-    writeText(g, input.partner1, VIDEO_W / 2, 805, { font: script(input.partner1), size: 96, width: 600, color: k.accent, min: 40 }, prog(t, 5.8, 1));
-    textAt(g, input.and, VIDEO_W / 2, 885, { font: andFont, size: 42, width: 300, color: k.heroText, alpha: easeOut(prog(t, 6.7, 0.6)) });
-    writeText(g, input.partner2, VIDEO_W / 2, 995, { font: script(input.partner2), size: 96, width: 600, color: k.accent, min: 40 }, prog(t, 6.9, 1));
+    if (!input.partner2.trim()) {
+      // One name (a birthday): written once, larger.
+      writeText(g, input.partner1, VIDEO_W / 2, 900, { font: script(input.partner1), size: 124, width: 620, color: k.accent, min: 48 }, prog(t, 5.8, 1.2));
+    } else {
+      writeText(g, input.partner1, VIDEO_W / 2, 805, { font: script(input.partner1), size: 96, width: 600, color: k.accent, min: 40 }, prog(t, 5.8, 1));
+      textAt(g, input.and, VIDEO_W / 2, 885, { font: andFont, size: 42, width: 300, color: k.heroText, alpha: easeOut(prog(t, 6.7, 0.6)) });
+      writeText(g, input.partner2, VIDEO_W / 2, 995, { font: script(input.partner2), size: 96, width: 600, color: k.accent, min: 40 }, prog(t, 6.9, 1));
+    }
   } else {
     mandala(g, k, VIDEO_W / 2, 640, 300, prog(t, 4.0, 1.6), t, 0.55);
-    writeText(g, input.partner1, VIDEO_W / 2, 590, { font: script(input.partner1), size: 128, width: 620, color: k.accent, min: 48 }, prog(t, 4.6, 1.1));
-    textAt(g, input.and, VIDEO_W / 2, 680, { font: andFont, size: 52, width: 300, color: k.heroText, alpha: easeOut(prog(t, 5.6, 0.6)) });
-    writeText(g, input.partner2, VIDEO_W / 2, 820, { font: script(input.partner2), size: 128, width: 620, color: k.accent, min: 48 }, prog(t, 5.8, 1.1));
+    if (!input.partner2.trim()) {
+      writeText(g, input.partner1, VIDEO_W / 2, 700, { font: script(input.partner1), size: 150, width: 620, color: k.accent, min: 56 }, prog(t, 4.6, 1.3));
+    } else {
+      writeText(g, input.partner1, VIDEO_W / 2, 590, { font: script(input.partner1), size: 128, width: 620, color: k.accent, min: 48 }, prog(t, 4.6, 1.1));
+      textAt(g, input.and, VIDEO_W / 2, 680, { font: andFont, size: 52, width: 300, color: k.heroText, alpha: easeOut(prog(t, 5.6, 0.6)) });
+      writeText(g, input.partner2, VIDEO_W / 2, 820, { font: script(input.partner2), size: 128, width: 620, color: k.accent, min: 48 }, prog(t, 5.8, 1.1));
+    }
     sparkles(g, k, VIDEO_W / 2, 680, prog(t, 7.0, 1.4));
   }
   g.restore();
@@ -541,7 +551,7 @@ function cardMark(g: Ctx, look: VideoLook, k: Colors, accent: string, y: number)
 }
 
 /** When each kind of function's card arrives, after its own moment (seconds into its scene, at full length). */
-const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, general: 0.7 };
+const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, party: 2.0, general: 0.7 };
 
 /** A turmeric splash: blobs with drips, growing from the centre and corners. Adds to the current path. */
 function splashPath(g: Ctx, e: number) {
@@ -636,6 +646,20 @@ function fnMoment(g: Ctx, input: VideoInput, kind: FnKind, u: number, sc: number
       glowAt(g, x, y, 28, 'rgba(255,214,130,1)', 0.9); g.fillStyle = '#fff6d6'; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
     }
     fireworks(g, u / sc, [[1.9, 170, 330, 45], [2.2, 560, 280, 330], [2.6, 360, 420, 190], [3.1, 230, 250, 280]]);
+  } else if (kind === 'party') {
+    // A birthday: the candles glow brighter, then confetti bursts up from the cake.
+    const fade = 1 - prog(u, at(1.9), 0.5);
+    if (fade > 0) {
+      g.save(); g.globalAlpha *= fade;
+      glowAt(g, cx, 760, 120 + 160 * easeOut(prog(u, at(0.2), at(0.8))), 'rgba(255,214,140,1)', 0.6);
+      const v = (u - at(0.7)) / sc, cols = ['#ff5a8a', '#ffc400', '#3ad6ff', '#7a5aff', '#2ec4a0'];
+      if (v > 0) for (let i = 0; i < 70; i++) {
+        const a = -Math.PI / 2 + (rand(i) - 0.5) * 2.4, sp = 500 + rand(i + 30) * 700;
+        const x = cx + Math.cos(a) * sp * v, y = 760 + Math.sin(a) * sp * v + 900 * v * v;
+        g.save(); g.translate(x, y); g.rotate(v * 8 + i); g.fillStyle = cols[i % 5]; g.fillRect(-8, -4, 16, 8); g.restore();
+      }
+      g.restore();
+    }
   } else if (kind === 'home') {
     // The new home: warm light spills from the doorway, then a row of diyas lights one by one at the threshold.
     const fade = 1 - prog(u, at(2.1), 0.5);
@@ -722,7 +746,7 @@ function sceneFunction(g: Ctx, input: VideoInput, i: number, u: number, pl: Retu
   fnParticles(g, input, ev.kind, i, u, clamp01((u - cardAt - 0.3) / 0.6));
 
   // The couple, small, at the top, on the design's dark colour.
-  const couple = `${input.partner1} & ${input.partner2}`;
+  const couple = namesOf(input.partner1, input.partner2);
   g.save(); g.globalAlpha = clamp01((u - 0.5) / 0.6);
   // The design's darkest colour behind light letters, so the names read on light designs too.
   const dark = [k.heroTo, k.heroFrom, k.heading, k.deep ?? k.heroTo].reduce((x, y) => (lum(y) < lum(x) ? y : x));
@@ -882,7 +906,7 @@ function sceneClosing(g: Ctx, input: VideoInput, t: number, a: number) {
   fireworks(g, t, [[20.4, 180, 300, 45], [20.8, 540, 260, 20], [21.3, 360, 200, 300], [22.0, 160, 420, 190], [22.5, 580, 400, 45]]);
   mandala(g, k, VIDEO_W / 2, 330, 120, prog(t, 20.4, 1.4), t, 0.9);
   textAt(g, input.closing, VIDEO_W / 2, 600, { font: (px) => `${px}px ${fontFor(f, input.closing, 'script')}`, size: 72, width: 600, color: k.accent, alpha: easeOut(prog(t, 20.8, 0.9)) });
-  const couple = `${input.partner1} & ${input.partner2}`;
+  const couple = namesOf(input.partner1, input.partner2);
   writeText(g, couple, VIDEO_W / 2, 700, { font: (px) => `${px}px ${fontFor(f, couple, 'script')}`, size: 70, width: 620, color: k.heroText, min: 32 }, prog(t, 21.2, 1.2));
   // A gold rule under the names (every function's date and place came before).
   const line = easeOut(prog(t, 22.3, 0.8));

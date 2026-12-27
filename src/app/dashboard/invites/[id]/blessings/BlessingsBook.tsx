@@ -1,4 +1,5 @@
 'use client';
+import { namesOf } from '@/lib/occasions';
 
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -34,7 +35,7 @@ export function BlessingsBook({ id }: { id: string }) {
   const all = list.data ?? [];
   const shown = filter === 'fav' ? all.filter((b) => b.favourite) : all;
   const minutes = all.reduce((n, b) => n + b.duration, 0);
-  const couple = invite.data ? `${invite.data.partner1} & ${invite.data.partner2}` : '';
+  const couple = invite.data ? namesOf(invite.data.partner1, invite.data.partner2) : '';
 
   // Play all: oldest first, each one starts when the last ends.
   function playAll() {

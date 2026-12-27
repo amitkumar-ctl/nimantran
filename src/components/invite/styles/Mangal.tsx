@@ -1,5 +1,5 @@
 import { Countdown } from '../Countdown';
-import { ArtHero, HeroNames, Say, colorsOf, type FullColors, EventActions, fit, mainEventId, NativeLine, r2, SaveAll, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
+import { ArtHero, HeroNames, Say, colorsOf, type FullColors, EventActions, fit, mainEventId, NativeLine, r2, SaveAll, scriptClass, ScriptText, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
 
 /*
  * Mangal Kalash (for a Griha Pravesh): a light, auspicious card. A brass
@@ -86,7 +86,7 @@ function Hero({ invite, design, framed, H1, t }: StyleProps) {
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true"><Art c={c} id={`mk-${design.id}`} /></svg>
       <div className="absolute inset-x-[12%] top-[45%] bottom-[9%] flex flex-col items-center justify-start text-center">
         {invite.blessing && <ScriptText text={invite.blessing} className="text-[5.6cqw] leading-tight text-inv-heading" latinClass="font-italiana tracking-[0.14em] text-[4.6cqw]" />}
-        {invite.message && <p className="mt-[2cqw] line-clamp-2 font-lora text-[3.7cqw] italic leading-snug opacity-80">{invite.message}</p>}
+        {invite.message && <ScriptText text={invite.message} className="mt-[2cqw] line-clamp-2 text-[3.7cqw] leading-snug opacity-80" latinClass="font-lora italic" />}
         <HeroNames a={invite.partner1} b={invite.partner2} H1={H1} className="mt-[2.5cqw] font-italiana text-inv-heading" amp="font-pinyon text-inv-accent"
           sizes={['text-[12cqw]', 'text-[10cqw]', 'text-[8.4cqw]', 'text-[7cqw]']} />
         <p className="mt-[3cqw] font-lora text-[4.3cqw] font-semibold tracking-wide text-inv-primary"><time dateTime={invite.weddingDate}><Say text={t.longDate(invite.weddingDate)} lang={t.lang} /></time></p>
@@ -117,7 +117,7 @@ function Events({ invite, design, framed, link, H2, H3, t }: StyleProps) {
                   {[-30, 0, 30].map((a) => <path key={a} transform={`rotate(${a} 0 -28)`} d="M0 -28c-5 -6 -5 -16 0 -22c5 6 5 16 0 22z" fill="#3f8a3a" />)}
                   <ellipse cy="-38" rx="7" ry="8" fill="#8a5a2a" />
                 </svg>
-                <H3 className="font-italiana text-[28px] leading-tight text-inv-heading">{ev.name}</H3>
+                <H3 className={`${scriptClass(ev.name, 'font-italiana')} text-[28px] leading-tight text-inv-heading`}>{ev.name}</H3>
                 <p className="mt-1 font-lora text-[15px] text-inv-primary"><time dateTime={ev.date}><Say text={t.shortDate(ev.date)} lang={t.lang} /></time>{ev.time && <> · {ev.time}</>}</p>
                 {ev.venue && <p className="font-lora text-[15px] text-ink/80">{ev.venue}</p>}
                 {ev.note && <p className="text-sm text-ink/70">{ev.note}</p>}

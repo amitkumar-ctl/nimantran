@@ -5,7 +5,7 @@
  * Server code calls `guestText(lang, tradition)`. Client components read the
  * same object from <GuestTextProvider> with `useGuestText()`.
  */
-import { isOccasion, OCCASION_EMOJI, occasionLang, type Occasion } from '@/lib/occasions';
+import { coupleOccasion, isOccasion, OCCASION_EMOJI, occasionLang, type Occasion } from '@/lib/occasions';
 import { getLanguage, inviteLanguage, isLangCode, isTradition, traditionOfCulture, type LangCode, type Tradition } from '@/lib/templates/languages';
 import { en, type FaithWords, type GuestDict } from './en';
 import { hi } from './hi';
@@ -82,6 +82,7 @@ export function guestText(lang: LangCode = 'en', tradition: Tradition = 'hindu',
     },
   };
   if (occasion !== 'wedding') Object.assign(t, occasionWords(d, lang, occasion));
+  if (!coupleOccasion(occasion)) Object.assign(t, familyWords(t, lang));
   cache.set(key, t);
   return t;
 }
@@ -147,4 +148,38 @@ function occasionWords(d: GuestDict, lang: LangCode, occasion: Exclude<Occasion,
       return `${e.invited(couple)} (${when(date, city)})${end}${m ? ` ${wedding.slice(m.index + m[0].length)}` : ''}`;
     },
   };
+}
+
+/*
+ * For an occasion that isn't about a couple (a griha pravesh, a birthday…),
+ * the shagun and blessing lines speak of "the family" instead of "the couple"
+ * or "the bride and groom": each language's words, longest forms first.
+ */
+const FAMILY_SWAPS: Record<LangCode, [string, string][]> = {
+  en: [['the couple’s', 'the family’s'], ['the couple', 'the family']],
+  hi: [['दूल्हा-दुल्हन', 'परिवार'], ['दंपति', 'परिवार']],
+  bho: [['दूल्हा-दुलहिन', 'परिवार'], ['जोड़ी', 'परिवार']],
+  mr: [['वधू-वरांच्या', 'कुटुंबाच्या'], ['वधू-वरांसाठी', 'कुटुंबासाठी'], ['वधू-वरांना', 'कुटुंबाला']],
+  gu: [['વર-કન્યાને', 'પરિવારને'], ['વર-કન્યાના', 'પરિવારના'], ['વર-કન્યા', 'પરિવાર']],
+  pa: [['ਲਾੜਾ-ਲਾੜੀ', 'ਪਰਿਵਾਰ'], ['ਜੋੜੀ', 'ਪਰਿਵਾਰ'], ['ਵੇਖ ਸਕਦੀ', 'ਵੇਖ ਸਕਦਾ']],
+  bn: [['বর-কনেকে', 'পরিবারকে'], ['বর-কনের', 'পরিবারের'], ['বর-কনে', 'পরিবার']],
+  as: [['দৰা-কইনাক', 'পৰিয়ালক'], ['দৰা-কইনাৰ', 'পৰিয়ালৰ'], ['দৰা-কইনাই', 'পৰিয়ালে']],
+  or: [['ବର-କନ୍ୟାଙ୍କୁ', 'ପରିବାରକୁ'], ['ବର-କନ୍ୟାଙ୍କ', 'ପରିବାରର'], ['ବର-କନ୍ୟା', 'ପରିବାର']],
+  ta: [['மணமக்களுக்குத்', 'குடும்பத்தினருக்குத்'], ['மணமக்களுக்கு', 'குடும்பத்தினருக்கு'], ['மணமக்களின்', 'குடும்பத்தினரின்'], ['மணமக்கள்', 'குடும்பத்தினர்']],
+  te: [['వధూవరులకు', 'కుటుంబానికి'], ['వధూవరుల', 'కుటుంబ']],
+  kn: [['ವಧೂವರರಿಗೆ', 'ಕುಟುಂಬಕ್ಕೆ'], ['ವಧೂವರರ', 'ಕುಟುಂಬದ'], ['ವಧೂವರರು', 'ಕುಟುಂಬದವರು']],
+  ml: [['വധൂവരന്മാർക്കുള്ള', 'കുടുംബത്തിനുള്ള'], ['വധൂവരന്മാരുടെ', 'കുടുംബത്തിന്റെ'], ['വധൂവരന്മാരെ', 'കുടുംബത്തെ'], ['വധൂവരന്മാർ', 'കുടുംബം']],
+  ur: [['دولہا دلہن', 'اہلِ خانہ']],
+};
+const FAMILY_KEYS = ['messageForCouple', 'giftSub', 'onlyCoupleSees', 'blessingNameNeeded'] as const;
+
+function familyWords(t: GuestText, lang: LangCode): Partial<GuestText> {
+  const swap = (x: string) => FAMILY_SWAPS[lang].reduce((acc, [a, b]) => acc.split(a).join(b), x);
+  const out: Record<string, unknown> = {};
+  for (const k of FAMILY_KEYS) if (typeof t[k] === 'string') out[k] = swap(t[k] as string);
+  // The tradition's shagun lines ("Let the couple know you sent shagun").
+  out.f = { ...t.f, giftAlready: swap(t.f.giftAlready), giftTell: swap(t.f.giftTell) };
+  const told = t.toldCouple;
+  out.toldCouple = (amount: string) => swap(told(amount));
+  return out as Partial<GuestText>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import { namesOf } from '@/lib/occasions';
 
 /*
  * Shown when someone who already has an invite asks for a new one ("Start
@@ -26,7 +27,7 @@ export function AlreadyHaveInvite({ invites, onStartNew, onClose }: {
   const first = useRef<HTMLButtonElement>(null);
   const inv = invites[0];
   const several = invites.length > 1;
-  const couple = `${inv.partner1} & ${inv.partner2}`;
+  const couple = namesOf(inv.partner1, inv.partner2);
 
   const del = useMutation({
     mutationFn: () => api.deleteInvite(inv.id),

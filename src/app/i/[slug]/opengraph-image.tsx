@@ -1,3 +1,4 @@
+import { namesOf } from '@/lib/occasions';
 import { getPublicInvite } from '@/lib/invites';
 import { inviteCardImage, ogSize } from '@/lib/og';
 import { formatHeroDate } from '@/lib/format';
@@ -17,7 +18,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return inviteCardImage({
     theme: invite.theme,
     kicker: "You're invited",
-    title: `${invite.partner1} & ${invite.partner2}`,
+    title: namesOf(invite.partner1, invite.partner2),
     line1: formatHeroDate(invite.weddingDate),
     line2: invite.venue || invite.city || undefined,
   });

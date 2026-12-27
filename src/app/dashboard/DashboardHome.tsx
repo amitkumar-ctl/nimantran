@@ -9,7 +9,7 @@ import { PriceLine, UpgradeButton, usePlan } from '@/components/premium/Upgrade'
 import { canShareWith, rupees } from '@/lib/payments/plan';
 import { api, queryKeys } from '@/lib/api-client';
 import { isTheme, type Theme } from '@/lib/themes';
-import { isOccasion } from '@/lib/occasions';
+import { isOccasion, namesOf } from '@/lib/occasions';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 import { formatLongDate } from '@/lib/format';
 import { DeleteInvite } from '@/components/invite/DeleteInvite';
@@ -136,7 +136,7 @@ function UseDesignOnMyInvite({ invites, theme }: { invites: { id: string; partne
           <div className="mt-4 flex flex-wrap gap-2">
             {invites.map((inv) => (
               <button key={inv.id} type="button" className="btn btn-primary" disabled={apply.isPending} onClick={() => apply.mutate(inv.id)}>
-                {apply.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Use it on {invites.length > 1 ? `${inv.partner1} & ${inv.partner2}` : 'my invite'}
+                {apply.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Use it on {invites.length > 1 ? namesOf(inv.partner1, inv.partner2) : 'my invite'}
               </button>
             ))}
             <PageLink href="/templates" className="btn btn-ghost">Keep looking</PageLink>

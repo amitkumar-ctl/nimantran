@@ -7,6 +7,7 @@ import { PersonalInvite } from '@/lib/models/PersonalInvite';
 import { Blessing } from '@/lib/models/Blessing';
 import { removeBlessing } from '@/lib/blessings';
 import { removeFile } from '@/lib/stored-file';
+import { occasionOf, singleName } from '@/lib/occasions';
 import { error, json, parseBody, requireUser, sentKeysOnly, validId } from '@/lib/api-helpers';
 import { inviteTag, toInviteData } from '@/lib/invites';
 import { updateInviteSchema } from '@/lib/validation';
@@ -40,6 +41,8 @@ export async function PATCH(req: Request, ctx: Ctx) {
   // Dates changed to a day in the past are rejected; unchanged old dates are fine.
   const past = pastDateErrors(changes, invite.toObject());
   if (Object.keys(past).length) return error('Please pick today or a later date', 422, past);
+  // The second name can't be cleared, except on a birthday invite (one name).
+  if ('partner2' in changes && !changes.partner2 && !singleName(occasionOf(invite))) return error('Please fix the highlighted fields', 422, { partner2: 'Name is required' });
   // While payments are on, publishing (making the link work for guests) needs Premium.
   if (changes.published === true && !canShare(invite)) {
     return error('Publishing your invite comes with Premium. Upgrade to share it with guests.', 402);

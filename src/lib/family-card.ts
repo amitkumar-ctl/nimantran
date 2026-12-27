@@ -13,6 +13,8 @@ export type CardInput = {
   family: string; partner1: string; partner2: string; blessing: string;
   /** Respectful address and invitation line, in the invite's language. */
   salutation: string; invited: string; english: boolean;
+  /** The English words after "invited": "to the wedding of", "to the birthday of"… */
+  toThe?: string;
   dateLabel: string; place: string; link: string;
   /** Line under the QR code, in the family's language. */
   scanLine: string;
@@ -94,11 +96,16 @@ export async function drawFamilyCard(c: CardInput): Promise<HTMLCanvasElement> {
   g.fillStyle = k.accent; diamond(g, W / 2, 392, 10);
 
   // "You and your family are cordially invited (to the wedding of)" in the invite's language.
-  const line = c.english ? `${c.invited} to the wedding of` : c.invited;
+  const line = c.english ? `${c.invited} ${c.toThe ?? 'to the wedding of'}` : c.invited;
   fitSize(g, line, (px) => (c.english ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`), 36, inner);
   text(line, 470, k.heroText);
 
-  if (c.nameStyle === 'script') {
+  if (!c.partner2.trim()) {
+    // One name (a birthday): larger, in the middle of the names' space.
+    const name = c.nameStyle === 'script' ? c.partner1 : c.partner1.toUpperCase();
+    const font = (px: number) => (c.nameStyle === 'script' ? `${px}px ${f.script}` : `600 ${px}px ${f.display}`);
+    fitSize(g, name, font, c.nameStyle === 'script' ? 150 : 110, inner); text(name, 720, k.accent);
+  } else if (c.nameStyle === 'script') {
     fitSize(g, c.partner1, (px) => `${px}px ${f.script}`, 120, inner); text(c.partner1, 610, k.accent);
     g.font = `italic 54px ${f.display}`; text('&', 690, k.accent);
     fitSize(g, c.partner2, (px) => `${px}px ${f.script}`, 120, inner); text(c.partner2, 800, k.accent);

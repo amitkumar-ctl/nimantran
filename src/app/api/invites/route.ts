@@ -6,7 +6,7 @@ import { Rsvp } from '@/lib/models/Rsvp';
 import { error, json, parseBody, requireUser } from '@/lib/api-helpers';
 import { makeSlug, toInviteData } from '@/lib/invites';
 import { createInviteSchema } from '@/lib/validation';
-import { occasionEvents, occasionLang, occasionMessage } from '@/lib/occasions';
+import { occasionEvents, occasionLang, occasionMessage, singleName } from '@/lib/occasions';
 import { sampleInvite } from '@/lib/sample';
 import { DEFAULT_THEME, firstDesign, forOccasion, getTemplate } from '@/lib/themes';
 import { guestLangOf, traditionOf } from '@/lib/i18n/guest';
@@ -55,6 +55,8 @@ export async function POST(req: Request) {
     : firstDesign(body.data.occasion, { lang: asked.lang }) ?? firstDesign(body.data.occasion) ?? DEFAULT_THEME;
   const past = pastDateErrors({ weddingDate });
   if (past.weddingDate) return error('Please fix the highlighted fields', 422, past);
+  // Two names, except for an occasion that celebrates one person (a birthday).
+  if (!singleName(body.data.occasion) && !partner2) return error('Please fix the highlighted fields', 422, { partner2: 'Name is required' });
   const sample = sampleInvite(theme);
   // Shift the sample functions so they lead up to the chosen wedding date.
   const base = Date.parse(`${sample.weddingDate}T00:00:00Z`);
@@ -80,8 +82,10 @@ export async function POST(req: Request) {
 
   const invite = await Invite.create({
     owner: new Types.ObjectId(auth.userId),
-    slug: makeSlug(partner1, partner2),
-    theme, partner1, partner2, weddingDate,
+    slug: makeSlug(partner1, singleName(body.data.occasion) ? '' : partner2, body.data.occasion),
+    theme, partner1, weddingDate,
+    partner2: singleName(body.data.occasion) ? '' : partner2,
+    age: body.data.occasion === 'birthday' ? body.data.age : null,
     blessing, // the community's or design's default (e.g. "Nikah Mubarak"), or the occasion's name the family chose
     guestLang, tradition, occasion,
     message: occasion !== 'wedding' ? occasionMessage(occasion, lang) : sample.message,
