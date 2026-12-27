@@ -9,7 +9,7 @@ import { RotateCcw } from 'lucide-react';
 import { InviteView } from '@/components/invite/InviteView';
 import { sampleEngagementInvite, sampleInvite } from '@/lib/sample';
 import { SealMark } from '@/components/invite/InviteIntro';
-import { DEMO_NAMES, OCCASION_SEAL, type Occasion } from '@/lib/occasions';
+import { calmOccasion, DEMO_NAMES, OCCASION_SEAL, type Occasion } from '@/lib/occasions';
 import { themeVars } from '@/lib/themes';
 
 const OPEN_MS = 3900;
@@ -18,7 +18,8 @@ export function EnvelopeDemo({ theme = 's-sheesh-rajasthani-teal', occasion = 'w
   // An occasion look's sample is already that occasion's (see sampleInvite); an engagement uses a wedding look.
   const inv = useMemo(() => (occasion === 'engagement' ? sampleEngagementInvite(theme) : { ...sampleInvite(theme), partner1: DEMO_NAMES[occasion][0], partner2: DEMO_NAMES[occasion][1] }), [theme, occasion]);
   const seal = OCCASION_SEAL[occasion];
-  const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>('closed');
+  // A Shradhanjali has no envelope: it opens straight on the invite.
+  const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>(calmOccasion(occasion) ? 'open' : 'closed');
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   const open = () => {

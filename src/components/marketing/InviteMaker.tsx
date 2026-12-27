@@ -19,12 +19,13 @@ import { getStyle } from '@/lib/templates/styles';
 import { COMING_SOON, LOOK_OCCASIONS, OCCASION_INFO, occasionEvents, occasionLang, occasionMessage, singleName, type Occasion } from '@/lib/occasions';
 
 /** What the maker can make now, and what's coming. */
-const SHORT: Record<Occasion, string> = { wedding: 'Shaadi · Nikah', engagement: 'Roka · Sagai', 'griha-pravesh': 'New home', birthday: '1st to 75th', 'godh-bharai': 'Baby shower', naamkaran: 'Naming, first rice', anniversary: 'Silver to golden' };
+const SHORT: Record<Occasion, string> = { wedding: 'Shaadi · Nikah', engagement: 'Roka · Sagai', 'griha-pravesh': 'New home', birthday: '1st to 75th', 'godh-bharai': 'Baby shower', naamkaran: 'Naming, first rice', anniversary: 'Silver to golden', shradhanjali: 'Prayer meeting' };
 const OCCASIONS: { id: Occasion; label: string; note: string }[] = (['wedding', 'engagement', ...LOOK_OCCASIONS] as Occasion[]).map((id) => ({ id, label: OCCASION_INFO[id].title, note: SHORT[id] }));
 const SOON = COMING_SOON;
 /** The heading and lede for each occasion. */
 const WORDS: Record<Occasion, { what: string; lede: string }> = {
   wedding: { what: 'Your wedding invite', lede: 'Type your names, pick the language your family reads and a look you love. That’s your invite, with every function, RSVP, maps, shagun and a video invite, shared in one WhatsApp message.' },
+  shradhanjali: { what: 'Your shradhanjali invite', lede: 'A calm, respectful invitation for a prayer meeting, Chautha, Terahvin, Besnu or Barsi, in your family’s language, with the time, the place and a map. No music, no animation.' },
   anniversary: { what: 'Your anniversary invite', lede: 'A 25th, a 50th or any year: type the couple’s names, pick your family’s language and a look with lovebirds, the years in silver or gold, or two framed portraits.' },
   naamkaran: { what: 'Your naamkaran invite', lede: 'Naamkaran, Barasala, Annaprashan, Mundan or Aqiqah: type the baby’s name, pick your family’s language and a look with a cradle, tiny footprints or a silver bowl of kheer.' },
   'godh-bharai': { what: 'Your godh bharai invite', lede: 'Godh Bharai, Seemantham, Valaikaapu or Dohale Jevan: type the parents-to-be’s names, pick your family’s language and a look with bangles, a flower swing or a lullaby moon.' },
@@ -46,6 +47,7 @@ const WEDDING_LOOKS: LookChoice[] = [
 ];
 const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
   wedding: WEDDING_LOOKS, engagement: WEDDING_LOOKS,
+  shradhanjali: [{ look: 'jyoti', palette: 'raat' }, { look: 'pushpanjali', palette: 'shwet' }, { look: 'smriti', palette: 'ivory' }, { look: 'jyoti', palette: 'neela' }, { look: 'pushpanjali', palette: 'grey' }, { look: 'smriti', palette: 'sage' }],
   anniversary: [{ look: 'tota', palette: 'aam' }, { look: 'jubilee', palette: 'sona' }, { look: 'yaadein', palette: 'chandan' }, { look: 'tota', palette: 'gulabi' }, { look: 'jubilee', palette: 'chandi' }, { look: 'yaadein', palette: 'gulabi' }],
   naamkaran: [{ look: 'palna', palette: 'aasmaan' }, { look: 'kadam', palette: 'kumkum' }, { look: 'katori', palette: 'neela' }, { look: 'palna', palette: 'gulabi' }, { look: 'kadam', palette: 'hara' }, { look: 'katori', palette: 'lal' }],
   'godh-bharai': [{ look: 'choodi', palette: 'gulabi' }, { look: 'jhoola', palette: 'kesar' }, { look: 'lori', palette: 'neela' }, { look: 'choodi', palette: 'hara' }, { look: 'jhoola', palette: 'pista' }, { look: 'lori', palette: 'gulabi' }],
@@ -97,16 +99,16 @@ export function InviteMaker() {
     <div className="grid gap-8 [grid-template-areas:'head'_'phone'_'form'] lg:grid-cols-[1.05fr_1fr] lg:gap-x-10 lg:gap-y-0 lg:[grid-template-areas:'head_phone'_'form_phone']">
       <div className="animate-fade-up [grid-area:head]">
         <p id="maker-occasion" className="text-sm font-semibold text-muted">What are you inviting for?</p>
-        <div className="mt-2 inline-flex rounded-2xl border border-gold/50 bg-white p-1 shadow-sm" role="radiogroup" aria-labelledby="maker-occasion">
+        <div className="mt-2 grid max-w-xl grid-cols-2 gap-1 rounded-2xl border border-gold/50 bg-white p-1 shadow-sm sm:grid-cols-4" role="radiogroup" aria-labelledby="maker-occasion">
           {OCCASIONS.map((o) => (
             <button key={o.id} type="button" role="radio" aria-checked={occasion === o.id} onClick={() => { setOccasion(o.id); setLook(0); touch(); }}
-              className={`rounded-xl px-4 py-2 text-left transition sm:px-5 ${occasion === o.id ? 'bg-maroon text-white shadow' : 'text-ink hover:bg-cream-2'}`}>
-              <span className="block font-display text-xl font-semibold leading-tight sm:text-2xl">{o.label}</span>
-              <span className={`block text-xs ${occasion === o.id ? 'text-cream/80' : 'text-muted'}`}>{o.note}</span>
+              className={`rounded-xl px-3 py-1.5 text-left transition ${occasion === o.id ? 'bg-maroon text-white shadow' : 'text-ink hover:bg-cream-2'}`}>
+              <span className="block truncate font-display text-lg font-semibold leading-tight">{o.label}</span>
+              <span className={`block truncate text-[11px] ${occasion === o.id ? 'text-cream/80' : 'text-muted'}`}>{o.note}</span>
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-muted">Coming soon: {SOON.join(', ')}</p>
+        {SOON.length > 0 && <p className="mt-2 text-xs text-muted">Coming soon: {SOON.join(', ')}</p>}
 
         <h1 className="mt-6 font-display text-5xl font-semibold leading-[1.04] text-maroon-900 sm:text-6xl">
           {WORDS[occasion].what}, <span className="block font-script font-normal text-gold">in their language,</span> ready in minutes

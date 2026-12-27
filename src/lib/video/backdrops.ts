@@ -9,9 +9,9 @@
  * kind from `backdrop()` instead of the painting: everything else stays.
  */
 import type { Tradition } from '@/lib/templates/languages';
-import { ANNIVERSARY, BIRTHDAY, ENGAGEMENT, GODH_BHARAI, GRIHA_PRAVESH, NAAMKARAN } from '@/lib/occasions';
+import { ANNIVERSARY, BIRTHDAY, ENGAGEMENT, GODH_BHARAI, GRIHA_PRAVESH, NAAMKARAN, SHRADHANJALI } from '@/lib/occasions';
 
-export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'home' | 'party' | 'shower' | 'baby' | 'love' | 'general';
+export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'home' | 'party' | 'shower' | 'baby' | 'love' | 'prayer' | 'general';
 
 // ---------------------------------------------------------------- which kind
 
@@ -21,6 +21,9 @@ const WORDS: [FnKind, string[]][] = [
   // Engagements: the names families use in every language (Roka, Sagai, साखरपुडा, நிச்சயதார்த்தம்…).
   ['engagement', [...new Set(['engagement', 'ring ceremony', 'roka', 'sagai', 'mangni', 'kurmai', 'chhenka', 'sakharpuda', 'nischitartham', 'nichayathartham',
     ...Object.values(ENGAGEMENT).flatMap((e) => e.names.flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 2)],
+  // A prayer meeting in memory: श्रद्धांजलि, Chautha, Antim Ardas, நினைவஞ்சலி… (checked first, so a 'puja' here stays calm).
+  ['prayer', [...new Set(['shradhanjali', 'shraddhanjali', 'prayer meeting', 'chautha', 'uthamna', 'uthavna', 'terahvin', 'tehravin', 'barsi', 'antim ardas', 'memorial', 'besnu', 'maghfirat', 'qul khwani', 'chehlum', 'ninaivanjali',
+    ...Object.values(SHRADHANJALI).flatMap((e) => e.names.flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 3)],
   // A griha pravesh (the new home): गृह प्रवेश, புதுமனை புகுவிழா, housewarming… Its katha or puja stays a puja.
   ['home', [...new Set(['griha pravesh', 'grih pravesh', 'gruhapravesh', 'gruh pravesh', 'gruhapravesam', 'grahapravesam', 'grihapravesham', 'housewarming', 'house warming', 'vastu', 'paalukaachal', 'paal kaaichal',
     ...Object.values(GRIHA_PRAVESH).flatMap((e) => e.names.filter((x) => !/katha|puja|puje|vrat|path/i.test(x.label)).flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 3)],
@@ -532,9 +535,24 @@ function paintLove(c: C) {
   vignette(c, 0.5);
 }
 
+/** A prayer meeting: a still, dim room with white flowers and a single diya. */
+function paintPrayer(c: C) {
+  const bg = c.createRadialGradient(400, 700, 60, 400, 700, 900); bg.addColorStop(0, '#2e2a26'); bg.addColorStop(0.6, '#1a1816'); bg.addColorStop(1, '#0c0b0a');
+  c.fillStyle = bg; c.fillRect(0, 0, BACK_W, BACK_H);
+  glow(c, 400, 900, 260, 'rgba(255,214,150,1)', 0.35);
+  // White flowers along a low table.
+  c.fillStyle = '#16130f'; c.fillRect(0, 1040, BACK_W, BACK_H - 1040);
+  for (let i = 0; i < 26; i++) {
+    const x = 120 + i * 22, y = 1030 + (i % 3) * 6;
+    for (let k = 0; k < 5; k++) { c.fillStyle = '#f6f4ec'; c.beginPath(); c.ellipse(x + Math.cos((k / 5) * TAU) * 6, y + Math.sin((k / 5) * TAU) * 6, 5, 8, (k / 5) * TAU, 0, TAU); c.fill(); }
+  }
+  diya(c, 400, 1000);
+  vignette(c, 0.55);
+}
+
 const PAINT: Record<FnKind, (c: C) => void> = {
   haldi: paintHaldi, mehndi: paintMehndi, sangeet: paintSangeet, puja: paintPuja,
-  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, home: paintHome, party: paintParty, shower: paintShower, baby: paintBaby, love: paintLove, general: paintGeneral,
+  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, home: paintHome, party: paintParty, shower: paintShower, baby: paintBaby, love: paintLove, prayer: paintPrayer, general: paintGeneral,
 };
 const painted = new Map<FnKind, HTMLCanvasElement>();
 

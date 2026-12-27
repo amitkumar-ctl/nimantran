@@ -17,7 +17,7 @@ import { api, ApiError, queryKeys } from '@/lib/api-client';
 import { createInviteSchema, fieldErrors } from '@/lib/validation';
 import { DEFAULT_THEME, getTemplate, searchTemplates, type Theme } from '@/lib/themes';
 import { getLanguage, LANGUAGES, scriptProps, type LangCode } from '@/lib/templates/languages';
-import { dateLabel, LOOK_OCCASIONS, OCCASION_INFO, occasionLang, singleName, type EngagementName, type Occasion } from '@/lib/occasions';
+import { calmOccasion, dateLabel, LOOK_OCCASIONS, OCCASION_INFO, occasionLang, singleName, type EngagementName, type Occasion } from '@/lib/occasions';
 import { firstDesign, forOccasion, getTemplate as templateOf } from '@/lib/themes';
 import { communityLang, TRADITION_CHOICES, type Community, type TraditionChoice } from '@/lib/templates/communities';
 import { TemplateBrowser } from '@/components/templates/TemplateBrowser';
@@ -47,9 +47,7 @@ function undoFrom(step: Step, a: Answers): Answers {
 
 /** What's on offer now, and what's coming. */
 const OCCASION_CHOICES = (['wedding', 'engagement', ...LOOK_OCCASIONS] as Occasion[]).map((id) => ({ id, title: OCCASION_INFO[id].title, note: OCCASION_INFO[id].note }));
-const COMING = [
-  ['Shradhanjali', 'Prayer meeting'],
-] as const;
+const COMING: readonly (readonly [string, string])[] = [];
 
 /** Whether an occasion has designs for a tradition (Griha Pravesh, for one, isn't offered for Nikah). */
 const designsFor = new Map<string, boolean>();
@@ -362,8 +360,8 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
 
   return (
     <form onSubmit={onSubmit} className="card p-5 sm:p-8" noValidate>
-      <h2 className="font-display text-3xl font-semibold text-maroon-900">Your names and date ✨</h2>
-      <p className="mb-6 text-sm text-muted">You can add every function, venue and your UPI shagun next.{plan?.enabled ? ' Designing and previewing is free; you pay only when you publish it for guests.' : ''}</p>
+      <h2 className="font-display text-3xl font-semibold text-maroon-900">{calmOccasion(answers.occasion ?? 'wedding') ? 'Name and date' : singleName(answers.occasion ?? 'wedding') ? 'Name and date ✨' : 'Your names and date ✨'}</h2>
+      <p className="mb-6 text-sm text-muted">{calmOccasion(answers.occasion ?? 'wedding') ? 'You can add the venue, the time and a map next.' : 'You can add every function, venue and your UPI shagun next.'}{plan?.enabled ? ' Designing and previewing is free; you pay only when you publish it for guests.' : ''}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         {(singleName(answers.occasion ?? 'wedding') ? ['partner1'] as const : ['partner1', 'partner2'] as const).map((k, i) => (
           <div key={k} data-tour={i === 0 ? 'create-names' : undefined}>

@@ -5,7 +5,7 @@
  * Server code calls `guestText(lang, tradition)`. Client components read the
  * same object from <GuestTextProvider> with `useGuestText()`.
  */
-import { coupleOccasion, isOccasion, OCCASION_EMOJI, occasionLang, type Occasion } from '@/lib/occasions';
+import { CALM_WORDS, calmOccasion, coupleOccasion, isOccasion, OCCASION_EMOJI, occasionLang, type Occasion } from '@/lib/occasions';
 import { getLanguage, inviteLanguage, isLangCode, isTradition, traditionOfCulture, type LangCode, type Tradition } from '@/lib/templates/languages';
 import { en, type FaithWords, type GuestDict } from './en';
 import { hi } from './hi';
@@ -83,6 +83,7 @@ export function guestText(lang: LangCode = 'en', tradition: Tradition = 'hindu',
   };
   if (occasion !== 'wedding') Object.assign(t, occasionWords(d, lang, occasion));
   if (!coupleOccasion(occasion)) Object.assign(t, familyWords(t, lang));
+  if (calmOccasion(occasion)) Object.assign(t, calmWords(t, lang, occasion));
   cache.set(key, t);
   return t;
 }
@@ -182,4 +183,14 @@ function familyWords(t: GuestText, lang: LangCode): Partial<GuestText> {
   const told = t.toldCouple;
   out.toldCouple = (amount: string) => swap(told(amount));
   return out as Partial<GuestText>;
+}
+
+/** A Shradhanjali: calm reply and thank-you lines, condolence messages in place of blessings, and the occasion's own heading for the programme. */
+function calmWords(t: GuestText, lang: LangCode, occasion: Exclude<Occasion, 'wedding'>): Partial<GuestText> {
+  const w = CALM_WORDS[lang], e = occasionLang(occasion, lang);
+  return {
+    joyfullyYes: w.joyfullyYes, thanksComing: w.thanksComing, messagePlaceholder: w.messagePlaceholder,
+    blessingInvite: w.blessingInvite, celebrations: e.celebrations, celebrationsShort: e.celebrations,
+    f: { ...t.f, blessingsTitle: w.blessingsTitle, withBlessings: w.withBlessings, sendBlessing: w.sendBlessing, thanksBlessing: () => w.thanksBlessing },
+  };
 }

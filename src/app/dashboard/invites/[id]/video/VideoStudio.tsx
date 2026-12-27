@@ -1,5 +1,5 @@
 'use client';
-import { namesOf } from '@/lib/occasions';
+import { calmOccasion, namesOf, occasionOf } from '@/lib/occasions';
 
 /*
  * Video invite: the couple adds their photos, picks music, watches the
@@ -91,9 +91,9 @@ export function VideoStudio({ id }: { id: string }) {
         </div>
         <div className="space-y-5">
           <PhotosStep inv={inv} onSaved={(updated) => { qc.setQueryData(queryKeys.invite(id), updated); useEditorStore.getState().patchSaved({ photos: updated.photos }); }} />
-          <Step n={2} title="Music" hint={`Optional. A song from your phone; you choose the part to use (up to ${MAX_CLIP_SECONDS} seconds), and it plays in a loop through the video. It also plays when guests open your animated invite.`}>
+          {!calmOccasion(occasionOf(inv)) && <Step n={2} title="Music" hint={`Optional. A song from your phone; you choose the part to use (up to ${MAX_CLIP_SECONDS} seconds), and it plays in a loop through the video. It also plays when guests open your animated invite.`}>
             <SongPicker inv={inv} onSaved={(updated) => { qc.setQueryData(queryKeys.invite(id), updated); useEditorStore.getState().patchSaved({ song: updated.song }); }} />
-          </Step>
+          </Step>}
           <ExportStep inv={inv} input={input} music={music} sample={sample} />
         </div>
       </div>

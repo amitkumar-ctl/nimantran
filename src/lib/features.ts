@@ -4,7 +4,7 @@
  * register"…), and kept to what the feature really does.
  */
 
-export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation' | 'godh-bharai-invitation' | 'naamkaran-invitation' | 'anniversary-invitation';
+export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation' | 'godh-bharai-invitation' | 'naamkaran-invitation' | 'anniversary-invitation' | 'shradhanjali-invitation';
 
 type Feature = {
   /** Short name, for links and breadcrumbs. */
@@ -308,5 +308,34 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
       { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Anniversary invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
     ],
     closing: 'Celebrate the years together, with everyone who shared them.',
+  },
+  'shradhanjali-invitation': {
+    name: 'Shradhanjali invitation',
+    title: 'Shradhanjali & Prayer Meeting Invitation Online, in 14 Languages',
+    description: 'Make a calm, respectful shradhanjali or prayer meeting invitation online: Chautha, Uthamna, Terahvin, Besnu, Antim Ardas, Shraddha, Ninaivanjali or Dua-e-Maghfirat, in 14 Indian languages. No music or animation, with the time, place and a map.',
+    h1: 'Shradhanjali and prayer meeting invitations',
+    lede: 'A calm, respectful invitation for a prayer meeting in memory of a loved one, called what your family calls it: Shradhanjali Sabha, Chautha, Uthamna, Terahvin, Besnu, Antim Ardas, Shraddha, Ninaivanjali, Memorial Service or Dua-e-Maghfirat. Quiet designs, with no music, petals or animation.',
+    cta: 'Make a shradhanjali invite',
+    steps: [
+      { title: 'Choose Shradhanjali', text: 'Start your invite, choose Shradhanjali, then your tradition and the language your family reads.' },
+      { title: 'Pick the gathering', text: 'Shradhanjali Sabha, Chautha, Terahvin, Besnu, Antim Ardas, Shraddha, Memorial Service or Dua-e-Maghfirat. Add the name, the time and the place.' },
+      { title: 'Share it quietly', text: 'Share the link on WhatsApp. Relatives and friends see the time, the place and a map, and can send a message of condolence.' },
+    ],
+    getTitle: 'What you get',
+    points: [
+      'Three calm designs: a single diya, a garland of white flowers, and a quiet card with no religious symbol for every faith',
+      'No music, no petals, no envelope animation and no countdown',
+      'The gathering with its date, time and venue, and a map',
+      'Messages of condolence in place of blessings, and no shagun section',
+      'Wording in 14 Indian languages, with the name your family uses',
+      'A still video for WhatsApp, if you want one, with a soft glow and no music',
+    ],
+    faq: [
+      { q: 'Is there music or animation?', a: 'No. Shradhanjali invites open straight on the page, with no envelope, petals, music or countdown. The video has no music and no fireworks.' },
+      { q: 'Can relatives send condolences?', a: 'Yes. Instead of blessings, guests can leave a written message or a short voice or video message for the family. There is no shagun section.' },
+      { q: 'Does it work for every faith?', a: 'Yes. Choose your tradition and language: Chautha or Terahvin, Antim Ardas, Besnu, Shraddha, Ninaivanjali, a Memorial Service or Dua-e-Maghfirat. The Smriti design has no religious symbol.' },
+      { q: 'Does it cost the same as a wedding invite?', a: 'Yes. It has the same plan as every other invite, and any offer on wedding invites applies to it too.' },
+    ],
+    closing: 'A respectful way to let everyone know.',
   },
 };

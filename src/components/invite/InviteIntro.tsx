@@ -171,6 +171,11 @@ function Petals() {
 
 /** What's pressed into the envelope's wax seal: initials, a pair of rings (engagement) or a kalash (griha pravesh). */
 export function SealMark({ seal, a, b }: { seal: SealKind; a: string; b: string }) {
+  if (seal === 'diya') return (
+    <svg viewBox="6 6 48 48" className="nm-seal-mono m-auto h-full w-[60%]" aria-hidden="true" fill="currentColor">
+      <path d="M12 34q18 16 36 0l-4 -4H16z" /><path d="M30 10c-5 7 -4 13 0 15c4 -2 5 -8 0 -15z" />
+    </svg>
+  );
   if (seal === 'hearts') return (
     <svg viewBox="4 8 52 44" className="nm-seal-mono m-auto h-full w-[64%]" aria-hidden="true" fill="currentColor">
       <path d="M22 18c-4 -6 -14 -4 -14 4c0 8 14 16 14 16s14 -8 14 -16c0 -8 -10 -10 -14 -4z" />

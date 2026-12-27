@@ -66,6 +66,8 @@ export type VideoInput = {
   page?: VideoPage;
   /** Unpaid: SAMPLE across every frame. */
   sample: boolean;
+  /** A Shradhanjali: no petals or fireworks, just a quiet diya. */
+  calm?: boolean;
 };
 
 // ---------------------------------------------------------------- timing
@@ -179,7 +181,8 @@ function mandala(g: Ctx, k: Colors, cx: number, cy: number, r: number, bloom: nu
 }
 
 /** Petals drifting down; position is a function of time alone. */
-function petals(g: Ctx, k: Colors, t: number) {
+function petals(g: Ctx, k: Colors, t: number, calm?: boolean) {
+  if (calm) return;
   const colours = [k.accent, k.alt ?? k.accent, '#f2a7b5', '#f6d27a'];
   for (let i = 0; i < 22; i++) {
     const speed = 55 + rand(i) * 70;
@@ -551,7 +554,7 @@ function cardMark(g: Ctx, look: VideoLook, k: Colors, accent: string, y: number)
 }
 
 /** When each kind of function's card arrives, after its own moment (seconds into its scene, at full length). */
-const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, party: 2.0, shower: 2.0, baby: 2.0, love: 2.0, general: 0.7 };
+const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, party: 2.0, shower: 2.0, baby: 2.0, love: 2.0, prayer: 1.4, general: 0.7 };
 
 /** A turmeric splash: blobs with drips, growing from the centre and corners. Adds to the current path. */
 function splashPath(g: Ctx, e: number) {
@@ -646,6 +649,10 @@ function fnMoment(g: Ctx, input: VideoInput, kind: FnKind, u: number, sc: number
       glowAt(g, x, y, 28, 'rgba(255,214,130,1)', 0.9); g.fillStyle = '#fff6d6'; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
     }
     fireworks(g, u / sc, [[1.9, 170, 330, 45], [2.2, 560, 280, 330], [2.6, 360, 420, 190], [3.1, 230, 250, 280]]);
+  } else if (kind === 'prayer') {
+    // A prayer meeting: only a soft glow rising and fading behind the card; nothing bursts.
+    const a = prog(u, at(0.2), at(1.0)) * (1 - prog(u, at(1.6), 0.6));
+    if (a > 0) glowAt(g, cx, 600, 260, 'rgba(255,226,170,1)', 0.35 * a);
   } else if (kind === 'love') {
     // An anniversary: two hearts drift together and join, then a burst of little hearts rises.
     const fade = 1 - prog(u, at(1.9), 0.5);
@@ -954,7 +961,7 @@ function sceneClosing(g: Ctx, input: VideoInput, t: number, a: number) {
   if (a <= 0) return;
   const { colors: k, fonts: f } = input;
   g.save(); g.globalAlpha = a;
-  fireworks(g, t, [[20.4, 180, 300, 45], [20.8, 540, 260, 20], [21.3, 360, 200, 300], [22.0, 160, 420, 190], [22.5, 580, 400, 45]]);
+  if (!input.calm) fireworks(g, t, [[20.4, 180, 300, 45], [20.8, 540, 260, 20], [21.3, 360, 200, 300], [22.0, 160, 420, 190], [22.5, 580, 400, 45]]);
   mandala(g, k, VIDEO_W / 2, 330, 120, prog(t, 20.4, 1.4), t, 0.9);
   textAt(g, input.closing, VIDEO_W / 2, 600, { font: (px) => `${px}px ${fontFor(f, input.closing, 'script')}`, size: 72, width: 600, color: k.accent, alpha: easeOut(prog(t, 20.8, 0.9)) });
   const couple = namesOf(input.partner1, input.partner2);
@@ -1026,7 +1033,7 @@ function drawFromPage(g: Ctx, input: VideoInput, p: VideoPage, t: number) {
   sceneInviteTop(g, input, p, t - S, windowAlpha(t, S - 0.2, 6 + S));
   const behind = Math.max(couple, closing);
   if (behind > 0) { g.save(); g.globalAlpha = behind; frame(g, k); g.restore(); }
-  petals(g, k, t);
+  petals(g, k, t, input.calm);
   // The couple's scene runs later than in the drawn style.
   sceneCouple(g, input, t - 1.4 - S, couple);
   sceneClosing(g, input, t - (pl.closeAt - 20.2), closing);
@@ -1071,7 +1078,7 @@ export function drawVideoFrame(g: Ctx, input: VideoInput, t: number) {
     drawFromPage(g, input, input.page, t);
   } else {
     frame(g, input.colors);
-    petals(g, input.colors, t);
+    petals(g, input.colors, t, input.calm);
     sceneOpening(g, input, t, windowAlpha(t, -1, 4.6));
     sceneCouple(g, input, t, windowAlpha(t, 4.0, 12.6));
     const pl = plan(input);

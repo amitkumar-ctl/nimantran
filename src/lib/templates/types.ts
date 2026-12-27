@@ -25,7 +25,9 @@ export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'fi
   // Naamkaran looks
   | 'palna' | 'kadam' | 'katori'
   // Anniversary looks
-  | 'tota' | 'jubilee' | 'yaadein';
+  | 'tota' | 'jubilee' | 'yaadein'
+  // Shradhanjali looks (calm)
+  | 'jyoti' | 'pushpanjali' | 'smriti';
 export type Category = 'Traditional' | 'Regional' | 'Pastel & modern' | 'Destination';
 
 export type Colors = {
