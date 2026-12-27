@@ -110,9 +110,9 @@ export function DashboardHome() {
         <ul className="mt-6 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {invites!.map((inv, i) => (
             <li key={inv.id} data-tour={i === 0 ? 'invite-card' : undefined} className="card overflow-hidden">
-              <ThemeSwatch theme={inv.theme} names={[inv.partner1, inv.partner2]} />
+              <PageLink href={`/dashboard/invites/${inv.id}`} tabIndex={-1} aria-hidden="true" className="block"><ThemeSwatch theme={inv.theme} names={[inv.partner1, inv.partner2]} /></PageLink>
               <div className="p-4">
-                <p className="font-display text-xl font-semibold leading-tight text-maroon-900">{namesOf(inv.partner1, inv.partner2)}</p>
+                <PageLink href={`/dashboard/invites/${inv.id}`} className="font-display text-xl font-semibold leading-tight text-maroon-900 hover:underline">{namesOf(inv.partner1, inv.partner2)}</PageLink>
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <p className="flex items-center gap-1.5 text-sm text-muted"><CalendarHeart className="h-4 w-4" />{OCCASION_INFO[inv.occasion].title} · {formatLongDate(inv.weddingDate)}</p>
                   <span className="flex flex-none gap-1.5">
