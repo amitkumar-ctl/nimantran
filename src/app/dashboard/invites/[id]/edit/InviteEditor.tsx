@@ -40,7 +40,7 @@ const LANG_CODES = LANGUAGES.map((l) => l.code as LangCode);
 const OCCASION_TOPS = Object.fromEntries(OCCASIONS.filter((o) => o !== 'wedding').map((o) => [o,
   [...new Map(LANG_CODES.flatMap((lang) => occasionLang(o, lang).names.map((n) => [n.top, { text: n.top, lang }] as const))).values()]]));
 /** The top line's placeholder for each occasion. */
-const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥', birthday: 'Happy Birthday', 'godh-bharai': '॥ शुभ गोद भराई ॥', naamkaran: '॥ शुभ नामकरण ॥' } as const;
+const TOP_PLACEHOLDER = { wedding: '॥ शुभ विवाह ॥', engagement: '॥ शुभ सगाई ॥', 'griha-pravesh': '॥ शुभ गृह प्रवेश ॥', birthday: 'Happy Birthday', 'godh-bharai': '॥ शुभ गोद भराई ॥', naamkaran: '॥ शुभ नामकरण ॥', anniversary: 'Happy Anniversary' } as const;
 
 export function InviteEditor({ id }: { id: string }) {
   const qc = useQueryClient();
@@ -290,7 +290,12 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
               <input id="age" type="number" inputMode="numeric" min={0} max={125} className="input" value={draft.age ?? ''}
                 onChange={(e) => update({ age: e.target.value === '' ? null : Math.max(0, Math.min(125, Math.round(Number(e.target.value)))) })} />
             </Field>
-          ) : singleName(occasionOf(draft)) ? null : <Field id="partner2" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 2' : 'Partner 2'} error={errors.partner2}><input {...text('partner2')} /></Field>}
+          ) : singleName(occasionOf(draft)) ? null : <>{occasionOf(draft) === 'anniversary' && (
+            <Field id="age" label="Years together" error={errors.age}>
+              <input id="age" type="number" inputMode="numeric" min={0} max={125} className="input" value={draft.age ?? ''}
+                onChange={(e) => update({ age: e.target.value === '' ? null : Math.max(0, Math.min(125, Math.round(Number(e.target.value)))) })} />
+            </Field>
+          )}<Field id="partner2" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 2' : 'Partner 2'} error={errors.partner2}><input {...text('partner2')} /></Field></>}
           <Field id="blessing" label="Blessing (top line)">
             {/* Any language: suggestions in every script, or type your own. */}
             <input {...text('blessing')} dir="auto" list="blessing-options" placeholder={TOP_PLACEHOLDER[occasionOf(draft)]} />

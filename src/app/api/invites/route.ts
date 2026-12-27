@@ -85,7 +85,7 @@ export async function POST(req: Request) {
     slug: makeSlug(partner1, singleName(body.data.occasion) ? '' : partner2, body.data.occasion),
     theme, partner1, weddingDate,
     partner2: singleName(body.data.occasion) ? '' : partner2,
-    age: body.data.occasion === 'birthday' ? body.data.age : null,
+    age: body.data.occasion === 'birthday' || body.data.occasion === 'anniversary' ? body.data.age : null,
     blessing, // the community's or design's default (e.g. "Nikah Mubarak"), or the occasion's name the family chose
     guestLang, tradition, occasion,
     message: occasion !== 'wedding' ? occasionMessage(occasion, lang) : sample.message,
