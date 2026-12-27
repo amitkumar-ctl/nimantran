@@ -19,12 +19,13 @@ import { getStyle } from '@/lib/templates/styles';
 import { COMING_SOON, LOOK_OCCASIONS, OCCASION_INFO, occasionEvents, occasionLang, occasionMessage, singleName, type Occasion } from '@/lib/occasions';
 
 /** What the maker can make now, and what's coming. */
-const SHORT: Record<Occasion, string> = { wedding: 'Shaadi · Nikah', engagement: 'Roka · Sagai', 'griha-pravesh': 'New home', birthday: '1st to 75th', 'godh-bharai': 'Baby shower', naamkaran: 'Naming, first rice' };
+const SHORT: Record<Occasion, string> = { wedding: 'Shaadi · Nikah', engagement: 'Roka · Sagai', 'griha-pravesh': 'New home', birthday: '1st to 75th', 'godh-bharai': 'Baby shower', naamkaran: 'Naming, first rice', anniversary: 'Silver to golden' };
 const OCCASIONS: { id: Occasion; label: string; note: string }[] = (['wedding', 'engagement', ...LOOK_OCCASIONS] as Occasion[]).map((id) => ({ id, label: OCCASION_INFO[id].title, note: SHORT[id] }));
 const SOON = COMING_SOON;
 /** The heading and lede for each occasion. */
 const WORDS: Record<Occasion, { what: string; lede: string }> = {
   wedding: { what: 'Your wedding invite', lede: 'Type your names, pick the language your family reads and a look you love. That’s your invite, with every function, RSVP, maps, shagun and a video invite, shared in one WhatsApp message.' },
+  anniversary: { what: 'Your anniversary invite', lede: 'A 25th, a 50th or any year: type the couple’s names, pick your family’s language and a look with lovebirds, the years in silver or gold, or two framed portraits.' },
   naamkaran: { what: 'Your naamkaran invite', lede: 'Naamkaran, Barasala, Annaprashan, Mundan or Aqiqah: type the baby’s name, pick your family’s language and a look with a cradle, tiny footprints or a silver bowl of kheer.' },
   'godh-bharai': { what: 'Your godh bharai invite', lede: 'Godh Bharai, Seemantham, Valaikaapu or Dohale Jevan: type the parents-to-be’s names, pick your family’s language and a look with bangles, a flower swing or a lullaby moon.' },
   birthday: { what: 'Your birthday invite', lede: 'Type the name, pick your family’s language and a look: balloons for a first birthday, a cake, or gold for a 60th. The party, the venue and a map, shared in one WhatsApp message.' },
@@ -45,6 +46,7 @@ const WEDDING_LOOKS: LookChoice[] = [
 ];
 const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
   wedding: WEDDING_LOOKS, engagement: WEDDING_LOOKS,
+  anniversary: [{ look: 'tota', palette: 'aam' }, { look: 'jubilee', palette: 'sona' }, { look: 'yaadein', palette: 'chandan' }, { look: 'tota', palette: 'gulabi' }, { look: 'jubilee', palette: 'chandi' }, { look: 'yaadein', palette: 'gulabi' }],
   naamkaran: [{ look: 'palna', palette: 'aasmaan' }, { look: 'kadam', palette: 'kumkum' }, { look: 'katori', palette: 'neela' }, { look: 'palna', palette: 'gulabi' }, { look: 'kadam', palette: 'hara' }, { look: 'katori', palette: 'lal' }],
   'godh-bharai': [{ look: 'choodi', palette: 'gulabi' }, { look: 'jhoola', palette: 'kesar' }, { look: 'lori', palette: 'neela' }, { look: 'choodi', palette: 'hara' }, { look: 'jhoola', palette: 'pista' }, { look: 'lori', palette: 'gulabi' }],
   birthday: [{ look: 'gubbare', palette: 'mela' }, { look: 'mithaas', palette: 'vanilla' }, { look: 'swarna', palette: 'maroon' }, { look: 'gubbare', palette: 'raat' }, { look: 'mithaas', palette: 'strawberry' }, { look: 'swarna', palette: 'emerald' }],

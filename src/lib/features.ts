@@ -4,7 +4,7 @@
  * register"…), and kept to what the feature really does.
  */
 
-export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation' | 'godh-bharai-invitation' | 'naamkaran-invitation';
+export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation' | 'godh-bharai-invitation' | 'naamkaran-invitation' | 'anniversary-invitation';
 
 type Feature = {
   /** Short name, for links and breadcrumbs. */
@@ -279,5 +279,34 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
       { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Naamkaran invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
     ],
     closing: 'Welcome your little one, with everyone’s blessings.',
+  },
+  'anniversary-invitation': {
+    name: 'Anniversary invitation',
+    title: 'Wedding Anniversary Invitation Online: Silver & Golden Jubilee, in 14 Languages',
+    description: 'Make a wedding anniversary invitation online: a 25th silver jubilee, 40th ruby, 50th golden jubilee or any year. Designs with lovebirds, the years in silver or gold, or framed portraits, in 14 Indian languages, with replies, a map and a video.',
+    h1: 'Wedding anniversary invitations',
+    lede: 'An invitation to celebrate the years together: a 25th silver jubilee, a 40th ruby, a 50th golden jubilee, a 60th diamond or any year in between. Made by the couple or their children, in the language your family reads.',
+    cta: 'Make your anniversary invite',
+    steps: [
+      { title: 'Choose Anniversary', text: 'Start your invite, choose Anniversary, then your tradition and the language your family reads.' },
+      { title: 'Pick what you call it', text: 'Anniversary, Silver or Golden Jubilee, Rajat or Swarna Jayanti, Thirumana Naal, Pelli Roju and more. Add the years together, and they’re drawn big on the invite.' },
+      { title: 'Send it on WhatsApp', text: 'Make a card for each family and share their links, or make a short video for WhatsApp Status. Guests reply on the invite.' },
+    ],
+    getTitle: 'What you get',
+    points: [
+      'Three looks drawn for anniversaries: lovebirds on a mango branch, the years in silver, ruby, gold or diamond, and two framed portraits under fairy lights',
+      'The years together, drawn in a gold ring, in metallic numerals or on a brass plaque',
+      'The celebration and a dinner, each with its time; add a puja or a lunch if you like',
+      'Wording in 14 Indian languages, with the name your family uses',
+      'Two hearts pressed into the wax seal on every family’s envelope',
+      'A video for WhatsApp where two hearts drift together and join',
+    ],
+    faq: [
+      { q: 'Can children make the invite for their parents?', a: 'Yes. Put your parents’ names on the invite and write the message from the family. Many 25th and 50th anniversary invites are made by the children.' },
+      { q: 'Which look suits a silver or golden jubilee?', a: 'Jubilee: pick its Silver colours for a 25th, Ruby for a 40th, Gold for a 50th or Diamond for a 60th, and add the years.' },
+      { q: 'Can I add more than one function?', a: 'Yes. Your invite starts with the celebration and a dinner; add a puja, a havan or a lunch, each with its own time and venue.' },
+      { q: 'Does it cost the same as a wedding invite?', a: 'Yes. Anniversary invites have the same plan and price as wedding invites, and any offer on wedding invites applies to them too.' },
+    ],
+    closing: 'Celebrate the years together, with everyone who shared them.',
   },
 };

@@ -9,9 +9,9 @@
  * kind from `backdrop()` instead of the painting: everything else stays.
  */
 import type { Tradition } from '@/lib/templates/languages';
-import { BIRTHDAY, ENGAGEMENT, GODH_BHARAI, GRIHA_PRAVESH, NAAMKARAN } from '@/lib/occasions';
+import { ANNIVERSARY, BIRTHDAY, ENGAGEMENT, GODH_BHARAI, GRIHA_PRAVESH, NAAMKARAN } from '@/lib/occasions';
 
-export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'home' | 'party' | 'shower' | 'baby' | 'general';
+export type FnKind = 'haldi' | 'mehndi' | 'sangeet' | 'puja' | 'wedding' | 'reception' | 'engagement' | 'home' | 'party' | 'shower' | 'baby' | 'love' | 'general';
 
 // ---------------------------------------------------------------- which kind
 
@@ -33,6 +33,9 @@ const WORDS: [FnKind, string[]][] = [
   // A baby's ceremonies: नामकरण, अन्नप्राशन, बारसे, బారసాల, நூலுகெட்டு, Aqiqah…
   ['baby', [...new Set(['naamkaran', 'namkaran', 'naming', 'annaprashan', 'annaprasana', 'mundan', 'barsa', 'barasala', 'barse', 'cradle', 'aqiqah', 'aqeeqah', 'noolukettu', 'choroonu', 'mukhe bhaat',
     ...Object.values(NAAMKARAN).flatMap((e) => e.names.flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 3)],
+  // An anniversary: सालगिरह, वर्षगांठ, திருமண நாள், పెళ్లి రోజు, silver/golden jubilee…
+  ['love', [...new Set(['anniversary', 'jubilee', 'varshganth', 'saalgirah', 'salgirah', 'thirumana naal', 'pelli roju',
+    ...Object.values(ANNIVERSARY).flatMap((e) => e.names.flatMap((x) => [x.native.toLowerCase(), x.event.toLowerCase()]))])].filter((w) => w.length > 3)],
   ['haldi', ['haldi', 'haldhi', 'halad', 'pithi', 'peethi', 'mayian', 'maiyan', 'manjal', 'nalugu', 'holud', 'halud', 'ubtan', 'हल्दी', 'हलदी', 'हळद', 'पीठी', 'उबटन', 'ਹਲਦੀ', 'ਮਾਈਆਂ', 'হলুদ', 'হলদি', 'હલદી', 'પીઠી', 'ହଳଦୀ', 'மஞ்சள்', 'పసుపు', 'ಅರಿಶಿನ', 'ಹಳದಿ', 'മഞ്ഞൾ', 'ہلدی', 'مایوں']],
   ['mehndi', ['mehndi', 'mehendi', 'mehandi', 'mehedi', 'henna', 'मेहंदी', 'मेहँदी', 'मेंहदी', 'मेहेंदी', 'ਮਹਿੰਦੀ', 'ਮਹਿੰਦੀ', 'মেহেন্দি', 'মেহেদি', 'મહેંદી', 'ମେହେନ୍ଦି', 'மெஹந்தி', 'மருதாணி', 'మెహందీ', 'గోరింటాకు', 'ಮೆಹಂದಿ', 'മെഹന്തി', 'മൈലാഞ്ചി', 'مہندی']],
   ['sangeet', ['sangeet', 'sangeeth', 'sangit', 'garba', 'dandiya', 'raas', 'jaggo', 'jago', 'music', 'dance', 'dj night', 'संगीत', 'गरबा', 'डांडिया', 'ਸੰਗੀਤ', 'ਜਾਗੋ', 'সঙ্গীত', 'সংগীত', 'સંગીત', 'ગરબા', 'દાંડિયા', 'ସଙ୍ଗୀତ', 'சங்கீத்', 'సంగీత్', 'ಸಂಗೀತ', 'സംഗീത്', 'سنگیت']],
@@ -505,9 +508,33 @@ function paintBaby(c: C) {
   vignette(c, 0.25);
 }
 
+/** An anniversary: a candlelit evening with roses and floating hearts. */
+function paintLove(c: C) {
+  const R = rng(19);
+  const bg = c.createRadialGradient(400, 700, 80, 400, 700, 900); bg.addColorStop(0, '#7a2a3a'); bg.addColorStop(0.55, '#4a1224'); bg.addColorStop(1, '#1e0610');
+  c.fillStyle = bg; c.fillRect(0, 0, BACK_W, BACK_H);
+  stringLights(c, 120, 60, 20);
+  // Floating hearts.
+  for (let i = 0; i < 26; i++) {
+    const x = R() * BACK_W, y = 200 + R() * 800, s = 10 + R() * 22;
+    c.fillStyle = i % 3 ? 'rgba(255,140,170,.35)' : 'rgba(255,214,140,.4)';
+    c.beginPath(); c.moveTo(x, y + s * 0.3); c.bezierCurveTo(x - s, y - s * 0.6, x - s * 0.2, y - s * 1.2, x, y - s * 0.5); c.bezierCurveTo(x + s * 0.2, y - s * 1.2, x + s, y - s * 0.6, x, y + s * 0.3); c.fill();
+  }
+  // A table with two candles and roses.
+  c.fillStyle = '#12040a'; c.fillRect(0, 1080, BACK_W, BACK_H - 1080);
+  c.fillStyle = '#f7e6d8'; c.fillRect(160, 1060, 480, 28);
+  for (const x of [320, 480]) {
+    c.fillStyle = '#fff6e6'; c.fillRect(x - 14, 900, 28, 160);
+    glow(c, x, 880, 90, 'rgba(255,200,110,1)', 0.8);
+    c.fillStyle = '#ffd36a'; c.beginPath(); c.ellipse(x, 880, 9, 20, 0, 0, TAU); c.fill();
+  }
+  for (const [x, y] of [[230, 1040], [570, 1040], [400, 1046]] as const) { c.fillStyle = '#c8102e'; c.beginPath(); c.arc(x, y, 18, 0, TAU); c.fill(); c.strokeStyle = '#8a0a1e'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 9, 0, 5); c.stroke(); }
+  vignette(c, 0.5);
+}
+
 const PAINT: Record<FnKind, (c: C) => void> = {
   haldi: paintHaldi, mehndi: paintMehndi, sangeet: paintSangeet, puja: paintPuja,
-  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, home: paintHome, party: paintParty, shower: paintShower, baby: paintBaby, general: paintGeneral,
+  wedding: paintWedding, reception: paintReception, engagement: paintEngagement, home: paintHome, party: paintParty, shower: paintShower, baby: paintBaby, love: paintLove, general: paintGeneral,
 };
 const painted = new Map<FnKind, HTMLCanvasElement>();
 

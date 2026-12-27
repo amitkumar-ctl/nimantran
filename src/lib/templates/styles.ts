@@ -476,6 +476,46 @@ export const STYLES: StyleInfo[] = [
       pal('jamuni', 'Plum', 'Purple', true, ['purple', 'plum', 'jamuni'], { heroFrom: '#1e0a26', heroVia: '#3a1446', heroTo: '#5a2066', heroText: '#fbf0ff', accent: '#f2d27a', primary: '#3a1446', heading: '#3a1446', surface: '#f8f2fa', chip: 'rgba(255,255,255,.08)', alt: '#ff9a2a', deep: '#0e0414' }),
     ],
   },
+  // ── Anniversary looks: offered only for that occasion, in every tradition ──
+  {
+    id: 'tota', name: 'Tota-Maina', tagline: 'Two lovebirds on a mango branch', occasion: 'anniversary',
+    description: 'The lovebirds of Indian folk tales: two parrots sit facing each other on a curving mango branch, heads leaning in to make a heart, among mango leaves, ripe mangoes and blossoms, with a little heart floating up between them. The years together hang in a gold ring below.',
+    category: 'Traditional', nameStyle: 'serif', bestFor: 'Wedding anniversaries at any year',
+    words: ['anniversary', 'varshganth', 'saalgirah', 'lovebirds', 'parrots', 'tota maina', 'mango', 'love', 'couple'],
+    cultures: '*',
+    palettes: [
+      pal('aam', 'Mango Cream', 'Orange & yellow', false, ['mango', 'cream', 'yellow'], { heroFrom: '#fffbf0', heroVia: '#fff1d0', heroTo: '#ffe0a0', heroText: '#4a2a10', accent: '#c9962e', primary: '#c0392b', heading: '#3a2a10', surface: '#fffbf3', chip: 'rgba(74,42,16,.06)', alt: '#e8a51a', deep: '#2a1a06' }),
+      pal('gulabi', 'Rose', 'Pink', false, ['pink', 'rose', 'gulabi'], { heroFrom: '#fff6f8', heroVia: '#ffe4ec', heroTo: '#ffcadb', heroText: '#5a1a32', accent: '#c9962e', primary: '#b0244a', heading: '#5a1a32', surface: '#fff9fb', chip: 'rgba(90,26,50,.06)', alt: '#e8a51a', deep: '#3a0a20' }),
+      pal('pista', 'Pistachio', 'Green', false, ['pistachio', 'green', 'mint'], { heroFrom: '#f7fcf2', heroVia: '#e6f3d6', heroTo: '#cde6b0', heroText: '#1e3a14', accent: '#c9962e', primary: '#a8321e', heading: '#1e3a14', surface: '#fafdf6', chip: 'rgba(30,58,20,.06)', alt: '#e8a51a', deep: '#10240a' }),
+      pal('neela', 'Sky', 'Blue & teal', false, ['blue', 'sky', 'neela'], { heroFrom: '#f3f8ff', heroVia: '#e0ecfb', heroTo: '#c6dcf4', heroText: '#14305a', accent: '#c9962e', primary: '#b0244a', heading: '#14305a', surface: '#f7faff', chip: 'rgba(20,48,90,.06)', alt: '#e8a51a', deep: '#0a1a3a' }),
+    ],
+  },
+  {
+    id: 'jubilee', name: 'Jubilee', tagline: 'The years in silver, ruby, gold or diamond', occasion: 'anniversary',
+    description: 'For milestone anniversaries: the years together in tall metallic numerals framed by two laurel branches, with interlinked rings below and a glint sweeping across the metal. Choose silver for a 25th, ruby for a 40th, gold for a 50th or diamond for a 60th.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Silver (25th), ruby (40th), golden (50th) and diamond (60th) anniversaries',
+    words: ['anniversary', 'jubilee', 'silver jubilee', 'golden jubilee', 'ruby', 'diamond', '25th', '40th', '50th', '60th', 'rajat jayanti', 'swarna jayanti', 'laurel', 'rings'],
+    cultures: '*',
+    palettes: [
+      pal('chandi', 'Silver (25th)', 'White & silver', true, ['silver', 'chandi', '25th', 'silver jubilee'], { heroFrom: '#0e1218', heroVia: '#232a36', heroTo: '#3a4454', heroText: '#f4f6f9', accent: '#d8dee8', primary: '#3a4454', heading: '#232a36', surface: '#f3f5f8', chip: 'rgba(255,255,255,.08)', alt: '#8a96a6', deep: '#06080c' }),
+      pal('ruby', 'Ruby (40th)', 'Red', true, ['ruby', 'red', '40th'], { heroFrom: '#2a040c', heroVia: '#5a0a1c', heroTo: '#8a1430', heroText: '#fff0f2', accent: '#ff8aa0', primary: '#8a1430', heading: '#5a0a1c', surface: '#fdf2f4', chip: 'rgba(255,255,255,.08)', alt: '#c8102e', deep: '#18020a' }),
+      pal('sona', 'Gold (50th)', 'Ivory & gold', true, ['gold', 'golden', 'sona', '50th', 'golden jubilee'], { heroFrom: '#1e1406', heroVia: '#3e2a0c', heroTo: '#5e4214', heroText: '#fff6e0', accent: '#f2c66d', primary: '#5e4214', heading: '#3e2a0c', surface: '#fbf5e8', chip: 'rgba(255,255,255,.08)', alt: '#b08a2e', deep: '#100a02' }),
+      pal('heera', 'Diamond (60th)', 'Blue & teal', true, ['diamond', 'heera', 'platinum', '60th'], { heroFrom: '#08141e', heroVia: '#163248', heroTo: '#2a5470', heroText: '#f2fbff', accent: '#cfefff', primary: '#163248', heading: '#163248', surface: '#f2f8fb', chip: 'rgba(255,255,255,.08)', alt: '#7ab8d8', deep: '#040a10' }),
+    ],
+  },
+  {
+    id: 'yaadein', name: 'Yaadein', tagline: 'Two framed portraits under fairy lights', occasion: 'anniversary',
+    description: 'Like the framed photos in every family home: two gilt oval frames hang side by side from marigold garlands under twinkling fairy lights, each with one partner’s initial, a little heart between them and the years together on a brass plaque. Each function is a photo print.',
+    category: 'Pastel & modern', nameStyle: 'serif', bestFor: 'Anniversaries hosted by children and family',
+    words: ['anniversary', 'memories', 'yaadein', 'photo', 'frames', 'portrait', 'fairy lights', 'family', 'nostalgic'],
+    cultures: '*',
+    palettes: [
+      pal('chandan', 'Sandalwood', 'Ivory & gold', false, ['sandalwood', 'beige', 'cream'], { heroFrom: '#fbf5ea', heroVia: '#f2e4cc', heroTo: '#e2c9a0', heroText: '#3e2a14', accent: '#a8742a', primary: '#8a2a1a', heading: '#3e2a14', surface: '#fffaf2', chip: 'rgba(62,42,20,.06)', alt: '#c9962e', deep: '#2a1a08' }),
+      pal('gulabi', 'Dusty Rose', 'Pink', false, ['pink', 'rose', 'dusty'], { heroFrom: '#fbf1f2', heroVia: '#f2dde0', heroTo: '#e2c0c6', heroText: '#4a1a24', accent: '#a84a5a', primary: '#8a2a3a', heading: '#4a1a24', surface: '#fdf6f7', chip: 'rgba(74,26,36,.06)', alt: '#c9962e', deep: '#2a0a12' }),
+      pal('sage', 'Sage', 'Green', false, ['sage', 'green'], { heroFrom: '#f3f6ef', heroVia: '#e2eadb', heroTo: '#c8d6bc', heroText: '#24331a', accent: '#5a7a3a', primary: '#8a3a2a', heading: '#24331a', surface: '#f8faf5', chip: 'rgba(36,51,26,.06)', alt: '#c9962e', deep: '#14200c' }),
+      pal('neela', 'Dusk Blue', 'Blue & teal', false, ['blue', 'dusk'], { heroFrom: '#eef2f8', heroVia: '#dbe3ef', heroTo: '#bfcde2', heroText: '#1a2a44', accent: '#4a6a9a', primary: '#8a2a3a', heading: '#1a2a44', surface: '#f5f7fb', chip: 'rgba(26,42,68,.06)', alt: '#c9962e', deep: '#0c1424' }),
+    ],
+  },
 ];
 
 const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
@@ -502,6 +542,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   gubbare: { ornament: 'sun', frame: 'single' }, mithaas: { ornament: 'sun', frame: 'single' }, swarna: { ornament: 'marigold', frame: 'double' },
   choodi: { ornament: 'mandala', frame: 'single' }, jhoola: { ornament: 'marigold', frame: 'single' }, lori: { ornament: 'sun', frame: 'single' },
   palna: { ornament: 'sun', frame: 'single' }, kadam: { ornament: 'lotus', frame: 'single' }, katori: { ornament: 'marigold', frame: 'single' },
+  tota: { ornament: 'leaves', frame: 'single' }, jubilee: { ornament: 'rings', frame: 'double' }, yaadein: { ornament: 'hearts', frame: 'single' },
 };
 
 export const styledId = (style: string, culture: string, palette: string) => `s-${style}-${culture}-${palette}`;

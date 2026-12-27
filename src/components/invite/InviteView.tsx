@@ -20,7 +20,7 @@ import { OCCASION_SEAL as SEAL, occasionOf, type Occasion } from '@/lib/occasion
 import type { Ornament } from '@/lib/themes';
 
 /** The crest on classic designs for occasions other than weddings. */
-const OCCASION_CREST: Partial<Record<Occasion, Ornament>> = { engagement: 'rings', 'griha-pravesh': 'kalash', birthday: 'sun', 'godh-bharai': 'lotus', naamkaran: 'sun' };
+const OCCASION_CREST: Partial<Record<Occasion, Ornament>> = { engagement: 'rings', 'griha-pravesh': 'kalash', birthday: 'sun', 'godh-bharai': 'lotus', naamkaran: 'sun', anniversary: 'hearts' };
 
 const EVENT_TINTS = ['#fdf1c7', '#e3f2df', '#f6e1ec', '#f9dede', '#e4e6f7', '#e6f3f7', '#f3eadf'];
 

@@ -135,7 +135,8 @@ export function sampleInvite(theme: Theme = 'royal'): InviteData {
 
 function occasionSample(occasion: LookOccasion, lang: LangCode, layout: string) {
   // A birthday look's sample: one name, and an age that suits the look (a first birthday's balloon, a 60th in gold).
-  const birthday = occasion === 'birthday' ? { partner2: '', age: layout === 'swarna' ? 60 : layout === 'mithaas' ? 7 : 1 } : {};
+  const birthday = occasion === 'birthday' ? { partner2: '', age: layout === 'swarna' ? 60 : layout === 'mithaas' ? 7 : 1 }
+    : occasion === 'naamkaran' ? { partner2: '' } : occasion === 'anniversary' ? { age: layout === 'jubilee' ? 50 : 25 } : {};
   return { ...birthday, occasion, message: occasionMessage(occasion, lang), weddingTime: '09:00', events: occasionEvents(occasion, lang, occasionLang(occasion, lang).names[0].event, '2027-12-12') };
 }
 

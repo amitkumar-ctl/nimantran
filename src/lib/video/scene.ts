@@ -551,7 +551,7 @@ function cardMark(g: Ctx, look: VideoLook, k: Colors, accent: string, y: number)
 }
 
 /** When each kind of function's card arrives, after its own moment (seconds into its scene, at full length). */
-const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, party: 2.0, shower: 2.0, baby: 2.0, general: 0.7 };
+const CARD_AT: Record<FnKind, number> = { haldi: 0.6, mehndi: 2.0, sangeet: 1.1, puja: 1.4, wedding: 2.1, reception: 1.9, engagement: 2.1, home: 2.2, party: 2.0, shower: 2.0, baby: 2.0, love: 2.0, general: 0.7 };
 
 /** A turmeric splash: blobs with drips, growing from the centre and corners. Adds to the current path. */
 function splashPath(g: Ctx, e: number) {
@@ -646,6 +646,25 @@ function fnMoment(g: Ctx, input: VideoInput, kind: FnKind, u: number, sc: number
       glowAt(g, x, y, 28, 'rgba(255,214,130,1)', 0.9); g.fillStyle = '#fff6d6'; g.beginPath(); g.arc(x, y, 4.5, 0, Math.PI * 2); g.fill();
     }
     fireworks(g, u / sc, [[1.9, 170, 330, 45], [2.2, 560, 280, 330], [2.6, 360, 420, 190], [3.1, 230, 250, 280]]);
+  } else if (kind === 'love') {
+    // An anniversary: two hearts drift together and join, then a burst of little hearts rises.
+    const fade = 1 - prog(u, at(1.9), 0.5);
+    if (fade > 0) {
+      g.save(); g.globalAlpha *= fade;
+      const heart = (x: number, y: number, s: number, col: string) => {
+        g.fillStyle = col; g.beginPath(); g.moveTo(x, y + s * 0.3);
+        g.bezierCurveTo(x - s, y - s * 0.6, x - s * 0.2, y - s * 1.2, x, y - s * 0.5);
+        g.bezierCurveTo(x + s * 0.2, y - s * 1.2, x + s, y - s * 0.6, x, y + s * 0.3); g.fill();
+      };
+      const p = easeOut(prog(u, at(0.2), at(0.9)));
+      heart(cx - 40 - (1 - p) * 260, 640, 70, '#ff6a8a'); heart(cx + 40 + (1 - p) * 260, 640, 70, '#ffb2c4');
+      const v = (u - at(1.0)) / sc;
+      if (v > 0) {
+        glowAt(g, cx, 620, 220 * easeOut(v / 0.5), 'rgba(255,190,210,1)', Math.max(0, 0.7 - v * 0.5));
+        for (let i = 0; i < 18; i++) heart(cx + (rand(i) - 0.5) * 300, 620 - v * (300 + rand(i + 3) * 300), 12 + rand(i + 7) * 10, i % 2 ? '#ffd6e0' : '#ff8aa6');
+      }
+      g.restore();
+    }
   } else if (kind === 'baby') {
     // A baby's ceremony: little stars drift down into the cradle and twinkle.
     const fade = 1 - prog(u, at(1.9), 0.5);

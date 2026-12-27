@@ -23,7 +23,9 @@ export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'fi
   // Godh Bharai looks
   | 'choodi' | 'jhoola' | 'lori'
   // Naamkaran looks
-  | 'palna' | 'kadam' | 'katori';
+  | 'palna' | 'kadam' | 'katori'
+  // Anniversary looks
+  | 'tota' | 'jubilee' | 'yaadein';
 export type Category = 'Traditional' | 'Regional' | 'Pastel & modern' | 'Destination';
 
 export type Colors = {

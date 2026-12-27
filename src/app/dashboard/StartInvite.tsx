@@ -48,7 +48,7 @@ function undoFrom(step: Step, a: Answers): Answers {
 /** What's on offer now, and what's coming. */
 const OCCASION_CHOICES = (['wedding', 'engagement', ...LOOK_OCCASIONS] as Occasion[]).map((id) => ({ id, title: OCCASION_INFO[id].title, note: OCCASION_INFO[id].note }));
 const COMING = [
-  ['Anniversary', 'Silver, golden and every year'], ['Shradhanjali', 'Prayer meeting'],
+  ['Shradhanjali', 'Prayer meeting'],
 ] as const;
 
 /** Whether an occasion has designs for a tradition (Griha Pravesh, for one, isn't offered for Nikah). */
@@ -343,7 +343,7 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
       ...form,
       // A birthday: one name, and the age they're turning (optional).
       partner2: singleName(occ) ? '' : form.partner2,
-      age: occ === 'birthday' && form.age.trim() ? Number(form.age) : null,
+      age: (occ === 'birthday' || occ === 'anniversary') && form.age.trim() ? Number(form.age) : null,
       guestLang: answers.lang ?? '',
       tradition: answers.tradition?.id ?? '',
       occasion: answers.occasion ?? 'wedding',
@@ -373,12 +373,12 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
             {errors[k] && <p className="mt-1 text-xs text-red-700">{errors[k]}</p>}
           </div>
         ))}
-        {answers.occasion === 'birthday' && (
+        {(answers.occasion === 'birthday' || answers.occasion === 'anniversary') && (
           <div>
-            <label htmlFor="age" className="label">Turning (age) <span className="font-normal normal-case text-muted">optional</span></label>
-            <input id="age" type="number" inputMode="numeric" min={0} max={125} className="input" value={form.age} placeholder="1" aria-invalid={!!errors.age}
+            <label htmlFor="age" className="label">{answers.occasion === 'anniversary' ? 'Years together' : 'Turning (age)'} <span className="font-normal normal-case text-muted">optional</span></label>
+            <input id="age" type="number" inputMode="numeric" min={0} max={125} className="input" value={form.age} placeholder={answers.occasion === 'anniversary' ? '25' : '1'} aria-invalid={!!errors.age}
               onChange={(e) => setForm((f) => ({ ...f, age: e.target.value }))} />
-            {errors.age ? <p className="mt-1 text-xs text-red-700">{errors.age}</p> : <p className="mt-1 text-xs text-muted">Shown big on the invite, like a balloon or gold numerals.</p>}
+            {errors.age ? <p className="mt-1 text-xs text-red-700">{errors.age}</p> : <p className="mt-1 text-xs text-muted">{answers.occasion === 'anniversary' ? 'Shown big on the invite, in silver or gold.' : 'Shown big on the invite, like a balloon or gold numerals.'}</p>}
           </div>
         )}
         <div data-tour="create-date">
