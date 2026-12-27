@@ -1,9 +1,10 @@
 'use client';
-import { namesOf } from '@/lib/occasions';
+import { calmOccasion, namesOf, OCCASION_INFO } from '@/lib/occasions';
 
 import { useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { BookHeart, Check, ChevronDown, Compass, Download, Loader2, Pencil, Plus, Printer, Search, Trash2, X } from 'lucide-react';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { SHAGUN_TOUR } from '@/components/tour/tours';
@@ -60,6 +61,18 @@ export function ShagunBook({ id }: { id: string }) {
     items: entries.filter((e) => e.confirmed && e.amount === 0).length,
   };
   const couple = invite.data ? namesOf(invite.data.partner1, invite.data.partner2) : '';
+  // "Aarav & Meera’s wedding", "Myra’s birthday", "Rohit & Priya’s griha pravesh"…
+  const whose = couple && invite.data ? `${couple}’s ${OCCASION_INFO[invite.data.occasion].noun}` : '';
+
+  // A prayer meeting has no shagun: the invite doesn't ask for it, so there is nothing to record.
+  if (invite.data && calmOccasion(invite.data.occasion)) {
+    return (
+      <div className="container-page py-8 sm:py-10">
+        <h1 className="flex items-center gap-2 font-display text-4xl font-semibold text-maroon-900"><BookHeart className="h-7 w-7 text-gold" /> Shagun register</h1>
+        <p className="card mt-6 max-w-2xl p-6 text-muted">A prayer meeting invite doesn’t ask for shagun, so there is no register for it. Guests’ messages are in <Link href={`/dashboard/invites/${id}/blessings`} className="text-maroon underline underline-offset-2">Messages of condolence</Link>.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container-page py-8 sm:py-10">
@@ -68,7 +81,7 @@ export function ShagunBook({ id }: { id: string }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="flex items-center gap-2 font-display text-4xl font-semibold text-maroon-900"><BookHeart className="h-7 w-7 text-gold" /> Shagun register</h1>
-            <p className="mt-1 max-w-2xl text-muted">{couple ? `${couple}’s wedding. ` : ''}Every envelope, UPI shagun and gift you receive, in one place. UPI goes straight to your bank, so tick guests’ reports once you see them in your bank app.</p>
+            <p className="mt-1 max-w-2xl text-muted">{whose ? `${whose[0].toUpperCase()}${whose.slice(1)}. ` : ''}Every envelope, UPI shagun and gift you receive, in one place. UPI goes straight to your bank, so tick guests’ reports once you see them in your bank app.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <TourButton id="shagun"><Compass className="h-4 w-4" /> Tour</TourButton>
@@ -124,7 +137,7 @@ export function ShagunBook({ id }: { id: string }) {
           )}
       </div>
 
-      <PrintRegister couple={couple} families={families} total={stats.received} />
+      <PrintRegister couple={whose} families={families} total={stats.received} />
     </div>
   );
 }
@@ -259,7 +272,7 @@ function PrintRegister({ couple, families, total }: { couple: string; families: 
   return (
     <div className="hidden print:block">
       <h1 className="font-display text-3xl font-semibold">Shagun register</h1>
-      <p className="mb-4 text-sm">{couple ? `${couple}’s wedding · ` : ''}Total received {inr(total)}</p>
+      <p className="mb-4 text-sm">{couple ? `${couple} · ` : ''}Total received {inr(total)}</p>
       <table className="w-full border-collapse text-[12px]">
         <thead>
           <tr className="border-b-2 border-black text-left">
