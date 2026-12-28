@@ -67,8 +67,8 @@ export const api = {
   updateInvite: (id: string, data: Partial<InviteContent> & { published?: boolean }) =>
     request<{ invite: InviteData }>(`/api/invites/${id}`, { method: 'PATCH', body: JSON.stringify(data) }).then((r) => r.invite),
   deleteInvite: (id: string) => request<{ ok: true }>(`/api/invites/${id}`, { method: 'DELETE' }),
-  /** The couple's photo for the video invite (already resized on the phone). */
-  uploadPhoto: async (id: string, which: 'bride' | 'groom', crop: PhotoCrop, photo?: Blob) => {
+  /** A photo (already resized on the phone): the couple's for the video, or the invite's own (cover). */
+  uploadPhoto: async (id: string, which: 'bride' | 'groom' | 'cover', crop: PhotoCrop, photo?: Blob) => {
     const form = new FormData();
     if (photo) form.append('file', photo, `${which}.jpg`);
     form.append('crop', JSON.stringify(crop));
@@ -88,7 +88,7 @@ export const api = {
     return (body as { invite: InviteData }).invite;
   },
   deleteSong: (id: string) => request<{ invite: InviteData }>(`/api/invites/${id}/song`, { method: 'DELETE' }).then((r) => r.invite),
-  deletePhoto: (id: string, which: 'bride' | 'groom') =>
+  deletePhoto: (id: string, which: 'bride' | 'groom' | 'cover') =>
     request<{ invite: InviteData }>(`/api/invites/${id}/photos/${which}`, { method: 'DELETE' }).then((r) => r.invite),
   listRsvps: (id: string) => request<{ rsvps: RsvpData[] }>(`/api/invites/${id}/rsvps`).then((r) => r.rsvps),
   listShagun: (id: string) => request<{ entries: ShagunData[] }>(`/api/invites/${id}/shagun`).then((r) => r.entries),

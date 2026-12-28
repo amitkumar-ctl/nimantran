@@ -14,8 +14,12 @@ export type InviteData = InviteContent & {
   perks?: boolean;
   /** Premium short name: getnimantran.com/<customSlug>. '' when not chosen. */
   customSlug: string;
-  /** The couple's photos for the video invite (owner-only URLs), with the round crop they chose. */
-  photos: { bride: InvitePhoto; groom: InvitePhoto };
+  /**
+   * Photos, each with the square crop chosen around the face. bride, groom: the couple's, for the video
+   * invite (the family only). cover: the photo on the invite itself (a birthday child, a couple, a new home…),
+   * which guests see once the invite is published.
+   */
+  photos: { bride: InvitePhoto; groom: InvitePhoto; cover?: InvitePhoto };
   /** The couple's song clip, for the video and the animated page; null when none. */
   song: { url: string; name: string; /** Length of the part they chose; it loops in the video. */ seconds: number } | null;
 };

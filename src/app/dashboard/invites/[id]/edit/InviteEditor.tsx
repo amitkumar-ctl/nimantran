@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
+import { InvitePhotoField } from '@/components/dashboard/InvitePhotoField';
 import { Check, ChevronDown, ChevronUp, Compass, Eye, Loader2, Pencil, Plus, Rocket, Trash2 } from 'lucide-react';
 import { api, queryKeys } from '@/lib/api-client';
 import { useEditorStore } from '@/stores/editor-store';
@@ -219,6 +220,24 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   );
 }
 
+/** The photo on the invite (saved at once, not with the draft). Says so if it couldn't be saved while the invite was made. */
+function CoverPhoto() {
+  const { draft, patchSaved } = useEditorStore();
+  const qc = useQueryClient();
+  const retry = useSearchParams().get('photo') === 'retry';
+  if (!draft) return null;
+  return (
+    <div>
+      {retry && !draft.photos.cover && <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">Your invite is made, but the photo couldn’t be saved. Please add it again here.</p>}
+      <InvitePhotoField invite={draft}
+        note={occasionOf(draft) === 'birthday' ? 'Photo designs show it in the shape of the number, a frame or a polaroid. Guests who open your invite will see it.'
+          : calmOccasion(occasionOf(draft)) ? 'A portrait to remember them by, in its frame. Guests who open the invite will see it.'
+          : 'Designs with a photo show it in their frame. Guests who open your invite will see it.'}
+        onSaved={(saved) => { qc.setQueryData(queryKeys.invite(draft.id), saved); patchSaved({ photos: saved.photos }); }} />
+    </div>
+  );
+}
+
 /** The Premium animated opening, and the couple's song (saved at once, not with the draft). */
 function AnimationFields() {
   const { draft, update, patchSaved } = useEditorStore();
@@ -286,7 +305,7 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
           <Field id="partner1" label={occasionOf(draft) === 'griha-pravesh' ? 'Host 1' : singleName(occasionOf(draft)) ? 'Name' : 'Partner 1'} error={errors.partner1}><input {...text('partner1')} /></Field>
           {occasionOf(draft) === 'birthday' ? (
             // A birthday: one name, and the age they're turning (drawn big on the birthday looks).
-            <Field id="age" label="Turning (age)" error={errors.age}>
+            <Field id="age" label="Turning (shown big on the invite)" error={errors.age}>
               <input id="age" type="number" inputMode="numeric" min={0} max={125} className="input" value={draft.age ?? ''}
                 onChange={(e) => update({ age: e.target.value === '' ? null : Math.max(0, Math.min(125, Math.round(Number(e.target.value)))) })} />
             </Field>
@@ -307,6 +326,8 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
           <div className="sm:col-span-2">
             <Field id="message" label="Invitation message"><textarea {...text('message')} rows={2} className="input resize-none" /></Field>
           </div>
+          {/* The photo on the invite: every occasion but a wedding (its couple's photos are in the video invite). */}
+          {occasionOf(draft) !== 'wedding' && <div className="sm:col-span-2"><CoverPhoto /></div>}
         </div>
       </Section>
 

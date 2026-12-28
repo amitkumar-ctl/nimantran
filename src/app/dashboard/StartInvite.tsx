@@ -25,6 +25,7 @@ import { pastDateErrors, todayIST } from '@/lib/format';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { DASHBOARD_TOUR } from '@/components/tour/tours';
 import { goToPage, PageLink } from '@/components/ui/PageLink';
+import { InvitePhotoField, type DraftPhoto } from '@/components/dashboard/InvitePhotoField';
 
 type Step = 'occasion' | 'tradition' | 'community' | 'language' | 'name' | 'details';
 const ALL_STEPS: { id: Step; name: string }[] = [
@@ -326,6 +327,38 @@ function startTheme(template: Theme | null, culture: string | undefined, occasio
   return firstDesign(occasion, culture ? { culture } : template ? { lang: templateOf(template).lang } : {}) ?? DEFAULT_THEME;
 }
 
+/**
+ * "Turning": the age a birthday is for, shown big on the invite (a foil balloon,
+ * gold numerals, a photo in the number's shape). A big number with − and +,
+ * and the ages people choose most, a tap away. Empty means no age.
+ */
+const COMMON_AGES = [1, 2, 3, 5, 10, 16, 18, 21, 25, 30, 40, 50, 60, 75];
+function AgePicker({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
+  const n = value.trim() ? Number(value) : null;
+  const step = (d: number) => onChange(String(Math.min(125, Math.max(0, (n ?? (d > 0 ? 0 : 2)) + d))));
+  return (
+    <div>
+      <label htmlFor="age" className="label">Turning <span className="font-normal normal-case text-muted">how old? Shown big on the invite</span></label>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center rounded-2xl border border-line bg-white p-1">
+          <button type="button" className="btn btn-ghost h-11 w-11 p-0 text-xl" aria-label="One year younger" onClick={() => step(-1)} disabled={n === 0}>−</button>
+          <input id="age" type="number" inputMode="numeric" min={0} max={125} placeholder="—" value={value} aria-invalid={!!error}
+            onChange={(e) => onChange(e.target.value)}
+            className="w-20 border-0 bg-transparent text-center font-display text-4xl font-semibold text-maroon-900 [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none" />
+          <button type="button" className="btn btn-ghost h-11 w-11 p-0 text-xl" aria-label="One year older" onClick={() => step(1)}>+</button>
+        </div>
+        <ul className="flex flex-wrap gap-1.5" aria-label="Common ages">
+          {COMMON_AGES.map((a) => (
+            <li key={a}><button type="button" aria-pressed={n === a} onClick={() => onChange(String(a))}
+              className={`h-9 min-w-9 rounded-full border px-2.5 text-sm font-semibold transition ${n === a ? 'border-maroon bg-maroon text-white' : 'border-line bg-white text-ink hover:border-gold'}`}>{a}</button></li>
+          ))}
+        </ul>
+      </div>
+      {error ? <p className="mt-1 text-xs text-red-700">{error}</p> : <p className="mt-1 text-xs text-muted">As a balloon, in gold, or as the shape of the photo. Leave it empty for no age.</p>}
+    </div>
+  );
+}
+
 function CreateInviteCard({ template, answers }: { template: Theme | null; answers: Answers }) {
   const qc = useQueryClient();
   const plan = usePlan();
@@ -336,13 +369,21 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
     theme: startTheme(template, culture, answers.occasion ?? 'wedding'),
   }));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // The photo on the invite, held here until the invite exists, then saved with it.
+  const [photo, setPhoto] = useState<DraftPhoto | null>(null);
 
   const create = useMutation({
-    mutationFn: api.createInvite,
-    onSuccess: (invite) => {
+    mutationFn: async (data: Parameters<typeof api.createInvite>[0]) => {
+      const invite = await api.createInvite(data);
+      if (!photo || (answers.occasion ?? 'wedding') === 'wedding') return { invite, photoFailed: false };
+      // A photo that can't be saved doesn't stop the invite: the editor says so, and it can be added there.
+      try { return { invite: await api.uploadPhoto(invite.id, 'cover', photo.crop, photo.file), photoFailed: false }; }
+      catch { return { invite, photoFailed: true }; }
+    },
+    onSuccess: ({ invite, photoFailed }) => {
       qc.invalidateQueries({ queryKey: queryKeys.invites });
       qc.setQueryData(queryKeys.invite(invite.id), invite);
-      goToPage(`/dashboard/invites/${invite.id}/edit`); // a new invite goes straight to filling it in; full load: see PageLink
+      goToPage(`/dashboard/invites/${invite.id}/edit${photoFailed ? '?photo=retry' : ''}`); // a new invite goes straight to filling it in; full load: see PageLink
     },
     onError: (err) => setErrors(err instanceof ApiError && err.fields ? err.fields : {}),
   });
@@ -384,9 +425,14 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
             {errors[k] && <p className="mt-1 text-xs text-red-700">{errors[k]}</p>}
           </div>
         ))}
-        {(answers.occasion === 'birthday' || answers.occasion === 'anniversary') && (
+        {answers.occasion === 'birthday' && (
+          <div className="sm:col-span-2">
+            <AgePicker value={form.age} error={errors.age} onChange={(age) => setForm((f) => ({ ...f, age }))} />
+          </div>
+        )}
+        {answers.occasion === 'anniversary' && (
           <div>
-            <label htmlFor="age" className="label">{answers.occasion === 'anniversary' ? 'Years together' : 'Turning (age)'} <span className="font-normal normal-case text-muted">optional</span></label>
+            <label htmlFor="age" className="label">Years together <span className="font-normal normal-case text-muted">optional</span></label>
             <input id="age" type="number" inputMode="numeric" min={0} max={125} className="input" value={form.age} placeholder={answers.occasion === 'anniversary' ? '25' : '1'} aria-invalid={!!errors.age}
               onChange={(e) => setForm((f) => ({ ...f, age: e.target.value }))} />
             {errors.age ? <p className="mt-1 text-xs text-red-700">{errors.age}</p> : <p className="mt-1 text-xs text-muted">{answers.occasion === 'anniversary' ? 'Shown big on the invite, in silver or gold.' : 'Shown big on the invite, like a balloon or gold numerals.'}</p>}
@@ -398,6 +444,15 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
             onChange={(e) => setForm((f) => ({ ...f, weddingDate: e.target.value }))} />
           {errors.weddingDate && <p className="mt-1 text-xs text-red-700">{errors.weddingDate}</p>}
         </div>
+        {/* The photo on the invite: every occasion but a wedding (whose couple's photos are for the video). */}
+        {(answers.occasion ?? 'wedding') !== 'wedding' && (
+          <div className="sm:col-span-2">
+            <InvitePhotoField draft={photo} onDraft={setPhoto}
+              note={answers.occasion === 'birthday' ? 'Optional. Photo designs show it in the shape of the number, a frame or a polaroid; guests who open your invite will see it.'
+                : calmOccasion(answers.occasion ?? 'wedding') ? 'Optional. A portrait to remember them by, shown in its frame; guests who open the invite will see it.'
+                : 'Optional. Photo designs show it in their frame; guests who open your invite will see it.'} />
+          </div>
+        )}
       </div>
 
       <fieldset className="mt-6" data-tour="create-design">

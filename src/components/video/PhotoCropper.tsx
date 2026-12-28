@@ -12,8 +12,10 @@ import type { PhotoCrop } from '@/lib/types';
 const MAX_ZOOM = 5;
 type View = { z: number; ox: number; oy: number }; // zoom (1 = cover), image offset in px
 
-export function PhotoCropper({ src, name, initial, busy = false, error, onDone, onCancel }: {
+export function PhotoCropper({ src, name, initial, busy = false, error, onDone, onCancel, title, square = false }: {
   src: string; name: string; initial?: PhotoCrop | null; busy?: boolean; error?: string;
+  /** Heading (default: "Fit <name>’s photo"). */ title?: string;
+  /** A square frame instead of a circle (the photo on the invite: designs frame it in many shapes around this). */ square?: boolean;
   onDone: (crop: PhotoCrop) => void; onCancel: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -131,8 +133,8 @@ export function PhotoCropper({ src, name, initial, busy = false, error, onDone, 
     <div className="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-[rgba(30,10,6,0.6)] p-4">
       <div role="dialog" aria-modal="true" aria-labelledby="crop-title" className="relative w-full max-w-sm animate-pop rounded-2xl bg-white p-5 shadow-2xl">
         <button type="button" className="btn btn-ghost btn-sm absolute top-3 right-3 px-2" aria-label="Cancel" disabled={busy} onClick={onCancel}><X className="h-4 w-4" /></button>
-        <h2 id="crop-title" className="pr-8 font-display text-2xl font-semibold text-maroon-900">Fit {name}’s photo</h2>
-        <p className="mt-0.5 text-sm text-muted">Drag to move. Pinch or use the slider to zoom.</p>
+        <h2 id="crop-title" className="pr-8 font-display text-2xl font-semibold text-maroon-900">{title ?? `Fit ${name}’s photo`}</h2>
+        <p className="mt-0.5 text-sm text-muted">{square ? 'Keep the face in the middle: each design frames the photo around it. Drag to move; pinch or use the slider to zoom.' : 'Drag to move. Pinch or use the slider to zoom.'}</p>
 
         <div ref={box} tabIndex={0} onKeyDown={onKey} aria-label="Photo position. Arrow keys move it, plus and minus zoom."
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
@@ -144,7 +146,7 @@ export function PhotoCropper({ src, name, initial, busy = false, error, onDone, 
             className="pointer-events-none absolute top-0 left-0 max-w-none origin-top-left"
             style={img ? { width: img.w, height: img.h, transform: `translate(${view.ox}px, ${view.oy}px) scale(${S})` } : { opacity: 0 }} />
           {/* The round frame the photo will appear in. */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full border-2 border-gold-200 shadow-[0_0_0_999px_rgba(20,8,4,0.55)]" />
+          <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${square ? 'rounded-md' : 'rounded-full'} border-2 border-gold-200 shadow-[0_0_0_999px_rgba(20,8,4,0.55)]`} />
           {failed && <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-cream">This photo can’t be shown. Please choose another.</p>}
         </div>
 

@@ -37,6 +37,9 @@ export type GuestText = Omit<GuestDict, 'faith'> & {
   longDate: (ymd: string) => string;
   /** "2026-12-10" → "Thu, 10 Dec" in this language. */
   shortDate: (ymd: string) => string;
+  /** The month's name ("February", "फ़रवरी") and the weekday's ("Sunday", "रविवार") of a date, for designs that set them apart. */
+  monthName: (ymd: string) => string;
+  weekdayName: (ymd: string) => string;
   /** "2026-12-10" → "Thu · 10 Dec · 2026" in this language. */
   heroDate: (ymd: string) => string;
 };
@@ -75,6 +78,8 @@ export function guestText(lang: LangCode = 'en', tradition: Tradition = 'hindu',
       const p = parts(ymd);
       return d.shortDate(d.daysShort[p.weekday], p.day, d.monthsShort[p.month]);
     },
+    monthName: (ymd) => (ymd ? d.months[parts(ymd).month] : ''),
+    weekdayName: (ymd) => (ymd ? d.days[parts(ymd).weekday] : ''),
     heroDate: (ymd) => {
       if (!ymd) return '';
       const p = parts(ymd);
