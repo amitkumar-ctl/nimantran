@@ -444,3 +444,8 @@
 .hero-festive:has([data-calm]) .petal { display: none; }
 .hero-festive > .animate-sway { transition: opacity 0.6s ease; }
 .hero-festive:has([data-calm]) > .animate-sway { opacity: 0; }
+
+/* Saat Phere: the sacred fire flickers. */
+.ph-fire { animation: ph-fire 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes ph-fire { 0% { scale: 1 1; } 50% { scale: .94 1.08; } 100% { scale: 1.04 .96; } }
+@media (prefers-reduced-motion: reduce) { .ph-fire { animation: none; } }

@@ -25,6 +25,16 @@ import { aangan } from './Aangan';
 import { gubbare } from './Gubbare';
 import { mithaas } from './Mithaas';
 import { swarna } from './Swarna';
+import { ank } from './Ank';
+import { dino } from './Dino';
+import { jungle } from './Jungle';
+import { akshar } from './Akshar';
+import { shaam } from './Shaam';
+import { polaroid } from './Polaroid';
+import { dost } from './Dost';
+import { khilone } from './Khilone';
+import { pari } from './Pari';
+import { phere } from './Phere';
 import { choodi } from './Choodi';
 import { jhoola } from './Jhoola';
 import { lori } from './Lori';
@@ -42,9 +52,9 @@ import { smriti } from './Smriti';
 export const STYLE_VIEWS: Record<Exclude<Layout, 'classic'>, StyleView> = {
   rajwada, bagh, patrika, mehfil, filmy, lifafa, kovil, jaali,
   warli, madhubani, phulkari, chikan, mandap, haveli, pichwai, monogram,
-  sheesh, chinar, banarasi,
+  sheesh, chinar, banarasi, phere,
   dwaar, mangal, aangan,
-  gubbare, mithaas, swarna,
+  gubbare, mithaas, swarna, ank, dino, jungle, akshar, shaam, polaroid, dost, khilone, pari,
   choodi, jhoola, lori,
   palna, kadam, katori,
   tota: totaMaina, jubilee, yaadein,

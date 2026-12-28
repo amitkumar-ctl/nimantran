@@ -14,7 +14,7 @@ type InviteLike = Record<string, unknown> & { _id: { toString(): string }; updat
 /** Mongoose document/lean object → plain serialisable InviteData. */
 type StoredPhoto = { url?: string; at?: Date | string; crop?: Partial<PhotoCrop> | null } | null;
 const FULL: PhotoCrop = { x: 0, y: 0, w: 1, h: 1 };
-/** Owner-only route for a stored photo (versioned so a new photo isn't served from cache), and its crop. */
+/** Our route for a stored photo (the family's; the cover also guests') (versioned so a new photo isn't served from cache), and its crop. */
 const photoUrl = (id: string, which: string, p?: StoredPhoto): InvitePhoto =>
   p?.url
     ? {
@@ -24,7 +24,7 @@ const photoUrl = (id: string, which: string, p?: StoredPhoto): InvitePhoto =>
     : null;
 
 export function toInviteData(doc: InviteLike): InviteData {
-  const d = doc as unknown as Omit<InviteData, 'photos' | 'song'> & { song?: { url?: string; at?: Date | string; name?: string; seconds?: number } | null; _id: { toString(): string }; updatedAt?: Date; photos?: { bride?: StoredPhoto; groom?: StoredPhoto } };
+  const d = doc as unknown as Omit<InviteData, 'photos' | 'song'> & { song?: { url?: string; at?: Date | string; name?: string; seconds?: number } | null; _id: { toString(): string }; updatedAt?: Date; photos?: { bride?: StoredPhoto; groom?: StoredPhoto; cover?: StoredPhoto } };
   return {
     id: doc._id.toString(),
     slug: d.slug,
@@ -56,6 +56,7 @@ export function toInviteData(doc: InviteLike): InviteData {
     photos: {
       bride: photoUrl(doc._id.toString(), 'bride', d.photos?.bride),
       groom: photoUrl(doc._id.toString(), 'groom', d.photos?.groom),
+      cover: photoUrl(doc._id.toString(), 'cover', d.photos?.cover),
     },
     premium: d.premium === true,
     perks: fullPerks({ premium: d.premium, createdAt: doc.createdAt }),

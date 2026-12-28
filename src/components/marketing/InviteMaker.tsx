@@ -52,7 +52,7 @@ const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
   anniversary: [{ look: 'tota', palette: 'aam' }, { look: 'jubilee', palette: 'sona' }, { look: 'yaadein', palette: 'chandan' }, { look: 'tota', palette: 'gulabi' }, { look: 'jubilee', palette: 'chandi' }, { look: 'yaadein', palette: 'gulabi' }],
   naamkaran: [{ look: 'palna', palette: 'aasmaan' }, { look: 'kadam', palette: 'kumkum' }, { look: 'katori', palette: 'neela' }, { look: 'palna', palette: 'gulabi' }, { look: 'kadam', palette: 'hara' }, { look: 'katori', palette: 'lal' }],
   'godh-bharai': [{ look: 'choodi', palette: 'gulabi' }, { look: 'jhoola', palette: 'kesar' }, { look: 'lori', palette: 'neela' }, { look: 'choodi', palette: 'hara' }, { look: 'jhoola', palette: 'pista' }, { look: 'lori', palette: 'gulabi' }],
-  birthday: [{ look: 'gubbare', palette: 'mela' }, { look: 'mithaas', palette: 'vanilla' }, { look: 'swarna', palette: 'maroon' }, { look: 'gubbare', palette: 'raat' }, { look: 'mithaas', palette: 'strawberry' }, { look: 'swarna', palette: 'emerald' }],
+  birthday: [{ look: 'ank', palette: 'sona' }, { look: 'dino', palette: 'hara' }, { look: 'gubbare', palette: 'mela' }, { look: 'jungle', palette: 'jungle' }, { look: 'akshar', palette: 'gulabi' }, { look: 'mithaas', palette: 'vanilla' }, { look: 'khilone', palette: 'gulabi' }, { look: 'pari', palette: 'gulabi' }, { look: 'dost', palette: 'jungle' }, { look: 'swarna', palette: 'maroon' }, { look: 'polaroid', palette: 'safed' }, { look: 'shaam', palette: 'ivory' }],
   'griha-pravesh': [{ look: 'dwaar', palette: 'haldi' }, { look: 'mangal', palette: 'kesar' }, { look: 'aangan', palette: 'terracotta' }, { look: 'dwaar', palette: 'neel' }, { look: 'mangal', palette: 'gulabi' }, { look: 'aangan', palette: 'neela' }],
 };
 const QUICK_LANGS: LangCode[] = ['hi', 'en', 'ta', 'bn', 'gu', 'pa', 'mr', 'te'];
@@ -70,6 +70,8 @@ export function InviteMaker() {
   const [p1, setP1] = useState('Ananya');
   const [p2, setP2] = useState('Aarav');
   const [lang, setLang] = useState<LangCode>('hi');
+  // A birthday's age ('' = the look's own sample age).
+  const [age, setAge] = useState('');
   const [look, setLook] = useState(0);
   const [touched, setTouched] = useState(false);
 
@@ -86,10 +88,11 @@ export function InviteMaker() {
   const invite = useMemo(() => {
     const base = { ...sampleInvite(theme), partner1: p1.trim() || 'Ananya', partner2: singleName(occasion) ? '' : p2.trim() || 'Aarav', guestLang: lang };
     if (occasion === 'wedding') return { ...base, occasion };
+    const turning = occasion === 'birthday' && age.trim() ? { age: Math.max(0, Math.min(125, Math.round(Number(age)))) } : {};
     // Another occasion: the language's usual name for it on top, its ceremony and a meal.
     const name = occasionLang(occasion, lang).names[0];
-    return { ...base, occasion, blessing: name.top, message: occasionMessage(occasion, lang), events: occasionEvents(occasion, lang, name.event, base.weddingDate) };
-  }, [theme, p1, p2, lang, occasion]);
+    return { ...base, ...turning, occasion, blessing: name.top, message: occasionMessage(occasion, lang), events: occasionEvents(occasion, lang, name.event, base.weddingDate) };
+  }, [theme, p1, p2, lang, occasion, age]);
   const design = getTemplate(theme);
   // The occasion is chosen here, so Start your invite skips that question.
   const start = `/signup?next=${encodeURIComponent(`/dashboard?template=${theme}&occasion=${occasion}`)}`;
@@ -114,8 +117,15 @@ export function InviteMaker() {
 
       <div className="card max-w-xl self-start p-5 [grid-area:form] lg:mt-7" onPointerDown={touch} onKeyDown={touch}>
           <p id="maker-names" className="text-sm font-semibold text-muted">{occasion === 'birthday' ? 'Whose birthday' : occasion === 'naamkaran' ? 'Baby’s name' : occasion === 'shradhanjali' ? 'In memory of' : 'Your names'}</p>
-          <div className={`mt-1.5 grid items-center gap-2.5 ${singleName(occasion) ? 'grid-cols-1' : 'grid-cols-[1fr_auto_1fr]'}`} role="group" aria-labelledby="maker-names">
+          <div className={`mt-1.5 grid items-center gap-2.5 ${occasion === 'birthday' ? 'grid-cols-[1fr_auto]' : singleName(occasion) ? 'grid-cols-1' : 'grid-cols-[1fr_auto_1fr]'}`} role="group" aria-labelledby="maker-names">
             <input value={p1} onChange={(e) => setP1(e.target.value)} maxLength={24} aria-label="First name" className="input" />
+            {/* A birthday: the age they're turning, drawn big on the invite. */}
+            {occasion === 'birthday' && (
+              <label className="flex items-center gap-2 text-sm font-semibold text-muted">Turning
+                <input type="number" inputMode="numeric" min={0} max={125} value={age} placeholder="1" onChange={(e) => setAge(e.target.value)} aria-label="Turning (age)"
+                  className="input w-20 text-center font-display text-2xl font-semibold text-maroon-900" />
+              </label>
+            )}
             {/* A birthday has one name. */}
             {!singleName(occasion) && <>
               <span className="font-script text-3xl text-gold" aria-hidden="true">&amp;</span>
