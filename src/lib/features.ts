@@ -225,7 +225,7 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
   'godh-bharai-invitation': {
     name: 'Godh Bharai invitation',
     title: 'Godh Bharai & Baby Shower Invitation Online, in 14 Languages',
-    description: 'Make a godh bharai or baby shower invitation online: Seemantham, Valaikaapu, Dohale Jevan, Simant or Sadh, in 14 Indian languages. Designs with bangles, a flower swing or a lullaby moon, with replies, a map and a video for WhatsApp.',
+    description: 'Make a godh bharai or baby shower invitation online: Seemantham, Valaikaapu, Dohale Jevan, Simant or Sadh, in 14 Indian languages. Animated painted designs where the parents-to-be blink and smile, with replies, a map and a video for WhatsApp.',
     h1: 'Godh Bharai and baby shower invitations',
     lede: 'An invitation to bless the mother-to-be, called what your family calls it: Godh Bharai, Seemantham, Valaikaapu, Dohale Jevan, Simant, Sadh or Baby Shower. Designs drawn for the day, in the language your family reads.',
     cta: 'Make your godh bharai invite',
@@ -236,11 +236,11 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
     ],
     getTitle: 'What you get',
     points: [
-      'Three looks drawn for the day: glass bangles fanned like a rainbow, a flower swing, and a lullaby moon with twinkling stars',
+      'Animated painted scenes: the parents-to-be blink and smile as garlands sway, diyas flicker and petals fall, under rose arches, by the sea or in a temple courtyard',
       'The ceremony and a lunch, each with its time; add more functions if you like',
       'Wording in 14 Indian languages, with the name your family uses',
       'Bangles pressed into the wax seal on every family’s envelope',
-      'A video for WhatsApp where glass bangles drop onto a stack',
+      'A video for WhatsApp: the scene leans in on the mother-to-be, then your names and each function appear',
       'Replies, guest counts and a map to the venue',
     ],
     faq: [
