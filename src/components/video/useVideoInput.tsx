@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getTemplate } from '@/lib/themes';
+import { paintingOf } from '@/lib/templates/paintings';
 import { guestTextFor, type GuestText } from '@/lib/i18n/guest';
 import { fnKind } from '@/lib/video/backdrops';
 import { getLanguage, scriptProps } from '@/lib/templates/languages';
@@ -57,7 +58,7 @@ export function videoInput(inv: InviteData, fonts: VideoFonts, photos: Photos, s
     closing: inv.rsvpEnabled !== false ? t.willYouJoin : t.f.withBlessings,
     and: t.weds,
     events: videoEvents(inv, t),
-    colors: design.colors, look: { layout: design.layout, ornament: design.ornament, frame: design.frame }, photos, fonts, sample, page, calm: inv.occasion === 'shradhanjali',
+    colors: design.colors, look: { layout: design.layout, ornament: design.ornament, frame: design.frame }, photos, fonts, sample, page, calm: inv.occasion === 'shradhanjali', painted: paintingOf(design.layout),
   };
 }
 

@@ -45,15 +45,17 @@ type LookChoice = { look: string; palette: string };
 const WEDDING_LOOKS: LookChoice[] = [
   { look: 'sheesh', palette: 'teal' }, { look: 'banarasi', palette: 'purple' }, { look: 'chinar', palette: 'autumn' },
   { look: 'haveli', palette: 'sandstone' }, { look: 'rajwada', palette: 'maroon' }, { look: 'bagh', palette: 'blush' },
+  { look: 'darshan', palette: 'ivory' }, { look: 'phere', palette: 'ivory' }, { look: 'saath', palette: 'aasmaan' }, { look: 'ishq', palette: 'sona' },
 ];
 const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
-  wedding: WEDDING_LOOKS, engagement: WEDDING_LOOKS,
-  shradhanjali: [{ look: 'jyoti', palette: 'raat' }, { look: 'pushpanjali', palette: 'shwet' }, { look: 'smriti', palette: 'ivory' }, { look: 'jyoti', palette: 'neela' }, { look: 'pushpanjali', palette: 'grey' }, { look: 'smriti', palette: 'sage' }],
+  wedding: WEDDING_LOOKS,
+  engagement: [{ look: 'wisteria', palette: 'jamuni' }, { look: 'savedate', palette: 'safed' }, ...WEDDING_LOOKS],
+  shradhanjali: [{ look: 'jyoti', palette: 'raat' }, { look: 'tiranga', palette: 'ivory' }, { look: 'pushpanjali', palette: 'shwet' }, { look: 'smriti', palette: 'ivory' }, { look: 'jyoti', palette: 'neela' }, { look: 'pushpanjali', palette: 'grey' }, { look: 'smriti', palette: 'sage' }],
   anniversary: [{ look: 'tota', palette: 'aam' }, { look: 'jubilee', palette: 'sona' }, { look: 'yaadein', palette: 'chandan' }, { look: 'tota', palette: 'gulabi' }, { look: 'jubilee', palette: 'chandi' }, { look: 'yaadein', palette: 'gulabi' }],
   naamkaran: [{ look: 'palna', palette: 'aasmaan' }, { look: 'kadam', palette: 'kumkum' }, { look: 'katori', palette: 'neela' }, { look: 'palna', palette: 'gulabi' }, { look: 'kadam', palette: 'hara' }, { look: 'katori', palette: 'lal' }],
-  'godh-bharai': [{ look: 'choodi', palette: 'gulabi' }, { look: 'jhoola', palette: 'kesar' }, { look: 'lori', palette: 'neela' }, { look: 'choodi', palette: 'hara' }, { look: 'jhoola', palette: 'pista' }, { look: 'lori', palette: 'gulabi' }],
+  'godh-bharai': [{ look: 'roop', palette: 'ivory' }, { look: 'dulaar', palette: 'maroon' }, { look: 'kanchi', palette: 'maroon' }, { look: 'komal', palette: 'rani' }, { look: 'jodi', palette: 'plum' }, { look: 'hariyali', palette: 'hara' }, { look: 'seemant', palette: 'peach' }, { look: 'hamsafar', palette: 'gulabi' }, { look: 'mamta', palette: 'laal' }, { look: 'choodi', palette: 'gulabi' }, { look: 'jhoola', palette: 'kesar' }, { look: 'lori', palette: 'neela' }, { look: 'choodi', palette: 'hara' }, { look: 'jhoola', palette: 'pista' }, { look: 'lori', palette: 'gulabi' }],
   birthday: [{ look: 'ank', palette: 'sona' }, { look: 'dino', palette: 'hara' }, { look: 'gubbare', palette: 'mela' }, { look: 'jungle', palette: 'jungle' }, { look: 'akshar', palette: 'gulabi' }, { look: 'mithaas', palette: 'vanilla' }, { look: 'khilone', palette: 'gulabi' }, { look: 'pari', palette: 'gulabi' }, { look: 'dost', palette: 'jungle' }, { look: 'swarna', palette: 'maroon' }, { look: 'polaroid', palette: 'safed' }, { look: 'shaam', palette: 'ivory' }],
-  'griha-pravesh': [{ look: 'dwaar', palette: 'haldi' }, { look: 'mangal', palette: 'kesar' }, { look: 'aangan', palette: 'terracotta' }, { look: 'dwaar', palette: 'neel' }, { look: 'mangal', palette: 'gulabi' }, { look: 'aangan', palette: 'neela' }],
+  'griha-pravesh': [{ look: 'genda', palette: 'genda' }, { look: 'sweethome', palette: 'pastel' }, { look: 'katha', palette: 'ivory' }, { look: 'vandana', palette: 'sona' }, { look: 'dwaar', palette: 'haldi' }, { look: 'mangal', palette: 'kesar' }, { look: 'aangan', palette: 'terracotta' }, { look: 'dwaar', palette: 'neel' }, { look: 'mangal', palette: 'gulabi' }, { look: 'aangan', palette: 'neela' }],
 };
 const QUICK_LANGS: LangCode[] = ['hi', 'en', 'ta', 'bn', 'gu', 'pa', 'mr', 'te'];
 const EVERY_MS = 3600;

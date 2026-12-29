@@ -101,7 +101,7 @@ export type TemplateFilters = {
 
 /** Whether a design is offered for an occasion: occasion looks only for theirs, every other design for weddings and engagements. */
 export const forOccasion = (t: TemplateInfo, occasion: Occasion = 'wedding') =>
-  (t.occasion ?? null) === (occasion === 'wedding' || occasion === 'engagement' ? null : occasion);
+  occasion === 'engagement' ? !t.occasion || t.occasion === 'engagement' : (t.occasion ?? null) === (occasion === 'wedding' ? null : occasion);
 
 /** Extra spellings people type, mapped onto words in our tags. */
 const SYNONYMS: Record<string, string[]> = {

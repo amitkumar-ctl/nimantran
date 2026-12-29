@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# Painted design clips and pictures live in the Blob store (scripts/upload-designs.mjs), not in the code
+/public/designs/

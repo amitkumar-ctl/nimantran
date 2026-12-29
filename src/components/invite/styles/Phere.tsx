@@ -66,7 +66,7 @@ function Fire({ x, y }: { x: number; y: number }) {
 }
 
 /** A line-drawn Ganesha: crown, ears, the curling trunk, one tusk. */
-function Ganesha({ x, y, s = 1, col }: { x: number; y: number; s?: number; col: string }) {
+export function Ganesha({ x, y, s = 1, col }: { x: number; y: number; s?: number; col: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} fill="none" stroke={col} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M-8 -22L0 -34L8 -22Z" /><path d="M-12 -20H12" />
@@ -79,7 +79,7 @@ function Ganesha({ x, y, s = 1, col }: { x: number; y: number; s?: number; col: 
   );
 }
 
-function Banana({ x, y, flip = false, s = 1 }: { x: number; y: number; flip?: boolean; s?: number }) {
+export function Banana({ x, y, flip = false, s = 1 }: { x: number; y: number; flip?: boolean; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
       {[[-30, 0], [10, 70], [-10, 150]].map(([a, dy], i) => (
