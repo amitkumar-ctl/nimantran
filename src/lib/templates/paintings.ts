@@ -33,6 +33,10 @@ export const PAINTINGS: Partial<Record<Layout, Painting>> = {
   ghanti: at('ghanti', 864, 1152, [0.5, 0.52]),
   gulaab: at('gulaab', 864, 1152, [0.5, 0.55]),
   utsav: at('utsav', 1152, 864, [0.42, 0.45]),
+  kaanch: at('kaanch', 864, 1152, [0.5, 0.56]),
+  sahil: at('sahil', 864, 1152, [0.5, 0.52]),
+  saanjh: at('saanjh', 864, 1152, [0.5, 0.56]),
+  mehrab: at('mehrab', 864, 1152, [0.5, 0.52]),
 };
 
 export const paintingOf = (layout: Layout): Painting | undefined => PAINTINGS[layout];

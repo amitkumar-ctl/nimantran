@@ -12,7 +12,9 @@ import { CardText } from './scenery';
  * colour below it, in any language. The video invite plays the same scene.
  *   Dulaar (the couple on a swing, the grandmother feeding them); Roop, Hariyali,
  *   Chandni and Komal (one garden scene, four outfits); Neelam, Kanchi, Jodi,
- *   Ghanti, Gulaab, Utsav.
+ *   Ghanti, Gulaab, Utsav; Kaanch, Sahil and Saanjh (the parents-to-be together
+ *   in a glasshouse, by the sea, and on the beach at sunset); Mehrab (in a
+ *   courtyard of terracotta arches and olive trees).
  */
 
 /** How much of the phone screen the picture takes, top down (the panel starts a little above its foot). */
@@ -67,3 +69,7 @@ export const jodi = painted('jodi');
 export const ghanti = painted('ghanti');
 export const gulaab = painted('gulaab');
 export const utsav = painted('utsav');
+export const kaanch = painted('kaanch');
+export const sahil = painted('sahil');
+export const saanjh = painted('saanjh');
+export const mehrab = painted('mehrab');
