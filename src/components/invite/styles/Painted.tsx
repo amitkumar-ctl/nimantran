@@ -14,7 +14,8 @@ import { CardText } from './scenery';
  *   Chandni and Komal (one garden scene, four outfits); Neelam, Kanchi, Jodi,
  *   Ghanti, Gulaab, Utsav; Kaanch, Sahil and Saanjh (the parents-to-be together
  *   in a glasshouse, by the sea, and on the beach at sunset); Mehrab (in a
- *   courtyard of terracotta arches and olive trees).
+ *   courtyard of terracotta arches and olive trees); Noor, Mallige and Jashan
+ *   (a Muslim, a South Indian and a Sikh couple under the same arch of roses).
  */
 
 /** How much of the phone screen the picture takes, top down (the panel starts a little above its foot). */
@@ -73,3 +74,6 @@ export const kaanch = painted('kaanch');
 export const sahil = painted('sahil');
 export const saanjh = painted('saanjh');
 export const mehrab = painted('mehrab');
+export const noor = painted('noor');
+export const mallige = painted('mallige');
+export const jashan = painted('jashan');
