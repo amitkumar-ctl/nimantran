@@ -806,9 +806,9 @@ export const STYLES: StyleInfo[] = [
   // ── Shradhanjali looks: calm and still, offered only for that occasion, in every tradition ──
   {
     id: 'dulaar', name: 'Dulaar', tagline: 'The couple on a flower swing, the grandmother feeding them', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be on a swing under marigold and rose garlands, the grandmother feeding them sweets. They blink and smile, the swing sways, the diyas flicker and petals fall; your words sit on a panel of colour beneath.',
+    description: 'The parents-to-be on a swing under marigold and rose garlands, the grandmother feeding them sweets. Your words sit on a panel of colour beneath.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'swing', 'jhoola', 'couple', 'grandmother', 'family', 'marigold', 'pergola'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'swing', 'jhoola', 'couple', 'grandmother', 'family', 'marigold', 'pergola'],
     cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
     palettes: [
       pal('maroon', 'Maroon & Gold', 'Red', true, ['maroon', 'gold', 'red'], { heroFrom: '#6a1426', heroVia: '#5a1020', heroTo: '#4a0c1e', heroText: '#fff6e6', accent: '#f1c45a', primary: '#8a1a2a', heading: '#4a0c1e', surface: '#fbf4ec', chip: 'rgba(74,12,30,.06)', alt: '#e9a6b4', deep: '#2a0610' }),
@@ -819,9 +819,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'roop', name: 'Roop', tagline: 'A champagne silk gown under an arch of roses', occasion: 'godh-bharai',
-    description: 'An animated scene: the mother-to-be in a champagne silk gown on a cream armchair under an arch of roses and pampas. She blinks and smiles, lantern candles flicker and petals fall; your words sit on a panel of colour beneath.',
+    description: 'The mother-to-be in a champagne silk gown on a cream armchair under an arch of roses and pampas. Your words sit on a panel of colour beneath.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'arch', 'pampas', 'roses', 'garden', 'pastel', 'gown', 'silk', 'champagne', 'beige', 'western'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'arch', 'pampas', 'roses', 'garden', 'pastel', 'gown', 'silk', 'champagne', 'beige', 'western'],
     cultures: '*',
     palettes: [
       pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
@@ -832,9 +832,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'hariyali', name: 'Hariyali', tagline: 'A sage-green dress in a garden of roses', occasion: 'godh-bharai',
-    description: 'An animated scene: the mother-to-be in a flowing sage-green dress on a cane chair under an arch of roses and pampas. She blinks and smiles, lantern candles flicker and petals fall; your words sit on a panel of colour beneath.',
+    description: 'The mother-to-be in a flowing sage-green dress on a cane chair under an arch of roses and pampas. Your words sit on a panel of colour beneath.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'arch', 'pampas', 'roses', 'garden', 'pastel', 'green', 'sage', 'dress', 'cane chair'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'arch', 'pampas', 'roses', 'garden', 'pastel', 'green', 'sage', 'dress', 'cane chair'],
     cultures: '*',
     palettes: [
       pal('hara', 'Emerald & Gold', 'Green', true, ['emerald', 'green', 'gold'], { heroFrom: '#1e4a36', heroVia: '#18402e', heroTo: '#143826', heroText: '#f4fbf6', accent: '#f1d27a', primary: '#2a6a4a', heading: '#143826', surface: '#f5faf6', chip: 'rgba(20,56,38,.06)', alt: '#a8d8b8', deep: '#0a2016' }),
@@ -845,9 +845,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'chandni', name: 'Chandni', tagline: 'A cream suit, roses and candlelight', occasion: 'godh-bharai',
-    description: 'An animated scene: the mother-to-be in a cream trouser suit on a velvet armchair under an arch of roses and pampas. She blinks and smiles, lantern candles flicker and petals fall; your words sit on a panel of colour beneath.',
+    description: 'The mother-to-be in a cream trouser suit on a velvet armchair under an arch of roses and pampas. Your words sit on a panel of colour beneath.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'arch', 'pampas', 'roses', 'garden', 'pastel', 'cream', 'white', 'suit', 'trouser suit', 'chic'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'arch', 'pampas', 'roses', 'garden', 'pastel', 'cream', 'white', 'suit', 'trouser suit', 'chic'],
     cultures: '*',
     palettes: [
       pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
@@ -858,9 +858,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'komal', name: 'Komal', tagline: 'A blush-pink dress under an arch of roses', occasion: 'godh-bharai',
-    description: 'An animated scene: the mother-to-be in a ruffled blush-pink dress on a tufted armchair under an arch of roses and pampas. She blinks and smiles, lantern candles flicker and petals fall; your words sit on a panel of colour beneath.',
+    description: 'The mother-to-be in a ruffled blush-pink dress on a tufted armchair under an arch of roses and pampas. Your words sit on a panel of colour beneath.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'arch', 'pampas', 'roses', 'garden', 'pastel', 'pink', 'blush', 'dress', 'ruffles'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'arch', 'pampas', 'roses', 'garden', 'pastel', 'pink', 'blush', 'dress', 'ruffles'],
     cultures: '*',
     palettes: [
       pal('rani', 'Rani & Gold', 'Pink', true, ['rani', 'pink', 'magenta', 'gold'], { heroFrom: '#7a1450', heroVia: '#6a0e46', heroTo: '#600e3a', heroText: '#fff4f8', accent: '#f6d47a', primary: '#a8206a', heading: '#600e3a', surface: '#fdf4f8', chip: 'rgba(96,14,58,.06)', alt: '#f2a8c8', deep: '#34061e' }),
@@ -871,9 +871,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'neelam', name: 'Neelam', tagline: 'A powder-blue lehenga under a rose pergola', occasion: 'godh-bharai',
-    description: 'An animated scene: the mother-to-be in a powder-blue lehenga on a carved sofa under a rose and marigold pergola, blinking and smiling, the garlands swaying, candles flickering, a flower rangoli at her feet.',
+    description: 'The mother-to-be in a powder-blue lehenga on a carved sofa under a rose and marigold pergola, candles lit and a flower rangoli at her feet.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'lehenga', 'blue', 'pergola', 'roses', 'marigold', 'rangoli', 'modern'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'lehenga', 'blue', 'pergola', 'roses', 'marigold', 'rangoli', 'modern'],
     cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
     palettes: [
       pal('navy', 'Midnight & Gold', 'Blue & teal', true, ['navy', 'blue', 'midnight', 'gold'], { heroFrom: '#243a60', heroVia: '#1e3254', heroTo: '#1a2c4a', heroText: '#f6f8ff', accent: '#f2d79a', primary: '#2a4a7a', heading: '#1a2c4a', surface: '#f5f7fb', chip: 'rgba(26,44,74,.06)', alt: '#a8c0e0', deep: '#0e1830' }),
@@ -884,9 +884,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'kanchi', name: 'Kanchi', tagline: 'A yellow silk saree, brass lamps and jasmine', occasion: 'godh-bharai',
-    description: 'An animated scene: the mother-to-be in a turmeric-yellow silk saree on a carved chair, marigold and jasmine wound round the posts, brass lamps glowing, a rangoli of petals at her feet. Made for valaikaapu and seemantham.',
+    description: 'The mother-to-be in a turmeric-yellow silk saree on a carved chair, marigold and jasmine wound round the posts, brass lamps glowing, a rangoli of petals at her feet. Made for valaikaapu and seemantham.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'saree', 'silk', 'kanjivaram', 'yellow', 'south indian', 'brass lamps', 'jasmine', 'rangoli', 'traditional'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'saree', 'silk', 'kanjivaram', 'yellow', 'south indian', 'brass lamps', 'jasmine', 'rangoli', 'traditional'],
     cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
     palettes: [
       pal('maroon', 'Maroon & Gold', 'Red', true, ['maroon', 'gold', 'red'], { heroFrom: '#6a1426', heroVia: '#5a1020', heroTo: '#4a0c1e', heroText: '#fff6e6', accent: '#f1c45a', primary: '#8a1a2a', heading: '#4a0c1e', surface: '#fbf4ec', chip: 'rgba(74,12,30,.06)', alt: '#e9a6b4', deep: '#2a0610' }),
@@ -897,9 +897,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'jodi', name: 'Jodi', tagline: 'The parents-to-be together on a swing', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be close together on a wooden swing, hands on the bump, under fairy lights and marigold strands; they blink and smile as the swing sways and diyas flicker round the rangoli.',
+    description: 'The parents-to-be close together on a wooden swing, hands on the bump, under fairy lights and marigold strands.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'couple', 'swing', 'jhoola', 'parents to be', 'fairy lights', 'marigold', 'diyas', 'rangoli'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'couple', 'swing', 'jhoola', 'parents to be', 'fairy lights', 'marigold', 'diyas', 'rangoli'],
     cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
     palettes: [
       pal('plum', 'Plum & Gold', 'Purple', true, ['plum', 'purple', 'gold'], { heroFrom: '#5a1e5c', heroVia: '#4a1650', heroTo: '#3e1240', heroText: '#fff4f8', accent: '#f3cf7a', primary: '#7a2a7a', heading: '#3e1240', surface: '#fbf5fa', chip: 'rgba(62,18,64,.06)', alt: '#e8b0d8', deep: '#22082a' }),
@@ -910,9 +910,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'ghanti', name: 'Ghanti', tagline: 'A rani-pink silk saree under ringing temple bells', occasion: 'godh-bharai',
-    description: 'An animated scene: the mother-to-be in a rani-pink silk saree on a carved chair, temple bells swinging from the marigold pergola, brass lamps lit, sweets and fruit around a flower rangoli.',
+    description: 'The mother-to-be in a rani-pink silk saree on a carved chair, temple bells hanging from the marigold pergola, brass lamps lit, sweets and fruit around a flower rangoli.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'saree', 'silk', 'pink', 'rani', 'bells', 'temple bells', 'brass lamps', 'rangoli', 'traditional'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'saree', 'silk', 'pink', 'rani', 'bells', 'temple bells', 'brass lamps', 'rangoli', 'traditional'],
     cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
     palettes: [
       pal('rani', 'Rani & Gold', 'Pink', true, ['rani', 'pink', 'magenta', 'gold'], { heroFrom: '#7a1450', heroVia: '#6a0e46', heroTo: '#600e3a', heroText: '#fff4f8', accent: '#f6d47a', primary: '#a8206a', heading: '#600e3a', surface: '#fdf4f8', chip: 'rgba(96,14,58,.06)', alt: '#f2a8c8', deep: '#34061e' }),
@@ -923,9 +923,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'gulaab', name: 'Gulaab', tagline: 'A peach lehenga, roses and candlelight', occasion: 'godh-bharai',
-    description: 'An animated scene: the mother-to-be in a peach embroidered lehenga on a gilded armchair, roses spilling from the pergola, lantern candles flickering, the cake waiting, petals falling round a flower rangoli.',
+    description: 'The mother-to-be in a peach embroidered lehenga on a gilded armchair, roses spilling from the pergola, lantern candles lit, the cake waiting, petals round a flower rangoli.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'lehenga', 'peach', 'roses', 'candles', 'lanterns', 'pergola', 'modern', 'pastel', 'gulab'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'lehenga', 'peach', 'roses', 'candles', 'lanterns', 'pergola', 'modern', 'pastel', 'gulab'],
     cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
     palettes: [
       pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
@@ -936,9 +936,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'utsav', name: 'Utsav', tagline: 'The whole family in a decorated courtyard', occasion: 'godh-bharai',
-    description: 'An animated scene: the whole family gathered in a courtyard of marigold strands, the grandmother blessing the mother-to-be, the father beside her, a little girl clapping, the pandit at the havan as its smoke curls up.',
+    description: 'The whole family gathered in a courtyard of marigold strands, the grandmother blessing the mother-to-be, the father beside her, a little girl clapping, the pandit at the havan.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai, baby showers, seemantham and valaikaapu',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'family', 'courtyard', 'grandmother', 'havan', 'puja', 'pandit', 'children', 'marigold', 'traditional', 'gifts'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'illustrated', 'cartoon', 'anime', 'video', 'family', 'courtyard', 'grandmother', 'havan', 'puja', 'pandit', 'children', 'marigold', 'traditional', 'gifts'],
     cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
     palettes: [
       pal('maroon', 'Maroon & Gold', 'Red', true, ['maroon', 'gold', 'red'], { heroFrom: '#6a1426', heroVia: '#5a1020', heroTo: '#4a0c1e', heroText: '#fff6e6', accent: '#f1c45a', primary: '#8a1a2a', heading: '#4a0c1e', surface: '#fbf4ec', chip: 'rgba(74,12,30,.06)', alt: '#e9a6b4', deep: '#2a0610' }),
@@ -949,9 +949,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'kaanch', name: 'Kaanch', tagline: 'The parents-to-be in a glasshouse of roses', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be close together on a cream sofa in a glasshouse hung with roses, lanterns swinging overhead. They blink and smile, the candles flicker and petals fall; your words sit on a panel of colour beneath.',
+    description: 'The parents-to-be close together on a cream sofa in a glasshouse hung with roses, lanterns hanging overhead. Your words sit on a panel of colour beneath.',
     category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Baby showers and godh bharai, modern',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'parents to be', 'couple', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'pampas', 'roses', 'pastel', 'glasshouse', 'conservatory', 'lanterns', 'sofa', 'garden'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'parents to be', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'pampas', 'roses', 'pastel', 'glasshouse', 'conservatory', 'lanterns', 'sofa', 'garden'],
     cultures: '*',
     palettes: [
       pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
@@ -962,9 +962,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'sahil', name: 'Sahil', tagline: 'The parents-to-be by the sea, under macramé', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be on a cane sofa on the sand, under a driftwood arch of macramé and roses, the sea rolling behind them. They blink and smile, the macramé sways and petals fall.',
+    description: 'The parents-to-be on a cane sofa on the sand, under a driftwood arch of macramé and roses, the sea behind them.',
     category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Baby showers and godh bharai, modern',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'parents to be', 'couple', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'pampas', 'roses', 'pastel', 'beach', 'sea', 'boho', 'macrame', 'destination', 'cane sofa'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'parents to be', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'pampas', 'roses', 'pastel', 'beach', 'sea', 'boho', 'macrame', 'destination', 'cane sofa'],
     cultures: '*',
     palettes: [
       pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
@@ -975,9 +975,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'saanjh', name: 'Saanjh', tagline: 'The parents-to-be on the beach at sunset', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be on a cream sofa on the beach at sunset, under an arch of roses and peach drapes, the waves rolling in. They blink and smile, the drapes stir and the lantern candles flicker.',
+    description: 'The parents-to-be on a cream sofa on the beach at sunset, under an arch of roses and peach drapes, the waves behind them.',
     category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Baby showers and godh bharai, modern',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'parents to be', 'couple', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'pampas', 'roses', 'pastel', 'beach', 'sunset', 'sea', 'peach', 'destination', 'lanterns'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'parents to be', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'pampas', 'roses', 'pastel', 'beach', 'sunset', 'sea', 'peach', 'destination', 'lanterns'],
     cultures: '*',
     palettes: [
       pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
@@ -988,9 +988,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'mehrab', name: 'Mehrab', tagline: 'The parents-to-be in a courtyard of arches', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be on a cane sofa in a sunlit courtyard of terracotta arches and olive trees, under an arch of roses and pampas strung with fairy lights. They blink and smile, the lights twinkle and petals fall.',
+    description: 'The parents-to-be on a cane sofa in a sunlit courtyard of terracotta arches and olive trees, under an arch of roses and pampas strung with fairy lights.',
     category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Baby showers and godh bharai, modern',
-    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'parents to be', 'couple', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'pampas', 'roses', 'pastel', 'courtyard', 'arches', 'olive trees', 'terracotta', 'fairy lights', 'cane sofa', 'boho'],
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'parents to be', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'modern', 'pampas', 'roses', 'pastel', 'courtyard', 'arches', 'olive trees', 'terracotta', 'fairy lights', 'cane sofa', 'boho'],
     cultures: '*',
     palettes: [
       pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
@@ -1001,9 +1001,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'noor', name: 'Noor', tagline: 'The parents-to-be under an arch of roses, she in a blush hijab', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be on a gilded sofa in a garden under an arch of roses and pampas, she in a blush hijab and embroidered sharara, he in an ivory sherwani. They blink and smile, the candles flicker and petals fall.',
+    description: 'The parents-to-be on a gilded sofa in a garden under an arch of roses and pampas, she in a blush hijab and embroidered sharara, he in an ivory sherwani.',
     category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Baby showers and godh bharai for Muslim families',
-    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'couple', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'muslim', 'hijab', 'sharara', 'sherwani', 'garden', 'lanterns', 'modern'],
+    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'muslim', 'hijab', 'sharara', 'sherwani', 'garden', 'lanterns', 'modern'],
     cultures: ['muslim', 'nikah', 'bengali-muslim', 'kerala-muslim', 'modern'],
     palettes: [
       pal('rani', 'Rani & Gold', 'Pink', true, ['rani', 'pink', 'magenta', 'gold'], { heroFrom: '#7a1450', heroVia: '#6a0e46', heroTo: '#600e3a', heroText: '#fff4f8', accent: '#f6d47a', primary: '#a8206a', heading: '#600e3a', surface: '#fdf4f8', chip: 'rgba(96,14,58,.06)', alt: '#f2a8c8', deep: '#34061e' }),
@@ -1014,9 +1014,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'mallige', name: 'Mallige', tagline: 'The parents-to-be in silk, jasmine and marigolds', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be on a carved sofa in a temple courtyard, she in a blush silk saree with jasmine in her braid, marigold strands swaying around them, diyas flickering round a flower rangoli.',
+    description: 'The parents-to-be on a carved sofa in a temple courtyard, she in a blush silk saree with jasmine in her braid, marigold strands around them, diyas lit round a flower rangoli.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Seemantham, valaikaapu and godh bharai, South Indian',
-    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'couple', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'south indian', 'silk saree', 'jasmine', 'mallige', 'marigold', 'diyas', 'rangoli', 'seemantham', 'valaikaapu', 'traditional'],
+    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'south indian', 'silk saree', 'jasmine', 'mallige', 'marigold', 'diyas', 'rangoli', 'seemantham', 'valaikaapu', 'traditional'],
     cultures: ['tamil', 'telugu', 'kannada', 'malayali', 'southern', 'hindu', 'modern'],
     palettes: [
       pal('rani', 'Rani & Gold', 'Pink', true, ['rani', 'pink', 'magenta', 'gold'], { heroFrom: '#7a1450', heroVia: '#6a0e46', heroTo: '#600e3a', heroText: '#fff4f8', accent: '#f6d47a', primary: '#a8206a', heading: '#600e3a', surface: '#fdf4f8', chip: 'rgba(96,14,58,.06)', alt: '#f2a8c8', deep: '#34061e' }),
@@ -1027,9 +1027,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'jashan', name: 'Jashan', tagline: 'The parents-to-be under roses and marigolds, he in a turban', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be on a cream sofa in a courtyard, under an arch of roses, pampas and marigolds, he in an ivory turban and kurta, she in a blush lehenga. They blink and smile as the lanterns flicker and petals fall.',
+    description: 'The parents-to-be on a cream sofa in a courtyard, under an arch of roses, pampas and marigolds, he in an ivory turban and kurta, she in a blush lehenga.',
     category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Godh bharai and baby showers for Sikh and Punjabi families',
-    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'couple', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'sikh', 'punjabi', 'turban', 'pagri', 'lehenga', 'marigold', 'lanterns', 'courtyard'],
+    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'sikh', 'punjabi', 'turban', 'pagri', 'lehenga', 'marigold', 'lanterns', 'courtyard'],
     cultures: ['punjabi', 'modern'],
     palettes: [
       pal('rani', 'Rani & Gold', 'Pink', true, ['rani', 'pink', 'magenta', 'gold'], { heroFrom: '#7a1450', heroVia: '#6a0e46', heroTo: '#600e3a', heroText: '#fff4f8', accent: '#f6d47a', primary: '#a8206a', heading: '#600e3a', surface: '#fdf4f8', chip: 'rgba(96,14,58,.06)', alt: '#f2a8c8', deep: '#34061e' }),
@@ -1040,9 +1040,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'sitara', name: 'Sitara', tagline: 'The parents-to-be in a glasshouse, she in round glasses', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be on a cream sofa in a glasshouse hung with roses and swinging lanterns, she in a blush dress and round glasses, he in a sage suit. They blink and smile as the candles flicker and petals fall.',
+    description: 'The parents-to-be on a cream sofa in a glasshouse hung with roses and lanterns, she in a blush dress and round glasses, he in a sage suit.',
     category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Baby showers and godh bharai, modern',
-    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'couple', 'glasshouse', 'glasses', 'lanterns', 'modern', 'sofa'],
+    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'couple', 'glasshouse', 'glasses', 'lanterns', 'modern', 'sofa'],
     cultures: '*',
     palettes: [
       pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
@@ -1050,9 +1050,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'kutumb', name: 'Kutumb', tagline: 'The whole family gathered in a South Indian courtyard', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be on a carved sofa in a tiled courtyard, both grandmothers and grandfathers and a brother around them, brass lamps lit and a flower rangoli at their feet. Everyone blinks, nods and smiles.',
+    description: 'The parents-to-be on a carved sofa in a tiled courtyard, both grandmothers and grandfathers and a brother around them, brass lamps lit and a flower rangoli at their feet.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Seemantham, valaikaapu and godh bharai with the whole family',
-    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'family', 'grandparents', 'south indian', 'kerala', 'courtyard', 'brass lamps', 'rangoli', 'silk saree', 'traditional', 'seemantham', 'valaikaapu'],
+    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'family', 'grandparents', 'south indian', 'kerala', 'courtyard', 'brass lamps', 'rangoli', 'silk saree', 'traditional', 'seemantham', 'valaikaapu'],
     cultures: ['tamil', 'telugu', 'kannada', 'malayali', 'southern', 'hindu', 'modern'],
     palettes: [
       pal('maroon', 'Maroon & Gold', 'Red', true, ['maroon', 'gold', 'red'], { heroFrom: '#6a1426', heroVia: '#5a1020', heroTo: '#4a0c1e', heroText: '#fff6e6', accent: '#f1c45a', primary: '#8a1a2a', heading: '#4a0c1e', surface: '#fbf4ec', chip: 'rgba(74,12,30,.06)', alt: '#e9a6b4', deep: '#2a0610' }),
@@ -1060,9 +1060,9 @@ export const STYLES: StyleInfo[] = [
   },
   {
     id: 'parivaar', name: 'Parivaar', tagline: 'The whole family in a garden, a little sister beside her', occasion: 'godh-bharai',
-    description: 'An animated scene: the parents-to-be in a garden under an arch of roses and pampas, the grandparents seated and standing around them and a little girl at her side. Everyone blinks, nods and smiles as the lanterns flicker and petals fall.',
+    description: 'The parents-to-be in a garden under an arch of roses and pampas, the grandparents seated and standing around them and a little girl at her side.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers with the whole family',
-    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'family', 'grandparents', 'children', 'garden', 'lanterns', 'traditional'],
+    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'family', 'grandparents', 'children', 'garden', 'lanterns', 'traditional'],
     cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
     palettes: [
       pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
@@ -1128,7 +1128,7 @@ export const getStyle = (id: string) => STYLE_BY_ID.get(id as StyleLayout);
 /**
  * Looks no longer offered: hidden from every list, search and picker, but still
  * drawn for invites already made with them. (The godh bharai keeps only its
- * animated painted designs.)
+ * painted designs.)
  */
 export const RETIRED_LOOKS: ReadonlySet<string> = new Set(['seemant', 'mamta', 'hamsafar', 'choodi', 'jhoola', 'lori']);
 

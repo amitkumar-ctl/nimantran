@@ -1,16 +1,14 @@
 import type { Layout } from './types';
 
 /**
- * Painted designs: a picture with a short animated clip made from it (blinks,
- * nods, swaying garlands, flickering diyas, falling petals; no words), played
- * on a loop at the top of the invite, with the family's own words below.
- * The video invite uses the same clip, then the words on a panel. The files
- * live in the Blob store (scripts/upload-designs.mjs), served by /api/designs.
- * Roop, Hariyali, Chandni and Komal are one garden scene in four outfits.
+ * Painted designs: an illustrated scene at the top of the invite, with the
+ * family's own words below. The video invite leans in on the same picture,
+ * then the words come on a panel. The pictures live in the Blob store
+ * (scripts/upload-designs.mjs), served by /api/designs.
  */
 export type Painting = {
-  /** The looping clip (H.264, no sound) and its still picture. */
-  clip: string; poster: string; thumb: string;
+  /** The picture, and its small marked thumbnail. */
+  poster: string; thumb: string;
   /** The picture's size in pixels. */
   w: number; h: number;
   /** Where the video invite's camera leans in, as fractions of the picture (the mother-to-be). */
@@ -18,7 +16,7 @@ export type Painting = {
 };
 
 const at = (id: string, w: number, h: number, focus: [number, number]): Painting => ({
-  clip: `/api/designs/godh-bharai/${id}.mp4`, poster: `/api/designs/godh-bharai/${id}.webp`, thumb: `/api/designs/godh-bharai/${id}-s.webp`, w, h, focus,
+  poster: `/api/designs/godh-bharai/${id}.webp`, thumb: `/api/designs/godh-bharai/${id}-s.webp`, w, h, focus,
 });
 
 export const PAINTINGS: Partial<Record<Layout, Painting>> = {

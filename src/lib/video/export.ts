@@ -3,7 +3,7 @@
  * with WebCodecs via Mediabunny. Nothing is uploaded and no server renders it.
  * Browsers without a built-in AAC encoder (Firefox, Linux) use a WebAssembly one.
  */
-import { drawVideoFrame, VIDEO_FPS, VIDEO_H, VIDEO_SECONDS, VIDEO_W, videoSeconds, type VideoInput } from './scene';
+import { drawVideoFrame, VIDEO_FPS, VIDEO_H, VIDEO_SECONDS, VIDEO_W, videoSeconds, type VideoInput, paintedReady } from './scene';
 
 /** Decode a music track and shape it for the video: looped to length, faded in and out. */
 export async function mixMusic(url: string, seconds = VIDEO_SECONDS): Promise<AudioBuffer> {
@@ -25,22 +25,6 @@ export async function mixMusic(url: string, seconds = VIDEO_SECONDS): Promise<Au
 
 export class VideoUnsupportedError extends Error {}
 
-/** A painted design's looping clip, read frame by frame; it starts over when it runs out. */
-async function openClip(mb: typeof import('mediabunny'), url: string) {
-  const input = new mb.Input({ source: new mb.UrlSource(new URL(url, location.href).href), formats: mb.ALL_FORMATS });
-  const track = await input.getPrimaryVideoTrack();
-  if (!track) return null;
-  const sink = new mb.CanvasSink(track, { poolSize: 2 });
-  let frames = sink.canvases(0), last: CanvasImageSource | null = null;
-  return {
-    async next(): Promise<CanvasImageSource | null> {
-      let r = await frames.next();
-      if (r.done) { frames = sink.canvases(0); r = await frames.next(); }
-      if (!r.done) last = r.value.canvas;
-      return last;
-    },
-  };
-}
 
 export async function exportVideo(input: VideoInput, musicUrl: string | null, onProgress: (p: number) => void, signal?: AbortSignal): Promise<Blob> {
   const mb = await import('mediabunny');
@@ -64,15 +48,14 @@ export async function exportVideo(input: VideoInput, musicUrl: string | null, on
   if (audio) output.addAudioTrack(audio);
   await output.start();
 
-  // A painted design: its clip is decoded here, frame by frame in order, starting over at each loop.
-  const clip = input.painted ? await openClip(mb, input.painted.clip) : null;
   try {
+    // A painted design: its picture must be here before the first frame.
+    await paintedReady(input);
     const frames = Math.round(seconds * VIDEO_FPS);
     for (let i = 0; i < frames; i++) {
       if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
       g.clearRect(0, 0, VIDEO_W, VIDEO_H);
-      const frameInput = clip ? { ...input, paintedFrame: await clip.next() } : input;
-      drawVideoFrame(g, frameInput, i / VIDEO_FPS);
+      drawVideoFrame(g, input, i / VIDEO_FPS);
       await video.add(i / VIDEO_FPS, 1 / VIDEO_FPS);
       if (i % 6 === 0) onProgress((i / frames) * (audio ? 0.92 : 0.98));
     }
