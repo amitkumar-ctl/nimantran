@@ -22,7 +22,7 @@ import { sharePath } from '@/lib/links';
 import { getTemplate } from '@/lib/themes';
 import { useVideoInput } from '@/components/video/useVideoInput';
 import { MAX_CLIP_SECONDS } from '@/lib/video/song';
-import { drawVideoFrame, VIDEO_H, VIDEO_SECONDS, VIDEO_W, videoSeconds, type VideoInput } from '@/lib/video/scene';
+import { drawVideoFrame, paintedReady, VIDEO_H, VIDEO_SECONDS, VIDEO_W, videoCoverAt, videoSeconds, type VideoInput } from '@/lib/video/scene';
 import { shrinkPhoto } from '@/lib/video/photo';
 import { loadVideo, saveVideo, videoKey } from '@/lib/video/saved';
 import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
@@ -125,7 +125,15 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
     const g = canvas.current?.getContext('2d');
     if (g && input) drawVideoFrame(g, input, at);
   }, [input]);
-  useEffect(() => { if (!playing) draw(cover ? COVER_AT : time); }, [draw, time, playing, cover]);
+  useEffect(() => {
+    if (playing) return;
+    const at = cover ? (input ? videoCoverAt(input, COVER_AT) : COVER_AT) : time;
+    draw(at);
+    // A painted design's picture may still be on its way: draw again once it's here.
+    let alive = true;
+    if (input?.painted) paintedReady(input).then(() => { if (alive) draw(at); });
+    return () => { alive = false; };
+  }, [draw, time, playing, cover, input]);
 
   // The song, held in memory so the preview can start it from any point.
   useEffect(() => {

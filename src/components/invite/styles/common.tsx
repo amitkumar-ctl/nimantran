@@ -41,10 +41,10 @@ export type FullColors = Required<Colors>;
 export const colorsOf = (d: TemplateInfo): FullColors => ({ alt: d.colors.accent, deep: d.colors.heroTo, ...d.colors } as FullColors);
 
 /** Text in any script (Tamil, Urdu, Bengali…) with the right font, lang and direction. */
-export function ScriptText({ text, as: As = 'p', className = '', latinClass = '', lang: hint }: { text: string; as?: 'p' | 'span' | 'div'; className?: string; latinClass?: string; lang?: string }) {
+export function ScriptText({ text, as: As = 'p', className = '', latinClass = '', lang: hint, style }: { text: string; as?: 'p' | 'span' | 'div'; className?: string; latinClass?: string; lang?: string; style?: React.CSSProperties }) {
   const s = scriptProps(text, hint);
   return (
-    <As lang={s.lang} dir={s.dir} className={`${className} ${s.script === 'latin' ? latinClass : `${s.className} ${s.script === 'urdu' ? 'leading-[2.1]' : 'leading-snug'}`}`}>
+    <As lang={s.lang} dir={s.dir} style={style} className={`${className} ${s.script === 'latin' ? latinClass : `${s.className} ${s.script === 'urdu' ? 'leading-[2.1]' : 'leading-snug'}`}`}>
       {text}
     </As>
   );

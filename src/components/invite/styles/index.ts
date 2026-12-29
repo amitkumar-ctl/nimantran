@@ -35,6 +35,8 @@ import { dost } from './Dost';
 import { khilone } from './Khilone';
 import { pari } from './Pari';
 import { phere } from './Phere';
+import { darshan, saath, ishq, savedate, wisteria, sweethome, genda, vandana, katha, seemant, mamta, hamsafar, tiranga } from './Illustrated';
+import { dulaar, roop, hariyali, chandni, komal, neelam, kanchi, jodi, ghanti, gulaab, utsav } from './Painted';
 import { choodi } from './Choodi';
 import { jhoola } from './Jhoola';
 import { lori } from './Lori';
@@ -52,7 +54,9 @@ import { smriti } from './Smriti';
 export const STYLE_VIEWS: Record<Exclude<Layout, 'classic'>, StyleView> = {
   rajwada, bagh, patrika, mehfil, filmy, lifafa, kovil, jaali,
   warli, madhubani, phulkari, chikan, mandap, haveli, pichwai, monogram,
-  sheesh, chinar, banarasi, phere,
+  sheesh, chinar, banarasi, phere, darshan, saath, ishq,
+  savedate, wisteria, sweethome, genda, vandana, katha, seemant, mamta, hamsafar, tiranga,
+  dulaar, roop, hariyali, chandni, komal, neelam, kanchi, jodi, ghanti, gulaab, utsav,
   dwaar, mangal, aangan,
   gubbare, mithaas, swarna, ank, dino, jungle, akshar, shaam, polaroid, dost, khilone, pari,
   choodi, jhoola, lori,

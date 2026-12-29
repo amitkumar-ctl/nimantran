@@ -11,7 +11,8 @@ export const OCCASIONS = ['wedding', 'engagement', 'griha-pravesh', 'birthday', 
 export type Occasion = (typeof OCCASIONS)[number];
 export const isOccasion = (s: unknown): s is Occasion => typeof s === 'string' && (OCCASIONS as readonly string[]).includes(s);
 /** Occasions with looks of their own (weddings and engagements share the wedding looks). */
-export type LookOccasion = Exclude<Occasion, 'wedding' | 'engagement'>;
+/** Occasions with looks of their own (an engagement also has every wedding look). */
+export type LookOccasion = Exclude<Occasion, 'wedding'>;
 /** Occasions about a newly-wed couple (the shagun and blessing lines speak of "the couple" or "the bride and groom"); the rest speak of "the family". */
 export const coupleOccasion = (o: string) => o === 'wedding' || o === 'engagement';
 /** Occasions celebrating one person, so there is one name, not two. */

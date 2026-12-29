@@ -15,11 +15,13 @@ export type EventSet =
  */
 export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'filmy' | 'lifafa' | 'kovil' | 'jaali'
   | 'warli' | 'madhubani' | 'phulkari' | 'chikan' | 'mandap' | 'haveli' | 'pichwai' | 'monogram'
-  | 'sheesh' | 'chinar' | 'banarasi' | 'phere'
+  | 'sheesh' | 'chinar' | 'banarasi' | 'phere' | 'darshan' | 'saath' | 'ishq'
   // Griha Pravesh looks
   | 'dwaar' | 'mangal' | 'aangan'
   // Birthday looks
   | 'gubbare' | 'mithaas' | 'swarna'
+  | 'savedate' | 'wisteria' | 'sweethome' | 'genda' | 'vandana' | 'katha' | 'seemant' | 'mamta' | 'hamsafar' | 'tiranga'
+  | 'dulaar' | 'roop' | 'hariyali' | 'chandni' | 'komal' | 'neelam' | 'kanchi' | 'jodi' | 'ghanti' | 'gulaab' | 'utsav'
   | 'ank' | 'dino' | 'jungle' | 'akshar' | 'shaam' | 'polaroid' | 'dost' | 'khilone' | 'pari'
   // Godh Bharai looks
   | 'choodi' | 'jhoola' | 'lori'

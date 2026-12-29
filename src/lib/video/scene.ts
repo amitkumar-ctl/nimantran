@@ -18,6 +18,7 @@ import type { PhotoCrop } from '@/lib/types';
 import { scriptOf } from '@/lib/templates/languages';
 import { diamond, fitSize, withAlpha } from '@/lib/family-card';
 import { BACK_H, BACK_W, backdrop, type FnKind } from './backdrops';
+import type { Painting } from '@/lib/templates/paintings';
 
 export const VIDEO_W = 720;
 export const VIDEO_H = 1280;
@@ -68,6 +69,10 @@ export type VideoInput = {
   sample: boolean;
   /** A Shradhanjali: no petals or fireworks, just a quiet diya. */
   calm?: boolean;
+  /** A painted design: its looping clip is the scene, and the words come on a panel beneath it. */
+  painted?: Painting;
+  /** The clip's picture for this moment, when the caller decodes the clip itself (the export); otherwise a playing copy is used. */
+  paintedFrame?: CanvasImageSource | null;
 };
 
 // ---------------------------------------------------------------- timing
@@ -97,7 +102,14 @@ function plan(input: VideoInput) {
 }
 
 /** How long this video runs, in seconds. */
-export const videoSeconds = (input: VideoInput) => plan(input).total;
+export const videoSeconds = (input: VideoInput) => (input.painted ? paintedPlan(input).total : plan(input).total);
+
+// A painted design: the scene leans in, then rises to make room for a panel, where the words come one function at a time.
+const P_RISE = 4.6, P_SETTLED = 6.2, P_EVENT = 3.8, P_CLOSE = 3;
+function paintedPlan(input: VideoInput) {
+  const n = Math.max(1, input.events.length), eventsAt = P_SETTLED + 1.6, closeAt = eventsAt + n * P_EVENT;
+  return { n, eventsAt, closeAt, total: closeAt + P_CLOSE };
+}
 /** Visible between `from` and `to`, fading over `fade` seconds at each end. */
 const windowAlpha = (t: number, from: number, to: number, fade = 0.6) =>
   Math.min(clamp01((t - from) / fade), clamp01((to - t) / fade));
@@ -1070,9 +1082,102 @@ function watermark(g: Ctx, f: VideoFonts) {
 }
 
 /** Draw the frame at time `t` (seconds). */
+// ---------------------------------------------------------------- painted designs
+
+/** Playing copies of the clips, for the live preview (the export decodes its own frames). */
+const liveClips = new Map<string, HTMLVideoElement>();
+const stills = new Map<string, HTMLImageElement>();
+function liveClip(src: string, at: number): HTMLVideoElement | null {
+  if (typeof document === 'undefined') return null;
+  let v = liveClips.get(src);
+  if (!v) {
+    v = Object.assign(document.createElement('video'), { src, muted: true, loop: true, playsInline: true, preload: 'auto' });
+    v.play().catch(() => {});
+    liveClips.set(src, v);
+  }
+  if (v.readyState < 2 || !v.duration) return null;
+  // Keep the clip near the preview's moment (after a jump or a pause), without chasing every frame.
+  const want = at % v.duration, off = Math.abs(v.currentTime - want);
+  if (off > 0.4 && off < v.duration - 0.4) v.currentTime = want;
+  return v;
+}
+function stillOf(src: string): HTMLImageElement | null {
+  if (typeof Image === 'undefined') return null;
+  let img = stills.get(src);
+  if (!img) { img = new Image(); img.src = src; stills.set(src, img); }
+  return img.complete && img.naturalWidth ? img : null;
+}
+
+/** Resolves once a painted design's picture can be drawn (its clip, or at least its still), so a paused preview can draw again. */
+export function paintedReady(input: VideoInput): Promise<void> {
+  const p = input.painted;
+  if (!p || typeof document === 'undefined') return Promise.resolve();
+  liveClip(p.clip, 0); stillOf(p.poster);
+  const v = liveClips.get(p.clip), img = stills.get(p.poster);
+  return new Promise((done) => {
+    if ((v && v.readyState >= 2) || (img && img.complete)) { done(); return; }
+    v?.addEventListener('loadeddata', () => done(), { once: true });
+    img?.addEventListener('load', () => done(), { once: true });
+  });
+}
+/** The moment that best shows a video at rest: for a painted design, the risen scene with the names and the first function. */
+export const videoCoverAt = (input: VideoInput, fallback: number) => (input.painted ? paintedPlan(input).eventsAt + 1.2 : fallback);
+
+/** Where the painted scene sits at `t`: first filling the frame and leaning in on the mother-to-be, then risen to the top. */
+function paintedCamera(p: Painting, t: number) {
+  const wide = p.w > p.h;
+  const cover = Math.max(VIDEO_W / p.w, VIDEO_H / p.h), settled = wide ? 760 / p.h : VIDEO_W / p.w;
+  const lean = easeInOut(prog(t, 0, P_RISE)), rise = easeInOut(prog(t, P_RISE, P_SETTLED - P_RISE));
+  const fx = p.focus[0] * p.w, fy = p.focus[1] * p.h;
+  const clampX = (k: number, x: number) => (p.w * k <= VIDEO_W ? (VIDEO_W - p.w * k) / 2 : Math.min(0, Math.max(VIDEO_W - p.w * k, x)));
+  const clampY = (k: number, y: number) => Math.min(0, Math.max(VIDEO_H - p.h * k, y));
+  const s1 = cover * (1 + 0.14 * lean), x1 = clampX(s1, VIDEO_W / 2 - fx * s1), y1 = clampY(s1, VIDEO_H / 2 - fy * s1);
+  // Risen: a tall picture fills the width with its top tucked a little out of view; a wide one keeps its height.
+  const s2 = settled, x2 = clampX(s2, VIDEO_W / 2 - fx * s2), y2 = wide ? 0 : -60;
+  return { s: s1 + (s2 - s1) * rise, x: x1 + (x2 - x1) * rise, y: y1 + (y2 - y1) * rise, rise, panelTop: (wide ? 760 : p.h * s2 - 60) - 40 };
+}
+
+function drawPainted(g: Ctx, input: VideoInput, p: Painting, t: number) {
+  const k = input.colors, pl = paintedPlan(input), cam = paintedCamera(p, t);
+  g.fillStyle = k.heroTo; g.fillRect(0, 0, VIDEO_W, VIDEO_H);
+  const pic = input.paintedFrame ?? liveClip(p.clip, t) ?? stillOf(p.poster);
+  const w = p.w * cam.s, h = p.h * cam.s, foot = cam.y + h;
+  if (pic) g.drawImage(pic, cam.x, cam.y, w, h);
+  // The panel: the picture's foot melts into the design's colour.
+  if (cam.rise > 0) {
+    g.save(); g.globalAlpha = cam.rise;
+    const melt = g.createLinearGradient(0, foot - 170, 0, foot);
+    melt.addColorStop(0, withAlpha(k.heroTo, 0)); melt.addColorStop(1, k.heroTo);
+    g.fillStyle = melt; g.fillRect(0, foot - 170, VIDEO_W, 171);
+    g.fillStyle = k.heroTo; g.fillRect(0, foot, VIDEO_W, VIDEO_H - foot);
+    g.restore();
+  }
+  const top = cam.panelTop, cx = VIDEO_W / 2, f = input.fonts, ink = k.heroText;
+  const show = (at: number, dur = 0.9) => easeOut(prog(t, at, dur));
+  const rise = (at: number) => 18 * (1 - show(at));
+  // The blessing and the names stay; the functions come one after another; then the closing line.
+  textAt(g, input.blessing, cx, top + 34 + rise(P_SETTLED), { font: (px) => `${px}px ${fontFor(f, input.blessing, 'blessing')}`, size: 30, width: 600, color: k.accent, alpha: show(P_SETTLED) });
+  const names = input.partner2.trim() ? `${input.partner1} ${input.and || '&'} ${input.partner2}` : input.partner1;
+  textAt(g, names, cx, top + 118 + rise(P_SETTLED + 0.4), { font: (px) => `${px}px ${fontFor(f, names, 'script')}`, size: 78, width: 640, color: k.accent, alpha: show(P_SETTLED + 0.4, 1.1), min: 34 });
+  input.events.slice(0, pl.n).forEach((e, i) => {
+    const from = pl.eventsAt + i * P_EVENT, a = windowAlpha(t, from, i === pl.n - 1 ? pl.closeAt + 0.3 : from + P_EVENT, 0.5);
+    if (a <= 0) return;
+    const y = top + 190 + 14 * (1 - easeOut(prog(t, from, 0.6)));
+    textAt(g, e.name, cx, y, { font: (px) => `600 ${px}px ${fontFor(f, e.name, 'display')}`, size: 50, width: 620, color: ink, alpha: a, min: 26 });
+    const when = [e.date, e.time].filter(Boolean).join('  ·  ');
+    textAt(g, when, cx, y + 52, { font: (px) => `600 ${px}px ${fontFor(f, when, 'body')}`, size: 28, width: 620, color: k.accent, alpha: a, min: 18 });
+    textAt(g, e.place, cx, y + 92, { font: (px) => `${px}px ${fontFor(f, e.place, 'body')}`, size: 26, width: 620, color: ink, alpha: a * 0.92, min: 16 });
+  });
+  const ca = windowAlpha(t, pl.closeAt + 0.2, pl.total + 1, 0.6);
+  if (ca > 0) textAt(g, input.closing, cx, top + 236, { font: (px) => (scriptOf(input.closing) === 'latin' ? `italic ${px}px ${f.display}` : `${px}px ${f.lang}`), size: 44, width: 620, color: k.accent, alpha: ca });
+}
+
 export function drawVideoFrame(g: Ctx, input: VideoInput, t: number) {
   g.save();
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  if (input.painted) {
+    drawPainted(g, input, input.painted, t);
+  } else {
   background(g, input.colors, t);
   if (input.page) {
     drawFromPage(g, input, input.page, t);
@@ -1084,6 +1189,7 @@ export function drawVideoFrame(g: Ctx, input: VideoInput, t: number) {
     const pl = plan(input);
     sceneClosing(g, input, t - (pl.closeAt - 20.2), windowAlpha(t, pl.closeAt, pl.total + 1));
     sceneFunctions(g, input, t);
+  }
   }
   // Fade to the darkest colour at the very end.
   const total = videoSeconds(input);
