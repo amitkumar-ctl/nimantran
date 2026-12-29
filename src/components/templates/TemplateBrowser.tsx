@@ -13,6 +13,7 @@ import { getCulture, LANGUAGES, scriptProps } from '@/lib/templates/languages';
 import { getStyle, LAYOUTS } from '@/lib/templates/styles';
 import { LOOK_OCCASIONS, OCCASION_INFO, type Occasion } from '@/lib/occasions';
 import { colourName, groupLooks, lookName, type Look } from '@/lib/templates/looks';
+import { PAINTINGS } from '@/lib/templates/paintings';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
 
 type BrowseProps = { mode?: 'browse'; initialQuery?: string; syncUrl?: boolean };
@@ -43,7 +44,8 @@ export function TemplateBrowser(props: Props) {
     // When picking, keep the current design first while nothing is searched.
     if (!selectedId || deferredQuery || Object.values(filters).some(Boolean)) return found;
     const sel = getTemplate(selectedId);
-    return [sel, ...found.filter((t) => t.id !== sel.id)];
+    // (A painted design appears once: drop its other traditions.)
+    return [sel, ...found.filter((t) => t.id !== sel.id && !(t.layout === sel.layout && t.layout in PAINTINGS))];
   }, [deferredQuery, filters, selectedId, occasion]);
 
   // Colourways of the same look share one card (with colour dots).

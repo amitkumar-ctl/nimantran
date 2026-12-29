@@ -19,6 +19,7 @@ import { DEFAULT_THEME, getTemplate, searchTemplates, type Theme } from '@/lib/t
 import { getLanguage, LANGUAGES, scriptProps, type LangCode } from '@/lib/templates/languages';
 import { calmOccasion, dateLabel, LOOK_OCCASIONS, OCCASION_INFO, occasionLang, singleName, type EngagementName, type Occasion } from '@/lib/occasions';
 import { firstDesign, forOccasion, getTemplate as templateOf } from '@/lib/themes';
+import { paintingOf } from '@/lib/templates/paintings';
 import { communityLang, TRADITION_CHOICES, type Community, type TraditionChoice } from '@/lib/templates/communities';
 import { TemplateBrowser } from '@/components/templates/TemplateBrowser';
 import { pastDateErrors, todayIST } from '@/lib/format';
@@ -81,8 +82,12 @@ function firstStep(template: Theme | null, occasion: Occasion | null): Step {
   return 'tradition';
 }
 
-export function StartInvite({ template, occasion = null, made = {} }: {
+type Prefill = { partner1?: string; partner2?: string; age?: string };
+
+export function StartInvite({ template, occasion = null, made = {}, prefill = {} }: {
   template: Theme | null; occasion?: Occasion | null;
+  /** Names (and age) already typed on the home page. */
+  prefill?: Prefill;
   /** The wedding / engagement invite this account already has (one of each per account): shown as made, with a link. */
   made?: Partial<Record<Occasion, string>>;
 }) {
@@ -249,7 +254,7 @@ export function StartInvite({ template, occasion = null, made = {} }: {
               <button type="button" className="ml-auto text-maroon underline underline-offset-2" onClick={() => { setA(occasion ? { occasion } : {}); go(first); }}>Change</button>
             </div>
           )}
-          <CreateInviteCard key={`${template}-${a.occasion}-${a.community?.culture}-${a.lang}-${a.name?.top}`} template={template} answers={a} />
+          <CreateInviteCard prefill={prefill} key={`${template}-${a.occasion}-${a.community?.culture}-${a.lang}-${a.name?.top}`} template={template} answers={a} />
         </>
       )}
     </div>
@@ -359,12 +364,12 @@ function AgePicker({ value, onChange, error }: { value: string; onChange: (v: st
   );
 }
 
-function CreateInviteCard({ template, answers }: { template: Theme | null; answers: Answers }) {
+function CreateInviteCard({ template, answers, prefill = {} }: { template: Theme | null; answers: Answers; prefill?: Prefill }) {
   const qc = useQueryClient();
   const plan = usePlan();
   const culture = answers.community?.culture;
   const [form, setForm] = useState(() => ({
-    partner1: '', partner2: '', weddingDate: '', age: '',
+    partner1: prefill.partner1 ?? '', partner2: prefill.partner2 ?? '', weddingDate: '', age: prefill.age ?? '',
     // The community's first design, unless one was already picked on the Designs page.
     theme: startTheme(template, culture, answers.occasion ?? 'wedding'),
   }));
@@ -375,7 +380,7 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
   const create = useMutation({
     mutationFn: async (data: Parameters<typeof api.createInvite>[0]) => {
       const invite = await api.createInvite(data);
-      if (!photo || (answers.occasion ?? 'wedding') === 'wedding') return { invite, photoFailed: false };
+      if (!photo || (answers.occasion ?? 'wedding') === 'wedding' || paintingOf(templateOf(data.theme).layout)) return { invite, photoFailed: false };
       // A photo that can't be saved doesn't stop the invite: the editor says so, and it can be added there.
       try { return { invite: await api.uploadPhoto(invite.id, 'cover', photo.crop, photo.file), photoFailed: false }; }
       catch { return { invite, photoFailed: true }; }
@@ -387,6 +392,20 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
     },
     onError: (err) => setErrors(err instanceof ApiError && err.fields ? err.fields : {}),
   });
+
+  /** Show what's missing: scroll to the first field with a problem and put the cursor in it. */
+  function showErrors(errs: Record<string, string>) {
+    // The date's message names the occasion ("Pick the godh bharai date"), not always the wedding.
+    if (errs.weddingDate && /wedding date/i.test(errs.weddingDate) && (answers.occasion ?? 'wedding') !== 'wedding') errs = { ...errs, weddingDate: `Pick the ${dateLabel(answers.occasion ?? 'wedding').toLowerCase()}` };
+    setErrors(errs);
+    const first = ['partner1', 'partner2', 'age', 'weddingDate'].find((k) => errs[k]);
+    if (!first) return;
+    requestAnimationFrame(() => {
+      const el = document.getElementById(first);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus({ preventScroll: true });
+    });
+  }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -404,10 +423,10 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
       // A wedding: only when the community needs a different top line than its designs (e.g. Gujarati Jain).
       ...((answers.occasion ?? 'wedding') === 'wedding' && answers.community?.blessing ? { blessing: answers.community.blessing } : {}),
     });
-    if (!parsed.success) return setErrors(fieldErrors(parsed.error));
-    if (!singleName(occ) && !parsed.data.partner2) return setErrors({ partner2: 'Name is required' });
+    if (!parsed.success) return showErrors(fieldErrors(parsed.error));
+    if (!singleName(occ) && !parsed.data.partner2) return showErrors({ partner2: 'Name is required' });
     const past = pastDateErrors({ weddingDate: parsed.data.weddingDate });
-    if (past.weddingDate) return setErrors(past);
+    if (past.weddingDate) return showErrors(past);
     setErrors({});
     create.mutate(parsed.data);
   }
@@ -444,8 +463,9 @@ function CreateInviteCard({ template, answers }: { template: Theme | null; answe
             onChange={(e) => setForm((f) => ({ ...f, weddingDate: e.target.value }))} />
           {errors.weddingDate && <p className="mt-1 text-xs text-red-700">{errors.weddingDate}</p>}
         </div>
-        {/* The photo on the invite: every occasion but a wedding (whose couple's photos are for the video). */}
-        {(answers.occasion ?? 'wedding') !== 'wedding' && (
+        {/* The photo on the invite: every occasion but a wedding (whose couple's photos are for the video),
+            and not with a painted design, whose picture is the whole scene. */}
+        {(answers.occasion ?? 'wedding') !== 'wedding' && !paintingOf(templateOf(form.theme).layout) && (
           <div className="sm:col-span-2">
             <InvitePhotoField draft={photo} onDraft={setPhoto}
               note={answers.occasion === 'birthday' ? 'Optional. Photo designs show it in the shape of the number, a frame or a polaroid; guests who open your invite will see it.'

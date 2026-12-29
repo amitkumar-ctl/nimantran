@@ -31,6 +31,8 @@ export function DashboardHome() {
   const wantsNew = droppedAt !== params.toString() && (params.get('new') === '1' || !!occasion);
   const dropNew = () => { setDroppedAt(params.toString()); window.history.replaceState(null, '', '/dashboard'); };
   const template = raw && isTheme(raw) ? raw : null;
+  // Names (and a birthday's age) typed on the home page, so Start your invite has them filled in.
+  const prefill = { partner1: (params.get('p1') ?? '').slice(0, 60), partner2: (params.get('p2') ?? '').slice(0, 60), age: (params.get('age') ?? '').replace(/\D/g, '').slice(0, 3) };
   const count = invites?.length ?? 0;
   const plan = usePlan();
   const unpaid = plan?.enabled ? invites?.find((inv) => !canShareWith(inv, plan)) : undefined;
@@ -58,7 +60,7 @@ export function DashboardHome() {
   // No invite yet, or a new one asked for that the account can have: a few questions, then names, date and design.
   // (With no occasion chosen, the occasion question shows a wedding or engagement already made, with a link to it.)
   if (count === 0 || startEngagement || ((wantsNew || template) && !second)) {
-    return <StartInvite key={startEngagement ? 'engagement' : wanted ?? 'any'} template={template} occasion={startEngagement ? 'engagement' : wanted} made={made} />;
+    return <StartInvite key={startEngagement ? 'engagement' : wanted ?? 'any'} template={template} occasion={startEngagement ? 'engagement' : wanted} made={made} prefill={prefill} />;
   }
 
   // Asked for a second wedding (or engagement) invite: explain, and offer edit / view / delete and start again, or another occasion.

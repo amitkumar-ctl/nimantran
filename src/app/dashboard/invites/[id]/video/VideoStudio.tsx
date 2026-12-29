@@ -20,6 +20,7 @@ import { Copy, Link2, Palette, Sparkles } from 'lucide-react';
 import { guestTextFor } from '@/lib/i18n/guest';
 import { sharePath } from '@/lib/links';
 import { getTemplate } from '@/lib/themes';
+import { paintingOf } from '@/lib/templates/paintings';
 import { useVideoInput } from '@/components/video/useVideoInput';
 import { MAX_CLIP_SECONDS } from '@/lib/video/song';
 import { drawVideoFrame, paintedReady, VIDEO_H, VIDEO_SECONDS, VIDEO_W, videoCoverAt, videoSeconds, type VideoInput } from '@/lib/video/scene';
@@ -39,6 +40,8 @@ export function VideoStudio({ id }: { id: string }) {
   const { data: inv, isPending, isError, error } = useQuery({ queryKey: queryKeys.invite(id), queryFn: () => api.getInvite(id) });
   const shareable = useCanShare(inv);
   const sample = shareable === false;
+  // A painted design is the video's scene itself, so there are no photos to add.
+  const painted = !!inv && !!paintingOf(getTemplate(inv.theme).layout);
 
   const { input, probes } = useVideoInput(inv, sample);
   // Back to where the couple came from.
@@ -90,11 +93,12 @@ export function VideoStudio({ id }: { id: string }) {
           </p>
         </div>
         <div className="space-y-5">
-          <PhotosStep inv={inv} onSaved={(updated) => { qc.setQueryData(queryKeys.invite(id), updated); useEditorStore.getState().patchSaved({ photos: updated.photos }); }} />
-          {!calmOccasion(occasionOf(inv)) && <Step n={2} title="Music" hint={`Optional. A song from your phone; you choose the part to use (up to ${MAX_CLIP_SECONDS} seconds), and it plays in a loop through the video. It also plays when guests open your animated invite.`}>
+          {/* A painted design is its own picture: the couple's photos aren't part of its video. */}
+          {!painted && <PhotosStep inv={inv} onSaved={(updated) => { qc.setQueryData(queryKeys.invite(id), updated); useEditorStore.getState().patchSaved({ photos: updated.photos }); }} />}
+          {!calmOccasion(occasionOf(inv)) && <Step n={painted ? 1 : 2} tour={2} title="Music" hint={`Optional. A song from your phone; you choose the part to use (up to ${MAX_CLIP_SECONDS} seconds), and it plays in a loop through the video. It also plays when guests open your animated invite.`}>
             <SongPicker inv={inv} onSaved={(updated) => { qc.setQueryData(queryKeys.invite(id), updated); useEditorStore.getState().patchSaved({ song: updated.song }); }} />
           </Step>}
-          <ExportStep inv={inv} input={input} music={music} sample={sample} />
+          <ExportStep inv={inv} input={input} music={music} sample={sample} n={1 + (painted ? 0 : 1) + (calmOccasion(occasionOf(inv)) ? 0 : 1)} />
         </div>
       </div>
 
@@ -210,7 +214,7 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
           onChange={(e) => seek(Number(e.target.value))} />
         <span className="w-10 text-right text-xs text-muted tabular-nums">{Math.floor(time / 60)}:{String(Math.floor(time % 60)).padStart(2, '0')}</span>
       </div>
-      {input && !input.photos.groom && !input.photos.bride && (
+      {input && !input.painted && !input.photos.groom && !input.photos.bride && (
         <a href="#vs-1" className="mx-auto mt-3 flex max-w-[340px] items-center gap-3 rounded-2xl border border-dashed border-gold/60 bg-cream/60 px-4 py-3 text-sm text-ink hover:bg-cream">
           <ImagePlus className="h-5 w-5 shrink-0 text-maroon" aria-hidden="true" />
           <span><b className="font-semibold text-maroon">Add your photos</b> to see them in the video, in gold rings as your names are written. Without photos, your names are shown larger instead.</span>
@@ -220,9 +224,10 @@ function Preview({ input, music }: { input: VideoInput | null; music: string | n
   );
 }
 
-function Step({ n, title, children, hint }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
+/** A numbered step. `tour`: its place in the guided tour, which stays the same when a step before it isn't shown. */
+function Step({ n, title, children, hint, tour = n }: { n: number; title: string; hint?: string; tour?: number; children: React.ReactNode }) {
   return (
-    <section className="card p-5 sm:p-6" aria-labelledby={`vs-${n}`} data-tour={`vs-step-${n}`}>
+    <section className="card p-5 sm:p-6" aria-labelledby={`vs-${n}`} data-tour={`vs-step-${tour}`}>
       <h2 id={`vs-${n}`} className="flex items-center gap-2.5 font-display text-2xl font-semibold text-maroon-900">
         <span className="grid h-7 w-7 place-items-center rounded-full bg-maroon text-sm font-semibold text-white">{n}</span> {title}
       </h2>
@@ -302,7 +307,7 @@ type Made = { url: string; blob: Blob; key: string; at: number };
 
 const noSubscribe = () => () => {};
 
-function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: VideoInput | null; music: string | null; sample: boolean }) {
+function ExportStep({ inv, input, music, sample, n }: { inv: InviteData; input: VideoInput | null; music: string | null; sample: boolean; n: number }) {
   const [progress, setProgress] = useState<number | null>(null);
   const [made, setMade] = useState<Made | null>(null);
   const [err, setErr] = useState('');
@@ -346,7 +351,7 @@ function ExportStep({ inv, input, music, sample }: { inv: InviteData; input: Vid
   const copy = async () => { await navigator.clipboard.writeText(message).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1800); };
 
   return (
-    <Step n={3} title="Make your video" hint="It’s made on this device in about half a minute. Keep this page open while it’s being made.">
+    <Step n={n} tour={3} title="Make your video" hint="It’s made on this device in about half a minute. Keep this page open while it’s being made.">
       {progress !== null ? (
         <div role="status" aria-live="polite">
           <div className="flex items-center justify-between text-sm"><span className="font-semibold">Making your video…</span><span className="tabular-nums text-muted">{Math.round(progress * 100)}%</span></div>

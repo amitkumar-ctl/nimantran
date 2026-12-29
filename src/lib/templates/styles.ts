@@ -2,6 +2,7 @@ import { CULTURES, getCulture, getLanguage, type Culture } from './languages';
 import { hash } from './generator';
 import type { Category, Colors, Layout, NameStyle, Ornament, Frame, TemplateInfo } from './types';
 import { occasionLang } from '../occasions';
+import { PAINTINGS } from './paintings';
 
 /*
  * Styled designs: eight complete layouts, each drawn its own way (a palace
@@ -1171,7 +1172,12 @@ export function buildStyled(id: string): TemplateInfo | null {
 /** Every valid styled id. */
 export function styledIds(): string[] {
   const ids: string[] = [];
-  for (const s of STYLES) if (!RETIRED_LOOKS.has(s.id)) for (const c of culturesOf(s)) for (const p of s.palettes) ids.push(styledId(s.id, c.id, p.id));
+  for (const s of STYLES) {
+    if (RETIRED_LOOKS.has(s.id)) continue;
+    // A painted design is its picture: one colourway is offered (others still draw for invites made with them).
+    const palettes = s.id in PAINTINGS ? s.palettes.slice(0, 1) : s.palettes;
+    for (const c of culturesOf(s)) for (const p of palettes) ids.push(styledId(s.id, c.id, p.id));
+  }
   return ids;
 }
 

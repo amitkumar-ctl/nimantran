@@ -54,9 +54,9 @@ const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
   anniversary: [{ look: 'tota', palette: 'aam' }, { look: 'jubilee', palette: 'sona' }, { look: 'yaadein', palette: 'chandan' }, { look: 'tota', palette: 'gulabi' }, { look: 'jubilee', palette: 'chandi' }, { look: 'yaadein', palette: 'gulabi' }],
   naamkaran: [{ look: 'palna', palette: 'aasmaan' }, { look: 'kadam', palette: 'kumkum' }, { look: 'katori', palette: 'neela' }, { look: 'palna', palette: 'gulabi' }, { look: 'kadam', palette: 'hara' }, { look: 'katori', palette: 'lal' }],
   'godh-bharai': [{ look: 'roop', palette: 'ivory' }, { look: 'dulaar', palette: 'maroon' }, { look: 'kanchi', palette: 'maroon' }, { look: 'komal', palette: 'rani' },
-    { look: 'saanjh', palette: 'ivory' }, { look: 'noor', palette: 'rani' }, { look: 'mallige', palette: 'rani' }, { look: 'jashan', palette: 'ivory' },
-    { look: 'kaanch', palette: 'ivory' }, { look: 'jodi', palette: 'plum' }, { look: 'mehrab', palette: 'rani' }, { look: 'hariyali', palette: 'hara' },
-    { look: 'sahil', palette: 'navy' }, { look: 'ghanti', palette: 'rani' }, { look: 'neelam', palette: 'navy' }, { look: 'gulaab', palette: 'ivory' },
+    { look: 'saanjh', palette: 'ivory' }, { look: 'noor', palette: 'rani' }, { look: 'mallige', palette: 'rani' }, { look: 'jashan', palette: 'rani' },
+    { look: 'kaanch', palette: 'ivory' }, { look: 'jodi', palette: 'plum' }, { look: 'mehrab', palette: 'ivory' }, { look: 'hariyali', palette: 'hara' },
+    { look: 'sahil', palette: 'ivory' }, { look: 'ghanti', palette: 'rani' }, { look: 'neelam', palette: 'navy' }, { look: 'gulaab', palette: 'ivory' },
     { look: 'chandni', palette: 'ivory' }, { look: 'utsav', palette: 'maroon' }],
   birthday: [{ look: 'ank', palette: 'sona' }, { look: 'dino', palette: 'hara' }, { look: 'gubbare', palette: 'mela' }, { look: 'jungle', palette: 'jungle' }, { look: 'akshar', palette: 'gulabi' }, { look: 'mithaas', palette: 'vanilla' }, { look: 'khilone', palette: 'gulabi' }, { look: 'pari', palette: 'gulabi' }, { look: 'dost', palette: 'jungle' }, { look: 'swarna', palette: 'maroon' }, { look: 'polaroid', palette: 'safed' }, { look: 'shaam', palette: 'ivory' }],
   'griha-pravesh': [{ look: 'genda', palette: 'genda' }, { look: 'sweethome', palette: 'pastel' }, { look: 'katha', palette: 'ivory' }, { look: 'vandana', palette: 'sona' }, { look: 'dwaar', palette: 'haldi' }, { look: 'mangal', palette: 'kesar' }, { look: 'aangan', palette: 'terracotta' }, { look: 'dwaar', palette: 'neel' }, { look: 'mangal', palette: 'gulabi' }, { look: 'aangan', palette: 'neela' }],
@@ -75,6 +75,8 @@ export function InviteMaker() {
   const [occasion, setOccasion] = useState<Occasion>('wedding');
   const [p1, setP1] = useState('Ananya');
   const [p2, setP2] = useState('Aarav');
+  // Whether the visitor typed names (the ones shown at first are only samples).
+  const [namesTyped, setNamesTyped] = useState(false);
   const [lang, setLang] = useState<LangCode>('hi');
   // A birthday's age ('' = the look's own sample age).
   const [age, setAge] = useState('');
@@ -101,7 +103,12 @@ export function InviteMaker() {
   }, [theme, p1, p2, lang, occasion, age]);
   const design = getTemplate(theme);
   // The occasion is chosen here, so Start your invite skips that question.
-  const start = `/signup?next=${encodeURIComponent(`/dashboard?template=${theme}&occasion=${occasion}`)}`;
+  // The names (and age) typed here go along, so the next page doesn't ask for them again; the sample names don't.
+  const carry = new URLSearchParams({ template: theme, occasion });
+  if (namesTyped && p1.trim()) carry.set('p1', p1.trim());
+  if (namesTyped && !singleName(occasion) && p2.trim()) carry.set('p2', p2.trim());
+  if (occasion === 'birthday' && age.trim()) carry.set('age', age.trim());
+  const start = `/signup?next=${encodeURIComponent(`/dashboard?${carry}`)}`;
   const touch = () => setTouched(true);
 
   return (
@@ -124,7 +131,7 @@ export function InviteMaker() {
       <div className="card max-w-xl self-start p-5 [grid-area:form] lg:mt-7" onPointerDown={touch} onKeyDown={touch}>
           <p id="maker-names" className="text-sm font-semibold text-muted">{occasion === 'birthday' ? 'Whose birthday' : occasion === 'naamkaran' ? 'Baby’s name' : occasion === 'shradhanjali' ? 'In memory of' : 'Your names'}</p>
           <div className={`mt-1.5 grid items-center gap-2.5 ${occasion === 'birthday' ? 'grid-cols-[1fr_auto]' : singleName(occasion) ? 'grid-cols-1' : 'grid-cols-[1fr_auto_1fr]'}`} role="group" aria-labelledby="maker-names">
-            <input value={p1} onChange={(e) => setP1(e.target.value)} maxLength={24} aria-label="First name" className="input" />
+            <input value={p1} onChange={(e) => { setP1(e.target.value); setNamesTyped(true); }} maxLength={24} aria-label="First name" className="input" />
             {/* A birthday: the age they're turning, drawn big on the invite. */}
             {occasion === 'birthday' && (
               <label className="flex items-center gap-2 text-sm font-semibold text-muted">Turning
@@ -135,7 +142,7 @@ export function InviteMaker() {
             {/* A birthday has one name. */}
             {!singleName(occasion) && <>
               <span className="font-script text-3xl text-gold" aria-hidden="true">&amp;</span>
-              <input value={p2} onChange={(e) => setP2(e.target.value)} maxLength={24} aria-label="Second name" className="input" />
+              <input value={p2} onChange={(e) => { setP2(e.target.value); setNamesTyped(true); }} maxLength={24} aria-label="Second name" className="input" />
             </>}
           </div>
 
