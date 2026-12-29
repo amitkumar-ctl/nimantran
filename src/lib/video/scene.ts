@@ -69,10 +69,8 @@ export type VideoInput = {
   sample: boolean;
   /** A Shradhanjali: no petals or fireworks, just a quiet diya. */
   calm?: boolean;
-  /** A painted design: its looping clip is the scene, and the words come on a panel beneath it. */
+  /** A painted design: its picture is the scene, and the words come on a panel beneath it. */
   painted?: Painting;
-  /** The clip's picture for this moment, when the caller decodes the clip itself (the export); otherwise a playing copy is used. */
-  paintedFrame?: CanvasImageSource | null;
 };
 
 // ---------------------------------------------------------------- timing
@@ -1084,23 +1082,8 @@ function watermark(g: Ctx, f: VideoFonts) {
 /** Draw the frame at time `t` (seconds). */
 // ---------------------------------------------------------------- painted designs
 
-/** Playing copies of the clips, for the live preview (the export decodes its own frames). */
-const liveClips = new Map<string, HTMLVideoElement>();
+/** The painted pictures, loaded once. */
 const stills = new Map<string, HTMLImageElement>();
-function liveClip(src: string, at: number): HTMLVideoElement | null {
-  if (typeof document === 'undefined') return null;
-  let v = liveClips.get(src);
-  if (!v) {
-    v = Object.assign(document.createElement('video'), { src, muted: true, loop: true, playsInline: true, preload: 'auto' });
-    v.play().catch(() => {});
-    liveClips.set(src, v);
-  }
-  if (v.readyState < 2 || !v.duration) return null;
-  // Keep the clip near the preview's moment (after a jump or a pause), without chasing every frame.
-  const want = at % v.duration, off = Math.abs(v.currentTime - want);
-  if (off > 0.4 && off < v.duration - 0.4) v.currentTime = want;
-  return v;
-}
 function stillOf(src: string): HTMLImageElement | null {
   if (typeof Image === 'undefined') return null;
   let img = stills.get(src);
@@ -1108,15 +1091,14 @@ function stillOf(src: string): HTMLImageElement | null {
   return img.complete && img.naturalWidth ? img : null;
 }
 
-/** Resolves once a painted design's picture can be drawn (its clip, or at least its still), so a paused preview can draw again. */
+/** Resolves once a painted design's picture can be drawn, so a paused preview can draw again. */
 export function paintedReady(input: VideoInput): Promise<void> {
   const p = input.painted;
   if (!p || typeof document === 'undefined') return Promise.resolve();
-  liveClip(p.clip, 0); stillOf(p.poster);
-  const v = liveClips.get(p.clip), img = stills.get(p.poster);
+  stillOf(p.poster);
+  const img = stills.get(p.poster);
   return new Promise((done) => {
-    if ((v && v.readyState >= 2) || (img && img.complete)) { done(); return; }
-    v?.addEventListener('loadeddata', () => done(), { once: true });
+    if (!img || img.complete) { done(); return; }
     img?.addEventListener('load', () => done(), { once: true });
   });
 }
@@ -1140,7 +1122,7 @@ function paintedCamera(p: Painting, t: number) {
 function drawPainted(g: Ctx, input: VideoInput, p: Painting, t: number) {
   const k = input.colors, pl = paintedPlan(input), cam = paintedCamera(p, t);
   g.fillStyle = k.heroTo; g.fillRect(0, 0, VIDEO_W, VIDEO_H);
-  const pic = input.paintedFrame ?? liveClip(p.clip, t) ?? stillOf(p.poster);
+  const pic = stillOf(p.poster);
   const w = p.w * cam.s, h = p.h * cam.s, foot = cam.y + h;
   if (pic) g.drawImage(pic, cam.x, cam.y, w, h);
   // The panel: the picture's foot melts into the design's colour.

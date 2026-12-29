@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  // Both ways guests receive it: the envelope with the bangles seal, and the animated video for WhatsApp.
+  // Both ways guests receive it: the envelope with the bangles seal, and the video for WhatsApp.
   return (
     <FeaturePage slug="godh-bharai-invitation" demo={
       <div className="flex flex-wrap justify-center gap-5 [&_figure]:!w-[220px] [&_figure>div:first-child]:!h-[377px]">

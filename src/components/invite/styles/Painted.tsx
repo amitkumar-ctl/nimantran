@@ -1,22 +1,13 @@
 import { paintingOf, type Painting } from '@/lib/templates/paintings';
 import type { Layout } from '@/lib/templates/types';
 import { ArtHero, colorsOf, fit, SVG_FONT, SvgScript, SwatchSvg, type StyleProps, type StyleView, type SwatchProps } from './common';
-import { PaintedClip } from './PaintedClip';
 import { PartyEvents } from './party';
 import { CardText } from './scenery';
 
 /*
- * Painted designs for the godh bharai: an illustrated scene that moves (the
- * family blink and smile, garlands sway, diyas flicker, petals fall), on a
- * loop at the top of the invite, and the family's own words on a panel of
- * colour below it, in any language. The video invite plays the same scene.
- *   Dulaar (the couple on a swing, the grandmother feeding them); Roop, Hariyali,
- *   Chandni and Komal (one garden scene, four outfits); Neelam, Kanchi, Jodi,
- *   Ghanti, Gulaab, Utsav; Kaanch, Sahil and Saanjh (the parents-to-be together
- *   in a glasshouse, by the sea, and on the beach at sunset); Mehrab (in a
- *   courtyard of terracotta arches and olive trees); Noor, Mallige and Jashan
- *   (a Muslim, a South Indian and a Sikh couple under the same arch of roses);
- *   Sitara (a couple in a glasshouse), Kutumb and Parivaar (the whole family).
+ * Painted designs for the godh bharai: an illustrated scene, shown as it was
+ * painted at the top of the invite, and the family's own words on a panel of
+ * colour below it, in any language. The video invite uses the same picture.
  */
 
 /** How much of the phone screen the picture takes, top down (the panel starts a little above its foot). */
@@ -30,7 +21,8 @@ function painted(layout: Layout): StyleView {
     return (
       <ArtHero framed={framed}>
         <div className="absolute inset-0" style={{ background: c.heroTo }} />
-        <PaintedClip src={p.clip} poster={p.poster} className="absolute inset-x-0 top-0 w-full object-cover"
+        {/* eslint-disable-next-line @next/next/no-img-element -- the picture comes through our own protected route */}
+        <img src={p.poster} alt="" aria-hidden="true" draggable={false} className="absolute inset-x-0 top-0 w-full select-none object-cover"
           style={{ height: `${pic}%`, objectPosition: `${p.focus[0] * 100}% 40%` }} />
         {/* The picture's foot melts into the panel. */}
         <div className="absolute inset-x-0" style={{ top: `${pic - 12}%`, height: '12.5%', background: `linear-gradient(to bottom, transparent, ${c.heroTo})` }} />
