@@ -7,5 +7,5 @@ export const size = ogSize;
 export const contentType = 'image/png';
 
 export default function Image() {
-  return inviteCardImage({ kicker: site.name, title: 'Shubh Vivah', line1: 'Invite websites & video invites', line2: 'In 14 Indian languages · Guests reply in one tap' });
+  return inviteCardImage({ kicker: site.name, title: 'Shubh Avsar', line1: 'Invites for every occasion', line2: 'Weddings, birthdays, griha pravesh, godh bharai · 14 languages' });
 }

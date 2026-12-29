@@ -1,9 +1,9 @@
 // Single place for brand details. Rename the product by editing this file.
 export const site = {
   name: 'Nimantran',
-  tagline: 'Wedding invitation websites and video invites, in your language',
+  tagline: 'Invitations and video invites for every occasion, in your language',
   description:
-    'Create a wedding invitation website and a WhatsApp video invite in 14 Indian languages, with RSVP, venue maps, UPI shagun and voice & video blessings.',
+    'Online invitations and WhatsApp video invites for weddings, birthdays, griha pravesh, godh bharai, naamkaran and more, in 14 Indian languages, with RSVP and UPI shagun.',
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
   locale: 'en_IN',
   keywords: [
@@ -21,6 +21,16 @@ export const site = {
     'Bengali wedding invitation',
     'shagun register',
     'wedding blessings video',
+    'online invitation card maker',
+    'birthday invitation online',
+    'griha pravesh invitation',
+    'housewarming invitation online',
+    'godh bharai invitation',
+    'baby shower invitation online',
+    'naamkaran invitation',
+    'engagement invitation online',
+    'anniversary invitation',
+    'video invitation for WhatsApp',
   ],
   /** Public support address (shown on Help & contact, Privacy and Terms). */
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? 'support@getnimantran.com',
