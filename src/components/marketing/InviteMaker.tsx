@@ -55,7 +55,7 @@ const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
   naamkaran: [{ look: 'palna', palette: 'aasmaan' }, { look: 'kadam', palette: 'kumkum' }, { look: 'katori', palette: 'neela' }, { look: 'palna', palette: 'gulabi' }, { look: 'kadam', palette: 'hara' }, { look: 'katori', palette: 'lal' }],
   'godh-bharai': [{ look: 'roop', palette: 'ivory' }, { look: 'dulaar', palette: 'maroon' }, { look: 'kanchi', palette: 'maroon' }, { look: 'komal', palette: 'rani' },
     { look: 'saanjh', palette: 'ivory' }, { look: 'noor', palette: 'rani' }, { look: 'mallige', palette: 'rani' }, { look: 'jashan', palette: 'rani' },
-    { look: 'kaanch', palette: 'ivory' }, { look: 'jodi', palette: 'plum' }, { look: 'mehrab', palette: 'ivory' }, { look: 'hariyali', palette: 'hara' },
+    { look: 'kaanch', palette: 'ivory' }, { look: 'kutumb', palette: 'maroon' }, { look: 'parivaar', palette: 'ivory' }, { look: 'sitara', palette: 'ivory' }, { look: 'jodi', palette: 'plum' }, { look: 'mehrab', palette: 'ivory' }, { look: 'hariyali', palette: 'hara' },
     { look: 'sahil', palette: 'ivory' }, { look: 'ghanti', palette: 'rani' }, { look: 'neelam', palette: 'navy' }, { look: 'gulaab', palette: 'ivory' },
     { look: 'chandni', palette: 'ivory' }, { look: 'utsav', palette: 'maroon' }],
   birthday: [{ look: 'ank', palette: 'sona' }, { look: 'dino', palette: 'hara' }, { look: 'gubbare', palette: 'mela' }, { look: 'jungle', palette: 'jungle' }, { look: 'akshar', palette: 'gulabi' }, { look: 'mithaas', palette: 'vanilla' }, { look: 'khilone', palette: 'gulabi' }, { look: 'pari', palette: 'gulabi' }, { look: 'dost', palette: 'jungle' }, { look: 'swarna', palette: 'maroon' }, { look: 'polaroid', palette: 'safed' }, { look: 'shaam', palette: 'ivory' }],
