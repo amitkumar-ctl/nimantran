@@ -18,6 +18,7 @@ import { Shagun } from '@/components/invite/Shagun';
 import { goToPage, PageLink } from '@/components/ui/PageLink';
 import { DeleteInvite } from '@/components/invite/DeleteInvite';
 import { getTemplate } from '@/lib/themes';
+import { paintingOf } from '@/lib/templates/paintings';
 import { BLESSING_SUGGESTIONS, DEFAULT_BLESSINGS, getLanguage, LANGUAGES, TRADITIONS } from '@/lib/templates/languages';
 import { guestLangOf, traditionOf } from '@/lib/i18n/guest';
 import { SongPicker } from '@/components/video/SongPicker';
@@ -326,8 +327,9 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
           <div className="sm:col-span-2">
             <Field id="message" label="Invitation message"><textarea {...text('message')} rows={2} className="input resize-none" /></Field>
           </div>
-          {/* The photo on the invite: every occasion but a wedding (its couple's photos are in the video invite). */}
-          {occasionOf(draft) !== 'wedding' && <div className="sm:col-span-2"><CoverPhoto /></div>}
+          {/* The photo on the invite: every occasion but a wedding (its couple's photos are in the video invite),
+              and not with a painted design, whose picture is the whole scene. */}
+          {occasionOf(draft) !== 'wedding' && !paintingOf(getTemplate(draft.theme).layout) && <div className="sm:col-span-2"><CoverPhoto /></div>}
         </div>
       </Section>
 

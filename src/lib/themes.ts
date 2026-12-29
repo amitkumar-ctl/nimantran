@@ -4,6 +4,7 @@ import { FEATURED, FEATURED_IDS, type FeaturedId } from './templates/featured';
 import { buildGenerated, FAMILY, generatedIds, hash } from './templates/generator';
 import { ORNAMENTS, FRAMES } from './templates/parts';
 import { buildStyled, RETIRED_LOOKS, styledIds, STYLES } from './templates/styles';
+import { PAINTINGS } from './templates/paintings';
 import { getLanguage, LANGUAGES, type LangCode } from './templates/languages';
 import type { Category, Layout, TemplateInfo } from './templates/types';
 
@@ -154,9 +155,24 @@ export function matchesFilters(t: TemplateInfo, f: TemplateFilters) {
  * the template's name/tags (or one of its synonyms); results are ranked with
  * name matches and featured designs first.
  */
+/**
+ * A painted design is the same picture in every tradition (only its words change, and those
+ * follow the invite's language), so lists show it once: in the tradition or language asked
+ * for, else its modern version.
+ */
+function onePerPainting(list: TemplateInfo[], filters: TemplateFilters): TemplateInfo[] {
+  const pick = new Map<string, TemplateInfo>();
+  for (const t of list) {
+    if (!(t.layout in PAINTINGS)) continue;
+    const had = pick.get(t.layout);
+    if (!had || (!filters.culture && !filters.lang && had.culture !== 'modern' && t.culture === 'modern')) pick.set(t.layout, t);
+  }
+  return list.filter((t) => !(t.layout in PAINTINGS) || pick.get(t.layout) === t);
+}
+
 export function searchTemplates(query: string, filters: TemplateFilters = {}): TemplateInfo[] {
   const tokens = queryTokens(query);
-  const list = allTemplates().filter((t) => matchesFilters(t, filters));
+  const list = onePerPainting(allTemplates().filter((t) => matchesFilters(t, filters)), filters);
   if (!tokens.length) return list;
 
   const phrase = ` ${tokens.join(' ')}`;
