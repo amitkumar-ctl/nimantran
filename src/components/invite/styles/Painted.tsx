@@ -15,7 +15,8 @@ import { CardText } from './scenery';
  *   Ghanti, Gulaab, Utsav; Kaanch, Sahil and Saanjh (the parents-to-be together
  *   in a glasshouse, by the sea, and on the beach at sunset); Mehrab (in a
  *   courtyard of terracotta arches and olive trees); Noor, Mallige and Jashan
- *   (a Muslim, a South Indian and a Sikh couple under the same arch of roses).
+ *   (a Muslim, a South Indian and a Sikh couple under the same arch of roses);
+ *   Sitara (a couple in a glasshouse), Kutumb and Parivaar (the whole family).
  */
 
 /** How much of the phone screen the picture takes, top down (the panel starts a little above its foot). */
@@ -77,3 +78,6 @@ export const mehrab = painted('mehrab');
 export const noor = painted('noor');
 export const mallige = painted('mallige');
 export const jashan = painted('jashan');
+export const sitara = painted('sitara');
+export const kutumb = painted('kutumb');
+export const parivaar = painted('parivaar');

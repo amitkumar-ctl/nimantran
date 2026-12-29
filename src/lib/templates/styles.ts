@@ -1039,6 +1039,36 @@ export const STYLES: StyleInfo[] = [
     ],
   },
   {
+    id: 'sitara', name: 'Sitara', tagline: 'The parents-to-be in a glasshouse, she in round glasses', occasion: 'godh-bharai',
+    description: 'An animated scene: the parents-to-be on a cream sofa in a glasshouse hung with roses and swinging lanterns, she in a blush dress and round glasses, he in a sage suit. They blink and smile as the candles flicker and petals fall.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Baby showers and godh bharai, modern',
+    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'couple', 'glasshouse', 'glasses', 'lanterns', 'modern', 'sofa'],
+    cultures: '*',
+    palettes: [
+      pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
+    ],
+  },
+  {
+    id: 'kutumb', name: 'Kutumb', tagline: 'The whole family gathered in a South Indian courtyard', occasion: 'godh-bharai',
+    description: 'An animated scene: the parents-to-be on a carved sofa in a tiled courtyard, both grandmothers and grandfathers and a brother around them, brass lamps lit and a flower rangoli at their feet. Everyone blinks, nods and smiles.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Seemantham, valaikaapu and godh bharai with the whole family',
+    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'family', 'grandparents', 'south indian', 'kerala', 'courtyard', 'brass lamps', 'rangoli', 'silk saree', 'traditional', 'seemantham', 'valaikaapu'],
+    cultures: ['tamil', 'telugu', 'kannada', 'malayali', 'southern', 'hindu', 'modern'],
+    palettes: [
+      pal('maroon', 'Maroon & Gold', 'Red', true, ['maroon', 'gold', 'red'], { heroFrom: '#6a1426', heroVia: '#5a1020', heroTo: '#4a0c1e', heroText: '#fff6e6', accent: '#f1c45a', primary: '#8a1a2a', heading: '#4a0c1e', surface: '#fbf4ec', chip: 'rgba(74,12,30,.06)', alt: '#e9a6b4', deep: '#2a0610' }),
+    ],
+  },
+  {
+    id: 'parivaar', name: 'Parivaar', tagline: 'The whole family in a garden, a little sister beside her', occasion: 'godh-bharai',
+    description: 'An animated scene: the parents-to-be in a garden under an arch of roses and pampas, the grandparents seated and standing around them and a little girl at her side. Everyone blinks, nods and smiles as the lanterns flicker and petals fall.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers with the whole family',
+    words: ['godh bharai', 'baby shower', 'mother to be', 'parents to be', 'animated', 'moving', 'illustrated', 'cartoon', 'anime', 'video', 'pampas', 'roses', 'arch', 'family', 'grandparents', 'children', 'garden', 'lanterns', 'traditional'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('ivory', 'Ivory & Rose', 'Ivory & gold', false, ['ivory', 'cream', 'rose gold', 'light'], { heroFrom: '#fdf8f2', heroVia: '#f6ece2', heroTo: '#fcf4ec', heroText: '#4a2a24', accent: '#a8563e', primary: '#9a5a48', heading: '#4a2a24', surface: '#fffaf5', chip: 'rgba(74,42,36,.06)', alt: '#e8c0b0', deep: '#2a1410' }),
+    ],
+  },
+  {
     id: 'tiranga', name: 'Tiranga', tagline: 'A portrait over the tricolour, for those who served', occasion: 'shradhanjali',
     description: 'For those who served the nation: their portrait in a gold frame over a waving tricolour, a line of roses beneath, a faint star badge, and the words below, calm and clear.',
     category: 'Traditional', nameStyle: 'serif', bestFor: 'Prayer meetings for soldiers, police and public servants',
@@ -1128,7 +1158,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   sweethome: { ornament: 'leaves', frame: 'single' }, genda: { ornament: 'marigold', frame: 'single' }, vandana: { ornament: 'marigold', frame: 'single' }, katha: { ornament: 'kalash', frame: 'arch' },
   seemant: { ornament: 'leaves', frame: 'single' }, mamta: { ornament: 'leaves', frame: 'single' }, hamsafar: { ornament: 'hearts', frame: 'single' }, tiranga: { ornament: 'sun', frame: 'single' },
   dulaar: { ornament: 'marigold', frame: 'single' }, roop: { ornament: 'leaves', frame: 'single' }, hariyali: { ornament: 'leaves', frame: 'single' }, chandni: { ornament: 'leaves', frame: 'single' }, komal: { ornament: 'hearts', frame: 'single' }, neelam: { ornament: 'leaves', frame: 'single' }, kanchi: { ornament: 'lamp', frame: 'single' },
-  jodi: { ornament: 'hearts', frame: 'single' }, ghanti: { ornament: 'lamp', frame: 'single' }, gulaab: { ornament: 'leaves', frame: 'single' }, utsav: { ornament: 'marigold', frame: 'single' }, kaanch: { ornament: 'hearts', frame: 'single' }, sahil: { ornament: 'hearts', frame: 'single' }, saanjh: { ornament: 'hearts', frame: 'single' }, mehrab: { ornament: 'hearts', frame: 'single' }, noor: { ornament: 'hearts', frame: 'single' }, mallige: { ornament: 'marigold', frame: 'single' }, jashan: { ornament: 'hearts', frame: 'single' },
+  jodi: { ornament: 'hearts', frame: 'single' }, ghanti: { ornament: 'lamp', frame: 'single' }, gulaab: { ornament: 'leaves', frame: 'single' }, utsav: { ornament: 'marigold', frame: 'single' }, kaanch: { ornament: 'hearts', frame: 'single' }, sahil: { ornament: 'hearts', frame: 'single' }, saanjh: { ornament: 'hearts', frame: 'single' }, mehrab: { ornament: 'hearts', frame: 'single' }, noor: { ornament: 'hearts', frame: 'single' }, mallige: { ornament: 'marigold', frame: 'single' }, jashan: { ornament: 'hearts', frame: 'single' }, sitara: { ornament: 'hearts', frame: 'single' }, kutumb: { ornament: 'marigold', frame: 'single' }, parivaar: { ornament: 'hearts', frame: 'single' },
   choodi: { ornament: 'mandala', frame: 'single' }, jhoola: { ornament: 'marigold', frame: 'single' }, lori: { ornament: 'sun', frame: 'single' },
   palna: { ornament: 'sun', frame: 'single' }, kadam: { ornament: 'lotus', frame: 'single' }, katori: { ornament: 'marigold', frame: 'single' },
   tota: { ornament: 'leaves', frame: 'single' }, jubilee: { ornament: 'rings', frame: 'double' }, yaadein: { ornament: 'hearts', frame: 'single' },

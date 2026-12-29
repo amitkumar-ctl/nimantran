@@ -21,7 +21,7 @@ export type Layout = 'classic' | 'rajwada' | 'bagh' | 'patrika' | 'mehfil' | 'fi
   // Birthday looks
   | 'gubbare' | 'mithaas' | 'swarna'
   | 'savedate' | 'wisteria' | 'sweethome' | 'genda' | 'vandana' | 'katha' | 'seemant' | 'mamta' | 'hamsafar' | 'tiranga'
-  | 'dulaar' | 'roop' | 'hariyali' | 'chandni' | 'komal' | 'neelam' | 'kanchi' | 'jodi' | 'ghanti' | 'gulaab' | 'utsav' | 'kaanch' | 'sahil' | 'saanjh' | 'mehrab' | 'noor' | 'mallige' | 'jashan'
+  | 'dulaar' | 'roop' | 'hariyali' | 'chandni' | 'komal' | 'neelam' | 'kanchi' | 'jodi' | 'ghanti' | 'gulaab' | 'utsav' | 'kaanch' | 'sahil' | 'saanjh' | 'mehrab' | 'noor' | 'mallige' | 'jashan' | 'sitara' | 'kutumb' | 'parivaar'
   | 'ank' | 'dino' | 'jungle' | 'akshar' | 'shaam' | 'polaroid' | 'dost' | 'khilone' | 'pari'
   // Godh Bharai looks
   | 'choodi' | 'jhoola' | 'lori'
