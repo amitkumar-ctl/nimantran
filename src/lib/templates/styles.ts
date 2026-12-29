@@ -1094,9 +1094,16 @@ export const STYLES: StyleInfo[] = [
 const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
 export const getStyle = (id: string) => STYLE_BY_ID.get(id as StyleLayout);
 
+/**
+ * Looks no longer offered: hidden from every list, search and picker, but still
+ * drawn for invites already made with them. (The godh bharai keeps only its
+ * animated painted designs.)
+ */
+export const RETIRED_LOOKS: ReadonlySet<string> = new Set(['seemant', 'mamta', 'hamsafar', 'choodi', 'jhoola', 'lori']);
+
 export const LAYOUTS: { id: Layout; name: string }[] = [
   { id: 'classic', name: 'Classic crest' },
-  ...STYLES.map((s) => ({ id: s.id as Layout, name: s.name })),
+  ...STYLES.filter((s) => !RETIRED_LOOKS.has(s.id)).map((s) => ({ id: s.id as Layout, name: s.name })),
 ];
 
 const culturesOf = (s: StyleInfo): Culture[] => (s.cultures === '*' ? CULTURES : CULTURES.filter((c) => (s.cultures as string[]).includes(c.id)));
@@ -1164,7 +1171,7 @@ export function buildStyled(id: string): TemplateInfo | null {
 /** Every valid styled id. */
 export function styledIds(): string[] {
   const ids: string[] = [];
-  for (const s of STYLES) for (const c of culturesOf(s)) for (const p of s.palettes) ids.push(styledId(s.id, c.id, p.id));
+  for (const s of STYLES) if (!RETIRED_LOOKS.has(s.id)) for (const c of culturesOf(s)) for (const p of s.palettes) ids.push(styledId(s.id, c.id, p.id));
   return ids;
 }
 

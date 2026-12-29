@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { FEATURED, FEATURED_IDS, type FeaturedId } from './templates/featured';
 import { buildGenerated, FAMILY, generatedIds, hash } from './templates/generator';
 import { ORNAMENTS, FRAMES } from './templates/parts';
-import { buildStyled, styledIds, STYLES } from './templates/styles';
+import { buildStyled, RETIRED_LOOKS, styledIds, STYLES } from './templates/styles';
 import { getLanguage, LANGUAGES, type LangCode } from './templates/languages';
 import type { Category, Layout, TemplateInfo } from './templates/types';
 
@@ -79,7 +79,7 @@ export function allTemplates(): TemplateInfo[] {
   if (!all) {
     const showcase = new Set(SHOWCASE_IDS);
     const styled = styledIds().filter((id) => !showcase.has(id)).sort((a, b) => hash(a) - hash(b));
-    all = [...SHOWCASE_IDS, ...FEATURED_IDS, ...styled, ...generatedIds()].map((id) => lookup(id)!);
+    all = [...SHOWCASE_IDS, ...FEATURED_IDS, ...styled, ...generatedIds()].map((id) => lookup(id)!).filter((t) => !RETIRED_LOOKS.has(t.layout));
   }
   return all;
 }
