@@ -37,6 +37,7 @@ import { pari } from './Pari';
 import { phere } from './Phere';
 import { darshan, saath, ishq, savedate, wisteria, sweethome, genda, vandana, katha, seemant, mamta, hamsafar, tiranga } from './Illustrated';
 import { dulaar, roop, hariyali, chandni, komal, neelam, kanchi, jodi, ghanti, gulaab, utsav, kaanch, sahil, saanjh, mehrab, noor, mallige, jashan, sitara, kutumb, parivaar } from './Painted';
+import { kangan, chanda, kumbh, rangoli, jhulna, paalna, mor, kamal, thali, kolam, mehndi, gubbara, padchinh, ghantika, jharokha, phoolmala, peepal, sonera, chhatri, gulabi } from './Framed';
 import { choodi } from './Choodi';
 import { jhoola } from './Jhoola';
 import { lori } from './Lori';
@@ -57,6 +58,7 @@ export const STYLE_VIEWS: Record<Exclude<Layout, 'classic'>, StyleView> = {
   sheesh, chinar, banarasi, phere, darshan, saath, ishq,
   savedate, wisteria, sweethome, genda, vandana, katha, seemant, mamta, hamsafar, tiranga,
   dulaar, roop, hariyali, chandni, komal, neelam, kanchi, jodi, ghanti, gulaab, utsav, kaanch, sahil, saanjh, mehrab, noor, mallige, jashan, sitara, kutumb, parivaar,
+  kangan, chanda, kumbh, rangoli, jhulna, paalna, mor, kamal, thali, kolam, mehndi, gubbara, padchinh, ghantika, jharokha, phoolmala, peepal, sonera, chhatri, gulabi,
   dwaar, mangal, aangan,
   gubbare, mithaas, swarna, ank, dino, jungle, akshar, shaam, polaroid, dost, khilone, pari,
   choodi, jhoola, lori,

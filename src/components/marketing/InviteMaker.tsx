@@ -45,15 +45,15 @@ type LookChoice = { look: string; palette: string };
 const WEDDING_LOOKS: LookChoice[] = [
   { look: 'sheesh', palette: 'teal' }, { look: 'banarasi', palette: 'purple' }, { look: 'chinar', palette: 'autumn' },
   { look: 'haveli', palette: 'sandstone' }, { look: 'rajwada', palette: 'maroon' }, { look: 'bagh', palette: 'blush' },
-  { look: 'darshan', palette: 'ivory' }, { look: 'phere', palette: 'ivory' }, { look: 'saath', palette: 'aasmaan' }, { look: 'ishq', palette: 'sona' },
+  { look: 'darshan', palette: 'ivory' },
 ];
 const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
   wedding: WEDDING_LOOKS,
-  engagement: [{ look: 'wisteria', palette: 'jamuni' }, { look: 'savedate', palette: 'safed' }, ...WEDDING_LOOKS],
+  engagement: [{ look: 'savedate', palette: 'safed' }, ...WEDDING_LOOKS.filter((l) => l.look !== 'darshan')],
   shradhanjali: [{ look: 'jyoti', palette: 'raat' }, { look: 'tiranga', palette: 'ivory' }, { look: 'pushpanjali', palette: 'shwet' }, { look: 'smriti', palette: 'ivory' }, { look: 'jyoti', palette: 'neela' }, { look: 'pushpanjali', palette: 'grey' }, { look: 'smriti', palette: 'sage' }],
   anniversary: [{ look: 'tota', palette: 'aam' }, { look: 'jubilee', palette: 'sona' }, { look: 'yaadein', palette: 'chandan' }, { look: 'tota', palette: 'gulabi' }, { look: 'jubilee', palette: 'chandi' }, { look: 'yaadein', palette: 'gulabi' }],
   naamkaran: [{ look: 'palna', palette: 'aasmaan' }, { look: 'kadam', palette: 'kumkum' }, { look: 'katori', palette: 'neela' }, { look: 'palna', palette: 'gulabi' }, { look: 'kadam', palette: 'hara' }, { look: 'katori', palette: 'lal' }],
-  'godh-bharai': [{ look: 'roop', palette: 'ivory' }, { look: 'dulaar', palette: 'maroon' }, { look: 'kanchi', palette: 'maroon' }, { look: 'komal', palette: 'rani' },
+  'godh-bharai': [{ look: 'chanda', palette: 'lavender' }, { look: 'kumbh', palette: 'ivory' }, { look: 'rangoli', palette: 'rani' }, { look: 'gubbara', palette: 'aasmani' }, { look: 'kangan', palette: 'hara' }, { look: 'phoolmala', palette: 'gulabi' }, { look: 'roop', palette: 'ivory' }, { look: 'dulaar', palette: 'maroon' }, { look: 'kanchi', palette: 'maroon' }, { look: 'komal', palette: 'rani' },
     { look: 'saanjh', palette: 'ivory' }, { look: 'noor', palette: 'rani' }, { look: 'mallige', palette: 'rani' }, { look: 'jashan', palette: 'rani' },
     { look: 'kaanch', palette: 'ivory' }, { look: 'kutumb', palette: 'maroon' }, { look: 'parivaar', palette: 'ivory' }, { look: 'sitara', palette: 'ivory' }, { look: 'jodi', palette: 'plum' }, { look: 'mehrab', palette: 'ivory' }, { look: 'hariyali', palette: 'hara' },
     { look: 'sahil', palette: 'ivory' }, { look: 'ghanti', palette: 'rani' }, { look: 'neelam', palette: 'navy' }, { look: 'gulaab', palette: 'ivory' },

@@ -10,7 +10,7 @@ import {
 } from '@/lib/themes';
 import { ORNAMENTS } from '@/lib/templates/parts';
 import { getCulture, LANGUAGES, scriptProps } from '@/lib/templates/languages';
-import { getStyle, LAYOUTS } from '@/lib/templates/styles';
+import { getStyle, LAYOUTS, NOT_FOR_ENGAGEMENT } from '@/lib/templates/styles';
 import { LOOK_OCCASIONS, OCCASION_INFO, type Occasion } from '@/lib/occasions';
 import { colourName, groupLooks, lookName, type CardInfo, type Look } from '@/lib/templates/looks';
 import { PAINTINGS } from '@/lib/templates/paintings';
@@ -24,7 +24,7 @@ type Props = (BrowseProps | PickProps) & { pageSize?: number; className?: string
 /** The occasions with designs of their own, for the catalogue's switch (engagements use the wedding designs). */
 const DESIGN_OCCASIONS: { id: Occasion; name: string }[] = [{ id: 'wedding', name: 'Weddings & engagements' }, ...LOOK_OCCASIONS.map((id) => ({ id, name: OCCASION_INFO[id].title }))];
 /** A look's occasion (none = weddings and engagements). */
-const lookFor = (layout: string, occasion: Occasion) => (getStyle(layout)?.occasion ?? null) === (occasion === 'wedding' || occasion === 'engagement' ? null : occasion);
+const lookFor = (layout: string, occasion: Occasion) => !(occasion === 'engagement' && NOT_FOR_ENGAGEMENT.has(layout)) && (getStyle(layout)?.occasion ?? null) === (occasion === 'wedding' || occasion === 'engagement' ? null : occasion);
 
 const SUGGESTIONS = ['envelope', 'bollywood', 'palace', 'tamil', 'bengali', 'nikah', 'punjabi', 'art deco', 'watercolour', 'red', 'pastel', 'haldi'];
 

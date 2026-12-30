@@ -1069,6 +1069,246 @@ export const STYLES: StyleInfo[] = [
     ],
   },
   {
+    id: 'kangan', name: 'Kangan', tagline: 'Your photo in an arch of glass bangles', occasion: 'godh-bharai',
+    description: 'Your photo in a gold ring under an arch of glass bangles in red, green, gold and violet, glittering, on a deep colour; with no photo, a stack of bangles fills the ring.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'bangles', 'choodi', 'glass bangles', 'emerald', 'gold', 'traditional'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('hara', 'Emerald', 'Green', true, ['emerald', 'green'], { heroFrom: '#1d6b57', heroVia: '#0e4a3c', heroTo: '#072a22', heroText: '#fff6e0', accent: '#f3d27a', primary: '#f3d27a', heading: '#1d6b57', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('laal', 'Maroon', 'Red', true, ['maroon', 'red'], { heroFrom: '#8a1a2a', heroVia: '#6a1020', heroTo: '#3a0610', heroText: '#fff6e0', accent: '#f3d27a', primary: '#f3d27a', heading: '#8a1a2a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('neela', 'Midnight', 'Blue & teal', true, ['navy', 'blue'], { heroFrom: '#243a70', heroVia: '#1a2c54', heroTo: '#0e1830', heroText: '#f6f8ff', accent: '#f2d79a', primary: '#f2d79a', heading: '#243a70', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'chanda', name: 'Chanda', tagline: 'Your photo as the moon, among hanging stars', occasion: 'godh-bharai',
+    description: 'Your photo as a full moon glowing in a night sky of hanging stars, above soft clouds; with no photo, a crescent moon and a star.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'moon', 'stars', 'night', 'lavender', 'modern', 'pastel'],
+    cultures: '*',
+    palettes: [
+      pal('lavender', 'Lavender Night', 'Purple', false, ['lavender', 'purple', 'night'], { heroFrom: '#2b2559', heroVia: '#5b4a8f', heroTo: '#f3c7d6', heroText: '#4a3a6b', accent: '#7a5ab0', primary: '#7a5ab0', heading: '#7a5ab0', surface: '#fff6f8', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('neela', 'Starry Blue', 'Blue & teal', false, ['blue', 'night'], { heroFrom: '#1a2a5a', heroVia: '#3a5a9a', heroTo: '#cfe0f6', heroText: '#22304a', accent: '#3a5a9a', primary: '#3a5a9a', heading: '#3a5a9a', surface: '#f4f8fe', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('gulabi', 'Rose Dusk', 'Pink', false, ['pink', 'dusk'], { heroFrom: '#4a1f4a', heroVia: '#8a3f7a', heroTo: '#fbd0dc', heroText: '#4a2440', accent: '#a04a80', primary: '#a04a80', heading: '#a04a80', surface: '#fff4f7', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'kumbh', name: 'Kalash', tagline: 'Your photo in an arch, under marigold toran', occasion: 'godh-bharai',
+    description: 'Your photo in a gold arch between strands of marigolds, a marigold toran across the top and a red border; with no photo, a brass kalash with mango leaves and coconut.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'kalash', 'marigold', 'toran', 'puja', 'traditional', 'cream'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('ivory', 'Ivory & Red', 'Ivory & gold', false, ['ivory', 'cream', 'red'], { heroFrom: '#fff6e6', heroVia: '#fdebd0', heroTo: '#fbe3c4', heroText: '#4a1a0e', accent: '#a8321e', primary: '#a8321e', heading: '#a8321e', surface: '#fff6e6', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('peela', 'Haldi', 'Orange & yellow', false, ['yellow', 'haldi'], { heroFrom: '#fff4cc', heroVia: '#fde9a8', heroTo: '#f8dc8a', heroText: '#4a2a06', accent: '#b0501a', primary: '#c0602a', heading: '#b0501a', surface: '#fff4cc', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('gulabi', 'Rose', 'Pink', false, ['pink', 'rose'], { heroFrom: '#fff0f2', heroVia: '#fbdde4', heroTo: '#f6ccd6', heroText: '#4a1a24', accent: '#a8305a', primary: '#a8305a', heading: '#a8305a', surface: '#fff0f2', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'rangoli', name: 'Rangoli', tagline: 'Your photo at the heart of a flower rangoli', occasion: 'godh-bharai',
+    description: 'Your photo at the centre of a rangoli of marigolds, jasmine and petals on a rich colour; with no photo, a smaller rangoli with a red bindu.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'rangoli', 'flowers', 'marigold', 'pink', 'festive'],
+    cultures: '*',
+    palettes: [
+      pal('rani', 'Rani Pink', 'Pink', true, ['rani', 'pink', 'magenta'], { heroFrom: '#c2185b', heroVia: '#8e0f44', heroTo: '#5a0a2c', heroText: '#fff3f7', accent: '#ffd88a', primary: '#ffd88a', heading: '#c2185b', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('laal', 'Kumkum', 'Red', true, ['red', 'kumkum'], { heroFrom: '#b0201a', heroVia: '#801410', heroTo: '#4a0806', heroText: '#fff3ec', accent: '#ffd88a', primary: '#ffd88a', heading: '#b0201a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('jamuni', 'Plum', 'Purple', true, ['purple', 'plum'], { heroFrom: '#6a2a8a', heroVia: '#4a1a66', heroTo: '#2a0a40', heroText: '#fbf2ff', accent: '#ffd88a', primary: '#ffd88a', heading: '#6a2a8a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'jhulna', name: 'Jhoola', tagline: 'Your photo on a marigold swing', occasion: 'godh-bharai',
+    description: 'Your photo in an oval frame hung on a swing of marigold ropes, a jasmine trim beneath; with no photo, a lit diya.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'swing', 'jhoola', 'marigold', 'jasmine', 'cream', 'traditional'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('kesar', 'Saffron Cream', 'Orange & yellow', false, ['cream', 'saffron'], { heroFrom: '#fdf0d8', heroVia: '#fbe3c4', heroTo: '#f6d9a8', heroText: '#4a1a0e', accent: '#a8321e', primary: '#a8321e', heading: '#a8321e', surface: '#fdf0d8', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('pista', 'Mint', 'Green', false, ['mint', 'green'], { heroFrom: '#eef8ee', heroVia: '#dcefdc', heroTo: '#c8e6c8', heroText: '#1e3a1e', accent: '#a8321e', primary: '#a8321e', heading: '#a8321e', surface: '#eef8ee', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('gulabi', 'Blush', 'Pink', false, ['blush', 'pink'], { heroFrom: '#fff0f0', heroVia: '#fbe0e0', heroTo: '#f6d0d0', heroText: '#4a1a1a', accent: '#a8305a', primary: '#a8305a', heading: '#a8305a', surface: '#fff0f0', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'paalna', name: 'Paalna', tagline: 'Your photo as a polaroid under a baby mobile', occasion: 'godh-bharai',
+    description: 'Your photo as a polaroid that reads “baby on the way”, hanging beneath a mobile of stars, on a soft sky; with no photo, a moon and a star.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'polaroid', 'cradle', 'mobile', 'pastel', 'modern', 'blue'],
+    cultures: '*',
+    palettes: [
+      pal('aasmani', 'Sky', 'Blue & teal', false, ['sky', 'blue'], { heroFrom: '#dbeaf6', heroVia: '#e6eef8', heroTo: '#fdf3f6', heroText: '#3a3050', accent: '#6a7fb0', primary: '#6a7fb0', heading: '#6a7fb0', surface: '#dbeaf6', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('gulabi', 'Blush', 'Pink', false, ['pink', 'blush'], { heroFrom: '#fbe2ea', heroVia: '#fdeef2', heroTo: '#fff8f6', heroText: '#4a3040', accent: '#c0607a', primary: '#c0607a', heading: '#c0607a', surface: '#fbe2ea', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('pista', 'Mint', 'Green', false, ['mint', 'green'], { heroFrom: '#dcf0e6', heroVia: '#eaf6ef', heroTo: '#fbfdf8', heroText: '#2a3a30', accent: '#4a8a6a', primary: '#4a8a6a', heading: '#4a8a6a', surface: '#dcf0e6', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'mor', name: 'Mor', tagline: 'Your photo in a fan of peacock feathers', occasion: 'godh-bharai',
+    description: 'Your photo in a gold ring at the heart of a fan of peacock feathers, on deep teal; with no photo, a peacock eye.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'peacock', 'mor', 'feathers', 'teal', 'blue', 'gold'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('teal', 'Peacock Teal', 'Blue & teal', true, ['teal', 'peacock'], { heroFrom: '#155a6a', heroVia: '#0e3a48', heroTo: '#062a35', heroText: '#e8f6f2', accent: '#f1d27a', primary: '#f1d27a', heading: '#155a6a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('neela', 'Royal Blue', 'Blue & teal', true, ['royal blue', 'navy'], { heroFrom: '#1a3a8a', heroVia: '#12286a', heroTo: '#0a1640', heroText: '#f0f4ff', accent: '#f1d27a', primary: '#f1d27a', heading: '#1a3a8a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('hara', 'Emerald', 'Green', true, ['emerald', 'green'], { heroFrom: '#1a6a4a', heroVia: '#104a32', heroTo: '#06281a', heroText: '#effaf2', accent: '#f1d27a', primary: '#f1d27a', heading: '#1a6a4a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'kamal', name: 'Kamal', tagline: 'Your photo above a lotus on still water', occasion: 'godh-bharai',
+    description: 'Your photo in a round frame above a pink lotus on a calm pond; with no photo, a lotus in bloom.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'lotus', 'kamal', 'pond', 'pink', 'pastel'],
+    cultures: '*',
+    palettes: [
+      pal('gulabi', 'Lotus Pink', 'Pink', false, ['pink', 'lotus'], { heroFrom: '#fdeef2', heroVia: '#f8dbe4', heroTo: '#d2ece9', heroText: '#3a1a2a', accent: '#b0406a', primary: '#b0406a', heading: '#b0406a', surface: '#fdeef2', chip: 'rgba(42,26,20,.06)', alt: '#e07a9a', deep: '#1a0a06' }),
+      pal('pista', 'Mint Pond', 'Green', false, ['mint', 'green'], { heroFrom: '#f2f8ee', heroVia: '#e2f0da', heroTo: '#cfe8de', heroText: '#1e3a2a', accent: '#3f8a5a', primary: '#3f8a5a', heading: '#3f8a5a', surface: '#f2f8ee', chip: 'rgba(42,26,20,.06)', alt: '#7ab890', deep: '#1a0a06' }),
+      pal('lavender', 'Lilac', 'Purple', false, ['lilac', 'lavender'], { heroFrom: '#f6f0fc', heroVia: '#e8dcf6', heroTo: '#dce6f2', heroText: '#2a2040', accent: '#7a5ab0', primary: '#7a5ab0', heading: '#7a5ab0', surface: '#f6f0fc', chip: 'rgba(42,26,20,.06)', alt: '#b49ad8', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'thali', name: 'Thali', tagline: 'Your photo in a brass thali of marigolds', occasion: 'godh-bharai',
+    description: 'Your photo at the centre of a gleaming brass thali ringed with marigolds, on a deep colour; with no photo, a lit diya.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'thali', 'brass', 'puja', 'marigold', 'gold', 'traditional'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('laal', 'Sindoor', 'Red', true, ['red', 'sindoor'], { heroFrom: '#8a1a1a', heroVia: '#6a1010', heroTo: '#4a0808', heroText: '#fff3e6', accent: '#f1d27a', primary: '#f1d27a', heading: '#8a1a1a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('hara', 'Banana Leaf', 'Green', true, ['green'], { heroFrom: '#1e5a32', heroVia: '#144224', heroTo: '#0a2814', heroText: '#f2faef', accent: '#f1d27a', primary: '#f1d27a', heading: '#1e5a32', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('jamuni', 'Plum', 'Purple', true, ['purple', 'plum'], { heroFrom: '#5a1a5a', heroVia: '#401040', heroTo: '#280828', heroText: '#fbf2fb', accent: '#f1d27a', primary: '#f1d27a', heading: '#5a1a5a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'kolam', name: 'Kolam', tagline: 'Your photo in a kolam, with banana leaves', occasion: 'godh-bharai',
+    description: 'Your photo in a circle of kolam dots and marigolds, banana leaves on both sides; with no photo, a flower rangoli. Made for valaikaapu and seemantham.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'kolam', 'banana leaves', 'south indian', 'valaikaapu', 'seemantham', 'marigold'],
+    cultures: ['tamil', 'telugu', 'kannada', 'malayali', 'southern', 'hindu', 'modern'],
+    palettes: [
+      pal('laal', 'Kumkum Red', 'Red', true, ['red', 'maroon'], { heroFrom: '#7a1a12', heroVia: '#6a140e', heroTo: '#5a120c', heroText: '#fff3e6', accent: '#f7c21b', primary: '#f7c21b', heading: '#7a1a12', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('rani', 'Rani', 'Pink', true, ['pink', 'rani'], { heroFrom: '#8a0f44', heroVia: '#740c38', heroTo: '#600a2e', heroText: '#fff3f7', accent: '#f7c21b', primary: '#f7c21b', heading: '#8a0f44', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('neela', 'Peacock', 'Blue & teal', true, ['blue', 'teal'], { heroFrom: '#0e4a5a', heroVia: '#0a3a48', heroTo: '#082e3a', heroText: '#eefafc', accent: '#f7c21b', primary: '#f7c21b', heading: '#0e4a5a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'mehndi', name: 'Mehndi', tagline: 'Your photo in an arch of henna paisleys', occasion: 'godh-bharai',
+    description: 'Your photo in an arch drawn like henna, with paisleys and dots around it on warm cream; with no photo, a henna paisley.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'mehndi', 'henna', 'paisley', 'cream', 'hand drawn'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('mehndi', 'Henna', 'Orange & yellow', false, ['henna', 'cream', 'brown'], { heroFrom: '#f6e6cf', heroVia: '#fbefdf', heroTo: '#f0dcc0', heroText: '#4a1a08', accent: '#8a3a12', primary: '#8a3a12', heading: '#8a3a12', surface: '#f6e6cf', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('hara', 'Mehndi Green', 'Green', false, ['green', 'olive'], { heroFrom: '#eef0dc', heroVia: '#f6f8ea', heroTo: '#e2e6c8', heroText: '#2a3010', accent: '#5a6a1a', primary: '#5a6a1a', heading: '#5a6a1a', surface: '#eef0dc', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('gulabi', 'Rose', 'Pink', false, ['pink', 'rose'], { heroFrom: '#f8e6e6', heroVia: '#fdf0f0', heroTo: '#f0d4d4', heroText: '#4a1a20', accent: '#9a3040', primary: '#9a3040', heading: '#9a3040', surface: '#f8e6e6', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'gubbara', name: 'Gubbare', tagline: 'Your photo in a heart balloon', occasion: 'godh-bharai',
+    description: 'Your photo in a heart-shaped balloon among pastel balloons on a soft sky; with no photo, a pink heart.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'balloons', 'heart', 'pastel', 'modern', 'sky'],
+    cultures: '*',
+    palettes: [
+      pal('aasmani', 'Sky', 'Blue & teal', false, ['sky', 'blue'], { heroFrom: '#cfe6f6', heroVia: '#e6f0f8', heroTo: '#fff7f2', heroText: '#3a3a50', accent: '#c0607a', primary: '#c0607a', heading: '#c0607a', surface: '#cfe6f6', chip: 'rgba(42,26,20,.06)', alt: '#f29bb0', deep: '#1a0a06' }),
+      pal('gulabi', 'Candy', 'Pink', false, ['pink', 'candy'], { heroFrom: '#fbd6e2', heroVia: '#fde8ee', heroTo: '#fff8f4', heroText: '#4a3040', accent: '#c0406a', primary: '#c0406a', heading: '#c0406a', surface: '#fbd6e2', chip: 'rgba(42,26,20,.06)', alt: '#e0608a', deep: '#1a0a06' }),
+      pal('peela', 'Sunny', 'Orange & yellow', false, ['yellow', 'sunny'], { heroFrom: '#fdecc0', heroVia: '#fdf3da', heroTo: '#fffaf0', heroText: '#4a3a20', accent: '#c0703a', primary: '#c0703a', heading: '#c0703a', surface: '#fdecc0', chip: 'rgba(42,26,20,.06)', alt: '#f2a070', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'padchinh', name: 'Nanhe Kadam', tagline: 'Your photo as a polaroid, with tiny footprints', occasion: 'godh-bharai',
+    description: 'Your photo as a polaroid that reads “tiny feet, big love”, with a trail of tiny footprints; with no photo, two little feet.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'footprints', 'baby feet', 'polaroid', 'pastel', 'modern', 'pink', 'blue'],
+    cultures: '*',
+    palettes: [
+      pal('gulabi', 'Blush', 'Pink', false, ['blush', 'pink'], { heroFrom: '#fdf2ec', heroVia: '#fbe8ee', heroTo: '#f8e4e0', heroText: '#4a3040', accent: '#c0607a', primary: '#c0607a', heading: '#c0607a', surface: '#fdf2ec', chip: 'rgba(42,26,20,.06)', alt: '#f29bb0', deep: '#1a0a06' }),
+      pal('aasmani', 'Baby Blue', 'Blue & teal', false, ['blue', 'baby blue'], { heroFrom: '#eef4fb', heroVia: '#e2ecf8', heroTo: '#dce8f4', heroText: '#2a3450', accent: '#5a7ab0', primary: '#5a7ab0', heading: '#5a7ab0', surface: '#eef4fb', chip: 'rgba(42,26,20,.06)', alt: '#f29bb0', deep: '#1a0a06' }),
+      pal('peela', 'Lemon', 'Orange & yellow', false, ['lemon', 'yellow'], { heroFrom: '#fdf8e6', heroVia: '#fbf0d0', heroTo: '#f8ecc4', heroText: '#4a3a20', accent: '#b0803a', primary: '#b0803a', heading: '#b0803a', surface: '#fdf8e6', chip: 'rgba(42,26,20,.06)', alt: '#f2b08a', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'ghantika', name: 'Ghanti Dwaar', tagline: 'Your photo in a gold arch hung with temple bells', occasion: 'godh-bharai',
+    description: 'Your photo in a gold arch beneath a garland of marigolds and two temple bells, on deep maroon; with no photo, three bells.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'bells', 'ghanti', 'temple', 'arch', 'maroon', 'gold'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('maroon', 'Maroon', 'Red', true, ['maroon', 'wine'], { heroFrom: '#6a0e2a', heroVia: '#540a22', heroTo: '#3a0618', heroText: '#fff3e6', accent: '#f1d27a', primary: '#f1d27a', heading: '#6a0e2a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('hara', 'Temple Green', 'Green', true, ['green'], { heroFrom: '#174a2e', heroVia: '#103a22', heroTo: '#082414', heroText: '#f2faef', accent: '#f1d27a', primary: '#f1d27a', heading: '#174a2e', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('neela', 'Indigo', 'Blue & teal', true, ['indigo', 'blue'], { heroFrom: '#22285a', heroVia: '#181e48', heroTo: '#0e1230', heroText: '#f2f4ff', accent: '#f1d27a', primary: '#f1d27a', heading: '#22285a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'jharokha', name: 'Jharokha', tagline: 'Your photo in a Rajasthani jharokha window', occasion: 'godh-bharai',
+    description: 'Your photo in a carved jharokha window on a sandstone wall with a fine lattice, a railing beneath; with no photo, a lit diya.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'jharokha', 'rajasthani', 'window', 'sandstone', 'haveli', 'arch'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('sandstone', 'Sandstone', 'Orange & yellow', false, ['sandstone', 'beige'], { heroFrom: '#f3d9b0', heroVia: '#f8e6c8', heroTo: '#e2b880', heroText: '#4a1a08', accent: '#9a3a12', primary: '#9a4a1a', heading: '#9a3a12', surface: '#f3d9b0', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('gulabi', 'Jaipur Pink', 'Pink', false, ['pink', 'jaipur'], { heroFrom: '#f6d4cc', heroVia: '#fbe4de', heroTo: '#e8b0a4', heroText: '#4a1a14', accent: '#9a3a2a', primary: '#a0402e', heading: '#9a3a2a', surface: '#f6d4cc', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('neela', 'Jodhpur Blue', 'Blue & teal', false, ['blue', 'jodhpur'], { heroFrom: '#cfe0f0', heroVia: '#e2ecf6', heroTo: '#a8c4e0', heroText: '#1a2a40', accent: '#2a4a7a', primary: '#2a4a7a', heading: '#2a4a7a', surface: '#cfe0f0', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'phoolmala', name: 'Phool Mala', tagline: 'Your photo in a round garland of roses', occasion: 'godh-bharai',
+    description: 'Your photo in a round garland of roses and leaves on a soft blush ground; with no photo, a single rose.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'roses', 'garland', 'mala', 'flowers', 'blush', 'pastel'],
+    cultures: '*',
+    palettes: [
+      pal('gulabi', 'Blush Rose', 'Pink', false, ['blush', 'rose'], { heroFrom: '#fff7f4', heroVia: '#fdeeec', heroTo: '#fbe6e6', heroText: '#4a2a30', accent: '#b0607a', primary: '#d9708a', heading: '#b0607a', surface: '#fff7f4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('peach', 'Peach', 'Orange & yellow', false, ['peach', 'coral'], { heroFrom: '#fff6ef', heroVia: '#fdeadc', heroTo: '#fbe0cc', heroText: '#4a2a20', accent: '#c0603a', primary: '#e07a50', heading: '#c0603a', surface: '#fff6ef', chip: 'rgba(42,26,20,.06)', alt: '#f6b090', deep: '#1a0a06' }),
+      pal('lavender', 'Lilac', 'Purple', false, ['lilac', 'lavender'], { heroFrom: '#faf6fd', heroVia: '#f2eafa', heroTo: '#ebe0f6', heroText: '#2a2040', accent: '#7a5ab0', primary: '#9a78d0', heading: '#7a5ab0', surface: '#faf6fd', chip: 'rgba(42,26,20,.06)', alt: '#c8b0ec', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'peepal', name: 'Peepal', tagline: 'Your photo in a gold peepal leaf', occasion: 'godh-bharai',
+    description: 'Your photo inside a gold peepal leaf on deep emerald scattered with faint leaves; with no photo, a gold leaf outline.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'peepal', 'leaf', 'emerald', 'gold', 'nature'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('hara', 'Emerald', 'Green', true, ['emerald', 'green'], { heroFrom: '#1e4a36', heroVia: '#163a2a', heroTo: '#0a2016', heroText: '#f2f8ef', accent: '#f1d27a', primary: '#f1d27a', heading: '#1e4a36', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('maroon', 'Wine', 'Red', true, ['wine', 'maroon'], { heroFrom: '#5a1428', heroVia: '#440e1e', heroTo: '#280610', heroText: '#fff4ee', accent: '#f1d27a', primary: '#f1d27a', heading: '#5a1428', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('neela', 'Midnight', 'Blue & teal', true, ['navy', 'midnight'], { heroFrom: '#1a2a4a', heroVia: '#121e38', heroTo: '#0a1222', heroText: '#f2f6ff', accent: '#f1d27a', primary: '#f1d27a', heading: '#1a2a4a', surface: '#fffaf4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'sonera', name: 'Sona Frame', tagline: 'Your photo in an ornate gold frame', occasion: 'godh-bharai',
+    description: 'Your photo in a carved gold frame with rosettes at the corners, on ivory; with no photo, a brass kalash.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'gold frame', 'ornate', 'ivory', 'classic', 'elegant'],
+    cultures: '*',
+    palettes: [
+      pal('ivory', 'Ivory', 'Ivory & gold', false, ['ivory', 'cream'], { heroFrom: '#fffaf0', heroVia: '#f8efdc', heroTo: '#f4e8d0', heroText: '#3a2a10', accent: '#9a6416', primary: '#9a6416', heading: '#9a6416', surface: '#fffaf0', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('gulabi', 'Blush', 'Pink', false, ['blush', 'pink'], { heroFrom: '#fff4f4', heroVia: '#fbe6e6', heroTo: '#f6dcdc', heroText: '#3a1a20', accent: '#9a5a2a', primary: '#9a5a2a', heading: '#9a5a2a', surface: '#fff4f4', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+      pal('pista', 'Sage', 'Green', false, ['sage', 'green'], { heroFrom: '#f6f9f2', heroVia: '#e8f0e0', heroTo: '#dce8d4', heroText: '#1e2a1a', accent: '#7a6a2a', primary: '#7a6a2a', heading: '#7a6a2a', surface: '#f6f9f2', chip: 'rgba(42,26,20,.06)', alt: '#f2a0b4', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'chhatri', name: 'Chhatri', tagline: 'Your photo under an umbrella of hearts', occasion: 'godh-bharai',
+    description: 'Your photo in a circle beneath an umbrella dropping little hearts, a shower of love, on soft pink; with no photo, a small umbrella.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'umbrella', 'shower', 'hearts', 'pink', 'pastel', 'modern'],
+    cultures: '*',
+    palettes: [
+      pal('gulabi', 'Pink Shower', 'Pink', false, ['pink'], { heroFrom: '#f6e2ef', heroVia: '#fbeef5', heroTo: '#fdf6fa', heroText: '#4a3040', accent: '#c0607a', primary: '#c0607a', heading: '#c0607a', surface: '#f6e2ef', chip: 'rgba(42,26,20,.06)', alt: '#f29bb0', deep: '#1a0a06' }),
+      pal('aasmani', 'Blue Shower', 'Blue & teal', false, ['blue'], { heroFrom: '#e2ecf8', heroVia: '#eef4fb', heroTo: '#f8fbfe', heroText: '#2a3450', accent: '#5a7ab0', primary: '#5a7ab0', heading: '#5a7ab0', surface: '#e2ecf8', chip: 'rgba(42,26,20,.06)', alt: '#8ab0e0', deep: '#1a0a06' }),
+      pal('pista', 'Mint Shower', 'Green', false, ['mint', 'green'], { heroFrom: '#e2f4ea', heroVia: '#eef9f2', heroTo: '#f8fdfa', heroText: '#1e3a2a', accent: '#3f8a5a', primary: '#3f8a5a', heading: '#3f8a5a', surface: '#e2f4ea', chip: 'rgba(42,26,20,.06)', alt: '#8acaa0', deep: '#1a0a06' }),
+    ],
+  },
+  {
+    id: 'gulabi', name: 'Gulab Mehraab', tagline: 'Your photo in an arch of roses', occasion: 'godh-bharai',
+    description: 'Your photo in an arch made of roses in blush and peach, with roses down both sides, on warm cream; with no photo, a single rose.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Godh bharai and baby showers, with your photo',
+    words: ['godh bharai', 'baby shower', 'seemantham', 'valaikaapu', 'mother to be', 'photo', 'photo frame', 'your photo', 'roses', 'arch', 'mehraab', 'blush', 'peach', 'pastel'],
+    cultures: '*',
+    palettes: [
+      pal('peach', 'Peach Rose', 'Orange & yellow', false, ['peach', 'blush'], { heroFrom: '#fcf4ee', heroVia: '#fdeee8', heroTo: '#f6e4dc', heroText: '#4a2a20', accent: '#b0606a', primary: '#d9708a', heading: '#b0606a', surface: '#fcf4ee', chip: 'rgba(42,26,20,.06)', alt: '#f6a8b8', deep: '#1a0a06' }),
+      pal('laal', 'Red Rose', 'Red', false, ['red', 'rose'], { heroFrom: '#fdf2f0', heroVia: '#fbe6e2', heroTo: '#f6d8d2', heroText: '#4a1a1a', accent: '#a8303a', primary: '#b02a3a', heading: '#a8303a', surface: '#fdf2f0', chip: 'rgba(42,26,20,.06)', alt: '#e86a78', deep: '#1a0a06' }),
+      pal('ivory', 'White Rose', 'Ivory & gold', false, ['white', 'ivory'], { heroFrom: '#fdfbf6', heroVia: '#f8f4ec', heroTo: '#f0eadc', heroText: '#3a3020', accent: '#9a7a4a', primary: '#d8c8a8', heading: '#9a7a4a', surface: '#fdfbf6', chip: 'rgba(42,26,20,.06)', alt: '#f2ece0', deep: '#1a0a06' }),
+    ],
+  },
+  {
     id: 'tiranga', name: 'Tiranga', tagline: 'A portrait over the tricolour, for those who served', occasion: 'shradhanjali',
     description: 'For those who served the nation: their portrait in a gold frame over a waving tricolour, a line of roses beneath, a faint star badge, and the words below, calm and clear.',
     category: 'Traditional', nameStyle: 'serif', bestFor: 'Prayer meetings for soldiers, police and public servants',
@@ -1128,9 +1368,13 @@ export const getStyle = (id: string) => STYLE_BY_ID.get(id as StyleLayout);
 /**
  * Looks no longer offered: hidden from every list, search and picker, but still
  * drawn for invites already made with them. (The godh bharai keeps only its
- * painted designs.)
+ * painted designs; Saath, Ishq and Saat Phere left the weddings, Wisteria the engagements.)
  */
-export const RETIRED_LOOKS: ReadonlySet<string> = new Set(['seemant', 'mamta', 'hamsafar', 'choodi', 'jhoola', 'lori']);
+/** Godh bharai looks with a frame for the family's photo: one card per colour in lists, not one per tradition too. */
+export const PHOTO_FRAME_LOOKS: ReadonlySet<string> = new Set(['kangan', 'chanda', 'kumbh', 'rangoli', 'jhulna', 'paalna', 'mor', 'kamal', 'thali', 'kolam', 'mehndi', 'gubbara', 'padchinh', 'ghantika', 'jharokha', 'phoolmala', 'peepal', 'sonera', 'chhatri', 'gulabi']);
+export const RETIRED_LOOKS: ReadonlySet<string> = new Set(['seemant', 'mamta', 'hamsafar', 'choodi', 'jhoola', 'lori', 'saath', 'ishq', 'phere', 'wisteria']);
+/** Wedding looks not offered for engagements (they show a wedding ceremony). */
+export const NOT_FOR_ENGAGEMENT: ReadonlySet<string> = new Set(['darshan', 'saath', 'ishq', 'phere']);
 
 export const LAYOUTS: { id: Layout; name: string }[] = [
   { id: 'classic', name: 'Classic crest' },
@@ -1159,6 +1403,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   seemant: { ornament: 'leaves', frame: 'single' }, mamta: { ornament: 'leaves', frame: 'single' }, hamsafar: { ornament: 'hearts', frame: 'single' }, tiranga: { ornament: 'sun', frame: 'single' },
   dulaar: { ornament: 'marigold', frame: 'single' }, roop: { ornament: 'leaves', frame: 'single' }, hariyali: { ornament: 'leaves', frame: 'single' }, chandni: { ornament: 'leaves', frame: 'single' }, komal: { ornament: 'hearts', frame: 'single' }, neelam: { ornament: 'leaves', frame: 'single' }, kanchi: { ornament: 'lamp', frame: 'single' },
   jodi: { ornament: 'hearts', frame: 'single' }, ghanti: { ornament: 'lamp', frame: 'single' }, gulaab: { ornament: 'leaves', frame: 'single' }, utsav: { ornament: 'marigold', frame: 'single' }, kaanch: { ornament: 'hearts', frame: 'single' }, sahil: { ornament: 'hearts', frame: 'single' }, saanjh: { ornament: 'hearts', frame: 'single' }, mehrab: { ornament: 'hearts', frame: 'single' }, noor: { ornament: 'hearts', frame: 'single' }, mallige: { ornament: 'marigold', frame: 'single' }, jashan: { ornament: 'hearts', frame: 'single' }, sitara: { ornament: 'hearts', frame: 'single' }, kutumb: { ornament: 'marigold', frame: 'single' }, parivaar: { ornament: 'hearts', frame: 'single' },
+  kangan: { ornament: 'hearts', frame: 'single' }, chanda: { ornament: 'hearts', frame: 'single' }, kumbh: { ornament: 'marigold', frame: 'single' }, rangoli: { ornament: 'marigold', frame: 'single' }, jhulna: { ornament: 'marigold', frame: 'single' }, paalna: { ornament: 'hearts', frame: 'single' }, mor: { ornament: 'hearts', frame: 'single' }, kamal: { ornament: 'hearts', frame: 'single' }, thali: { ornament: 'marigold', frame: 'single' }, kolam: { ornament: 'marigold', frame: 'single' }, mehndi: { ornament: 'hearts', frame: 'single' }, gubbara: { ornament: 'hearts', frame: 'single' }, padchinh: { ornament: 'hearts', frame: 'single' }, ghantika: { ornament: 'marigold', frame: 'single' }, jharokha: { ornament: 'hearts', frame: 'single' }, phoolmala: { ornament: 'hearts', frame: 'single' }, peepal: { ornament: 'hearts', frame: 'single' }, sonera: { ornament: 'hearts', frame: 'single' }, chhatri: { ornament: 'hearts', frame: 'single' }, gulabi: { ornament: 'hearts', frame: 'single' },
   choodi: { ornament: 'mandala', frame: 'single' }, jhoola: { ornament: 'marigold', frame: 'single' }, lori: { ornament: 'sun', frame: 'single' },
   palna: { ornament: 'sun', frame: 'single' }, kadam: { ornament: 'lotus', frame: 'single' }, katori: { ornament: 'marigold', frame: 'single' },
   tota: { ornament: 'leaves', frame: 'single' }, jubilee: { ornament: 'rings', frame: 'double' }, yaadein: { ornament: 'hearts', frame: 'single' },

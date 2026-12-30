@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { FEATURED, FEATURED_IDS, type FeaturedId } from './templates/featured';
 import { buildGenerated, FAMILY, generatedIds, hash } from './templates/generator';
 import { ORNAMENTS, FRAMES } from './templates/parts';
-import { buildStyled, RETIRED_LOOKS, styledIds, STYLES } from './templates/styles';
+import { buildStyled, NOT_FOR_ENGAGEMENT, PHOTO_FRAME_LOOKS, RETIRED_LOOKS, styledIds, STYLES } from './templates/styles';
 import { PAINTINGS } from './templates/paintings';
 import { getLanguage, LANGUAGES, type LangCode } from './templates/languages';
 import type { Category, Layout, TemplateInfo } from './templates/types';
@@ -102,7 +102,7 @@ export type TemplateFilters = {
 
 /** Whether a design is offered for an occasion: occasion looks only for theirs, every other design for weddings and engagements. */
 export const forOccasion = (t: TemplateInfo, occasion: Occasion = 'wedding') =>
-  occasion === 'engagement' ? !t.occasion || t.occasion === 'engagement' : (t.occasion ?? null) === (occasion === 'wedding' ? null : occasion);
+  occasion === 'engagement' ? (!t.occasion && !NOT_FOR_ENGAGEMENT.has(t.layout)) || t.occasion === 'engagement' : (t.occasion ?? null) === (occasion === 'wedding' ? null : occasion);
 
 /** Extra spellings people type, mapped onto words in our tags. */
 const SYNONYMS: Record<string, string[]> = {
@@ -161,13 +161,16 @@ export function matchesFilters(t: TemplateInfo, f: TemplateFilters) {
  * for, else its modern version.
  */
 function onePerPainting(list: TemplateInfo[], filters: TemplateFilters): TemplateInfo[] {
+  // A painted look shows once, a photo-frame look once per colour: its traditions only change the words.
+  const keyOf = (t: TemplateInfo) => (t.layout in PAINTINGS ? t.layout : PHOTO_FRAME_LOOKS.has(t.layout) ? `${t.layout}:${t.id.split('-').pop()}` : null);
   const pick = new Map<string, TemplateInfo>();
   for (const t of list) {
-    if (!(t.layout in PAINTINGS)) continue;
-    const had = pick.get(t.layout);
-    if (!had || (!filters.culture && !filters.lang && had.culture !== 'modern' && t.culture === 'modern')) pick.set(t.layout, t);
+    const key = keyOf(t);
+    if (!key) continue;
+    const had = pick.get(key);
+    if (!had || (!filters.culture && !filters.lang && had.culture !== 'modern' && t.culture === 'modern')) pick.set(key, t);
   }
-  return list.filter((t) => !(t.layout in PAINTINGS) || pick.get(t.layout) === t);
+  return list.filter((t) => { const key = keyOf(t); return !key || pick.get(key) === t; });
 }
 
 export function searchTemplates(query: string, filters: TemplateFilters = {}): TemplateInfo[] {
