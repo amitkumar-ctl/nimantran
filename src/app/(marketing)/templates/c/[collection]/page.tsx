@@ -6,6 +6,7 @@ import { COLLECTIONS, getCollection, relatedCollections } from '@/lib/templates/
 import { absoluteUrl } from '@/config/site';
 import { JsonLd } from '@/components/marketing/JsonLd';
 import { BrowseCard } from '@/components/templates/TemplateBrowser';
+import { cardInfo } from '@/lib/templates/looks';
 
 type Props = PageProps<'/templates/c/[collection]'>;
 
@@ -14,7 +15,7 @@ type Props = PageProps<'/templates/c/[collection]'>;
 // unknown id gets a real 404 status for search engines.
 export const instant = false;
 
-const SHOWN = 48;
+const SHOWN = 24;
 
 export function generateStaticParams() {
   return COLLECTIONS.map((c) => ({ collection: c.slug }));
@@ -61,7 +62,7 @@ export default async function CollectionPage({ params }: Props) {
       <p className="mt-2 text-sm text-muted">{results.length.toLocaleString('en-IN')} designs · every one includes guest replies, maps, countdown and UPI shagun.</p>
 
       <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {results.slice(0, SHOWN).map((t) => <li key={t.id}><BrowseCard t={t} /></li>)}
+        {results.slice(0, SHOWN).map((t) => <li key={t.id}><BrowseCard t={cardInfo(t)} /></li>)}
       </ul>
       {results.length > SHOWN && (
         <div className="mt-8 text-center">

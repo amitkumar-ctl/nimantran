@@ -6,6 +6,7 @@ import { COLLECTIONS } from '@/lib/templates/collections';
 import { absoluteUrl } from '@/config/site';
 import { JsonLd } from '@/components/marketing/JsonLd';
 import { BrowseCard } from '@/components/templates/TemplateBrowser';
+import { cardInfo } from '@/lib/templates/looks';
 import { TemplateSearch } from './TemplateSearch';
 
 const count = templateCount().toLocaleString('en-IN');
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 function FeaturedGrid() {
   return (
     <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-      {FEATURED_IDS.map((t) => <li key={t}><BrowseCard t={getTemplate(t)} /></li>)}
+      {FEATURED_IDS.map((t) => <li key={t}><BrowseCard t={cardInfo(getTemplate(t))} /></li>)}
     </ul>
   );
 }
