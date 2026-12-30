@@ -48,11 +48,10 @@ type LookChoice = { look: string; palette: string };
 const WEDDING_LOOKS: LookChoice[] = [
   { look: 'sheesh', palette: 'teal' }, { look: 'banarasi', palette: 'purple' }, { look: 'chinar', palette: 'autumn' },
   { look: 'haveli', palette: 'sandstone' }, { look: 'rajwada', palette: 'maroon' }, { look: 'bagh', palette: 'blush' },
-  { look: 'darshan', palette: 'ivory' },
 ];
 const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
   wedding: WEDDING_LOOKS,
-  engagement: [{ look: 'savedate', palette: 'safed' }, ...WEDDING_LOOKS.filter((l) => l.look !== 'darshan')],
+  engagement: [{ look: 'savedate', palette: 'safed' }, { look: 'santorini', palette: 'ivory' }, { look: 'riad', palette: 'ivory' }, { look: 'hanok', palette: 'ivory' }, { look: 'kente', palette: 'ivory' }, { look: 'midsummer', palette: 'ivory' }, ...WEDDING_LOOKS],
   shradhanjali: [{ look: 'jyoti', palette: 'raat' }, { look: 'tiranga', palette: 'ivory' }, { look: 'pushpanjali', palette: 'shwet' }, { look: 'smriti', palette: 'ivory' }, { look: 'jyoti', palette: 'neela' }, { look: 'pushpanjali', palette: 'grey' }, { look: 'smriti', palette: 'sage' }],
   anniversary: [{ look: 'tota', palette: 'aam' }, { look: 'jubilee', palette: 'sona' }, { look: 'yaadein', palette: 'chandan' }, { look: 'tota', palette: 'gulabi' }, { look: 'jubilee', palette: 'chandi' }, { look: 'yaadein', palette: 'gulabi' }],
   naamkaran: [{ look: 'palna', palette: 'aasmaan' }, { look: 'kadam', palette: 'kumkum' }, { look: 'katori', palette: 'neela' }, { look: 'palna', palette: 'gulabi' }, { look: 'kadam', palette: 'hara' }, { look: 'katori', palette: 'lal' }],
