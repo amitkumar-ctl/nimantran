@@ -35,6 +35,9 @@ const WORDS: Record<Occasion, { what: string; lede: string }> = {
   engagement: { what: 'Your engagement invite', lede: 'Roka, Sagai, Mangni or Ring ceremony: type your names, pick your family’s language and a look you love. After the engagement, the same invite becomes your wedding invite.' },
 };
 
+/** The heading and lede before an occasion is picked: the page opens for every occasion, not just weddings. */
+const ANY_WORDS = { what: 'Your invite', lede: 'Wedding, birthday, griha pravesh, godh bharai or any family occasion: type the names, pick the language your family reads and a look you love. RSVP, maps, shagun and a video invite, shared in one WhatsApp message.' };
+
 /** The tradition whose wording goes with each language. */
 const CULTURE: Record<LangCode, string> = {
   en: 'modern', hi: 'hindu', bho: 'bhojpuri', mr: 'marathi', gu: 'gujarati', pa: 'punjabi', bn: 'bengali',
@@ -73,6 +76,8 @@ function themeFor(looks: LookChoice[], i: number, lang: LangCode) {
 
 export function InviteMaker() {
   const [occasion, setOccasion] = useState<Occasion>('wedding');
+  const [picked, setPicked] = useState(false);
+  const words = picked ? WORDS[occasion] : ANY_WORDS;
   const [p1, setP1] = useState('Ananya');
   const [p2, setP2] = useState('Aarav');
   // Whether the visitor typed names (the ones shown at first are only samples).
@@ -116,16 +121,16 @@ export function InviteMaker() {
     <div data-calm={calmOccasion(occasion) || undefined}>
     {/* The occasion first, across the full width: it changes everything below. */}
     <div className="mb-8 animate-fade-up">
-      <OccasionPicker choices={OCCASIONS} value={occasion} onChange={(o) => { setOccasion(o); setLook(0); touch(); }} />
+      <OccasionPicker choices={OCCASIONS} value={occasion} onChange={(o) => { setOccasion(o); setPicked(true); setLook(0); touch(); }} />
       {SOON.length > 0 && <p className="mt-2 text-xs text-muted">Coming soon: {SOON.join(', ')}</p>}
     </div>
     {/* Phones: heading, then the invite, then the form (so it's seen changing). Wide screens: the invite beside both. */}
     <div className="grid gap-8 [grid-template-areas:'head'_'phone'_'form'] lg:grid-cols-[1.05fr_1fr] lg:gap-x-10 lg:gap-y-0 lg:[grid-template-areas:'head_phone'_'form_phone']">
       <div className="animate-fade-up [grid-area:head]">
         <h1 className="font-display text-5xl font-semibold leading-[1.04] text-maroon-900 sm:text-6xl">
-          {WORDS[occasion].what}, <span className="block font-script font-normal text-gold">in their language,</span> ready in minutes
+          {words.what}, <span className="block font-script font-normal text-gold">in their language,</span> ready in minutes
         </h1>
-        <p className="mt-5 max-w-xl text-lg text-ink/80">{WORDS[occasion].lede}</p>
+        <p className="mt-5 max-w-xl text-lg text-ink/80">{words.lede}</p>
       </div>
 
       <div className="card max-w-xl self-start p-5 [grid-area:form] lg:mt-7" onPointerDown={touch} onKeyDown={touch}>
