@@ -41,3 +41,7 @@ export function groupLooks(designs: TemplateInfo[]): Look[] {
   }
   return [...by.values()];
 }
+
+/** What a gallery card shows; pages pass only this, so each card doesn't carry the whole design's data to the browser. */
+export type CardInfo = Pick<TemplateInfo, 'id' | 'name' | 'tagline' | 'category' | 'featured' | 'layout'>;
+export const cardInfo = (t: TemplateInfo): CardInfo => ({ id: t.id, name: t.name, tagline: t.tagline, category: t.category, featured: t.featured, layout: t.layout });

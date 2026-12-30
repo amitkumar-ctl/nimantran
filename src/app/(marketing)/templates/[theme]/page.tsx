@@ -6,7 +6,7 @@ import { allTemplates, designLanguage, FEATURED_IDS, getTemplate, isTheme, templ
 import { EVENT_SETS } from '@/lib/sample';
 import { absoluteUrl } from '@/config/site';
 import { PhonePreview } from '@/components/marketing/PhonePreview';
-import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
+import { LazySwatch } from '@/components/templates/TemplateBrowser';
 import { JsonLd } from '@/components/marketing/JsonLd';
 import { UseDesignLink } from '@/components/templates/UseDesignLink';
 import { DesignLink } from '@/components/templates/TemplateBrowser';
@@ -111,7 +111,7 @@ export default async function TemplatePage({ params }: Props) {
           {others.map((t) => (
             <li key={t.id}>
               <DesignLink featured={t.featured} href={`/templates/${t.id}`} className="card group block overflow-hidden transition hover:-translate-y-0.5">
-                <ThemeSwatch theme={t.id} />
+                <LazySwatch theme={t.id} />
                 <span className="block p-3">
                   <span className="block font-display text-base font-semibold text-maroon-900 group-hover:underline sm:text-lg">{t.name}</span>
                   <span className="block text-xs text-muted sm:text-sm">{t.layout === 'classic' ? t.category : t.tagline}</span>

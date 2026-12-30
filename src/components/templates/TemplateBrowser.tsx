@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { PageLink } from '@/components/ui/PageLink';
 import { Check, Search, SlidersHorizontal, X } from 'lucide-react';
@@ -12,9 +12,10 @@ import { ORNAMENTS } from '@/lib/templates/parts';
 import { getCulture, LANGUAGES, scriptProps } from '@/lib/templates/languages';
 import { getStyle, LAYOUTS } from '@/lib/templates/styles';
 import { LOOK_OCCASIONS, OCCASION_INFO, type Occasion } from '@/lib/occasions';
-import { colourName, groupLooks, lookName, type Look } from '@/lib/templates/looks';
+import { colourName, groupLooks, lookName, type CardInfo, type Look } from '@/lib/templates/looks';
 import { PAINTINGS } from '@/lib/templates/paintings';
 import { ThemeSwatch } from '@/components/invite/ThemeSwatch';
+import { heroGradient } from '@/lib/themes';
 
 type BrowseProps = { mode?: 'browse'; initialQuery?: string; syncUrl?: boolean };
 type PickProps = { mode: 'pick'; selected: Theme; onSelect: (id: Theme) => void; names?: [string, string]; initialFilters?: TemplateFilters; cultureLabel?: string };
@@ -194,11 +195,31 @@ function Chip({ on, onClick, children, nowrap = false }: { on: boolean; onClick:
   return <button type="button" aria-pressed={on} onClick={onClick} className={`chip ${nowrap ? 'flex-none whitespace-nowrap' : ''} ${on ? 'chip-on' : 'bg-white hover:border-gold'}`}>{children}</button>;
 }
 
-export function BrowseCard({ t }: { t: TemplateInfo }) {
+/**
+ * A design's preview, drawn in the browser once its card comes near the screen. The page's
+ * HTML then carries only a block of the design's colours for each card instead of its full
+ * drawing (each is tens of kilobytes of SVG), which keeps the gallery pages small: they are
+ * saved again with every deployment, and Vercel counts every 8 KB written.
+ */
+export function LazySwatch({ theme, size = 'md', names }: { theme: Theme; size?: 'sm' | 'md' | 'lg'; names?: [string, string] }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: '600px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+  if (near) return <ThemeSwatch theme={theme} size={size} names={names} />;
+  return <span ref={ref} aria-hidden="true" className={`block w-full ${size === 'lg' ? 'aspect-[4/5]' : 'aspect-[5/3]'}`} style={{ background: heroGradient(theme) }} />;
+}
+
+export function BrowseCard({ t }: { t: CardInfo }) {
   return (
     // Prebuilt (featured) designs navigate in-app; generated ones use a normal page load (see PageLink).
     <DesignLink featured={t.featured} href={`/templates/${t.id}`} className="card group block overflow-hidden transition hover:-translate-y-1">
-      <ThemeSwatch theme={t.id} size="lg" />
+      <LazySwatch theme={t.id} size="lg" />
       <span className="block p-3 sm:p-4">
         <span className="block font-display text-lg leading-snug font-semibold text-maroon-900 group-hover:underline">{t.name}</span>
         <span className="block text-xs text-muted sm:text-sm">{t.featured || t.layout !== 'classic' ? t.tagline : t.category}</span>
@@ -246,7 +267,7 @@ function BrowseLook({ look }: { look: Look }) {
   return (
     <div className="card group overflow-hidden transition hover:-translate-y-1">
       <DesignLink featured={t.featured} href={`/templates/${t.id}`} className="block">
-        <ThemeSwatch theme={t.id} size="lg" />
+        <LazySwatch theme={t.id} size="lg" />
         <span className="block px-3 pt-3 sm:px-4 sm:pt-4">
           <span className="block font-display text-lg leading-snug font-semibold text-maroon-900 group-hover:underline">{look.designs.length > 1 ? lookName(t) : t.name}</span>
           <span className="block text-xs text-muted sm:text-sm">{t.featured || t.layout !== 'classic' ? t.tagline : t.category}</span>
@@ -270,7 +291,7 @@ function PickLook({ look, selected, onSelect, names }: { look: Look } & PickProp
   return (
     <div className={`overflow-hidden rounded-xl border-2 bg-white transition ${on ? 'border-maroon shadow-md' : 'border-line hover:border-gold'}`}>
       <button type="button" onClick={() => onSelect(t.id)} aria-pressed={on} className="relative block w-full text-left">
-        <ThemeSwatch theme={t.id} size="sm" names={names} />
+        <LazySwatch theme={t.id} size="sm" names={names} />
         {on && <span className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-maroon text-white"><Check className="h-3 w-3" /></span>}
         <span className="block px-2.5 pt-2">
           <span className="block truncate text-xs font-semibold">{look.designs.length > 1 ? lookName(t) : t.name}</span>
