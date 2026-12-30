@@ -567,6 +567,196 @@ export const STYLES: StyleInfo[] = [
     ],
   },
   {
+    id: 'lantern', name: 'Red Lantern', tagline: 'Gifts exchanged in a courtyard of red lanterns', occasion: 'engagement',
+    description: 'The couple exchange a red-wrapped gift in a wooden courtyard hung with red lanterns and cherry blossom, both families clapping, mooncakes and red envelopes on the table.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'chinese', 'red lanterns', 'cherry blossom', 'courtyard', 'qipao', 'betrothal', 'red'],
+    cultures: ['modern', 'other', 'buddhist'],
+    palettes: [
+      pal('ivory', 'Red Lantern', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fbf1ea', heroVia: '#fbf1ea', heroTo: '#fbf1ea', heroText: '#4a1418', accent: '#b0242a', primary: '#b0242a', heading: '#4a1418', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f0c0b0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'picado', name: 'Papel Picado', tagline: 'A ring slipped on under bright papel picado', occasion: 'engagement',
+    description: 'The couple slip on a ring in a sunny hacienda courtyard strung with papel picado, she in an embroidered white dress with ribbons in her braid, the family clapping among marigolds.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'mexican', 'papel picado', 'hacienda', 'courtyard', 'embroidered', 'marigold', 'colourful', 'fiesta'],
+    cultures: ['modern', 'christian', 'other'],
+    palettes: [
+      pal('ivory', 'Papel Picado', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fdf6ec', heroVia: '#fdf6ec', heroTo: '#fdf6ec', heroText: '#3a2a1e', accent: '#c2457a', primary: '#c2457a', heading: '#3a2a1e', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f6c8a8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'hanok', name: 'Hanok', tagline: 'A gift box offered in a wooden hanok', occasion: 'engagement',
+    description: 'The couple kneel on a wooden hanok floor, he offering a gift wrapped in blue and red silk, she in a blush hanbok, the parents seated behind, pine trees and tiled roofs outside.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'korean', 'hanbok', 'hanok', 'gift', 'pine', 'pastel', 'calm'],
+    cultures: ['modern', 'buddhist', 'other'],
+    palettes: [
+      pal('ivory', 'Hanok', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f8f2f2', heroVia: '#f8f2f2', heroTo: '#f8f2f2', heroText: '#2a2a40', accent: '#5a4a8a', primary: '#5a4a8a', heading: '#2a2a40', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#d8cce8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'habesha', name: 'Habesha', tagline: 'Rings in white and gold habesha dress', occasion: 'engagement',
+    description: 'The couple exchange rings in white habesha clothes trimmed with woven gold, a coffee pot steaming beside them, flowers over the window and the family in white shawls cheering.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'ethiopian', 'habesha', 'white', 'gold', 'coffee ceremony', 'embroidered'],
+    cultures: ['modern', 'christian', 'other'],
+    palettes: [
+      pal('ivory', 'Habesha', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fdf9f0', heroVia: '#fdf9f0', heroTo: '#fdf9f0', heroText: '#3a2a14', accent: '#a8801a', primary: '#a8801a', heading: '#3a2a14', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#ecdcb0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'bosphorus', name: 'Bosphorus', tagline: 'A red ribbon cut by the Bosphorus', occasion: 'engagement',
+    description: 'The couple’s ribbon tied between their rings is cut by an elder, in a bright room over the Bosphorus and its bridge, tea and baklava on the table, the family on the sofas.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'turkish', 'istanbul', 'bosphorus', 'red ribbon', 'ring', 'sea view', 'modern'],
+    cultures: ['modern', 'muslim', 'other'],
+    palettes: [
+      pal('ivory', 'Bosphorus', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f9f2ee', heroVia: '#f9f2ee', heroTo: '#f9f2ee', heroText: '#3a2430', accent: '#a85a6a', primary: '#a85a6a', heading: '#3a2430', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#ecc8cc', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'andes', name: 'Andes', tagline: 'Hands joined high in the Andes', occasion: 'engagement',
+    description: 'The couple join hands in woven ponchos and bright skirts in the high Andes, terraced fields and peaks behind, corn, bread and coca leaves on a stone altar, the village clapping.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'peruvian', 'andes', 'mountains', 'poncho', 'woven', 'colourful', 'village'],
+    cultures: ['modern', 'christian', 'other'],
+    palettes: [
+      pal('ivory', 'Andes', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fbf3ea', heroVia: '#fbf3ea', heroTo: '#fbf3ea', heroText: '#3a1a14', accent: '#b0302a', primary: '#b0302a', heading: '#3a1a14', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f0c8a8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'kebaya', name: 'Kebaya', tagline: 'A ring in a carved wooden pendopo', occasion: 'engagement',
+    description: 'The couple sit in carved chairs in a teak pavilion, she in a lace kebaya and batik, he in a black beskap and blangkon, gifts in glass boxes before them, the family in batik.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'indonesian', 'javanese', 'kebaya', 'batik', 'teak', 'carved', 'lamaran'],
+    cultures: ['modern', 'muslim', 'other'],
+    palettes: [
+      pal('ivory', 'Kebaya', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f9f1ea', heroVia: '#f9f1ea', heroTo: '#f9f1ea', heroText: '#3a2414', accent: '#8a5a2a', primary: '#8a5a2a', heading: '#3a2414', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#e6ceb4', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'santorini', name: 'Santorini', tagline: 'Rings blessed above the Aegean', occasion: 'engagement',
+    description: 'A priest blesses the rings at a long table on a terrace over the Aegean, white houses and blue domes on the cliff, olive branches, candles and wine, the parents clapping.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'greek', 'santorini', 'sea', 'blue', 'white', 'olive', 'priest', 'terrace'],
+    cultures: ['christian', 'modern'],
+    palettes: [
+      pal('ivory', 'Santorini', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f2f6fa', heroVia: '#f2f6fa', heroTo: '#f2f6fa', heroText: '#1a2a40', accent: '#2a5a9a', primary: '#2a5a9a', heading: '#1a2a40', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#c8d8ec', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'majlis', name: 'Majlis', tagline: 'A ring in a golden majlis', occasion: 'engagement',
+    description: 'The couple sit on a gilded sofa as he slips a ring on her finger, she in embroidered champagne lace, incense burners smoking, dates and coffee on carved tables, the family behind.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'arab', 'gulf', 'majlis', 'gold', 'incense', 'dates', 'elegant', 'khaleeji'],
+    cultures: ['muslim', 'nikah', 'modern'],
+    palettes: [
+      pal('ivory', 'Majlis', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fbf5ec', heroVia: '#fbf5ec', heroTo: '#fbf5ec', heroText: '#3a2414', accent: '#9a7a3a', primary: '#9a7a3a', heading: '#3a2414', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#ecdcc0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'orchard', name: 'Apple Orchard', tagline: 'Bread and blessings in an apple orchard', occasion: 'engagement',
+    description: 'The couple hold a braided wedding loaf on an embroidered towel in an apple orchard, she in a flower crown with ribbons, both in red-stitched shirts, the family cheering.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'ukrainian', 'orchard', 'apple', 'flower crown', 'embroidered', 'korovai', 'red', 'folk'],
+    cultures: ['christian', 'modern'],
+    palettes: [
+      pal('ivory', 'Apple Orchard', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fcf6f0', heroVia: '#fcf6f0', heroTo: '#fcf6f0', heroText: '#3a1a14', accent: '#b0242a', primary: '#b0242a', heading: '#3a1a14', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f0c4b4', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'steppe', name: 'Steppe', tagline: 'Blue silk and milk bowls on the steppe', occasion: 'engagement',
+    description: 'The couple hold milk bowls over a blue silk scarf outside a white ger, horses grazing on the green steppe under a wide blue sky, the families in embroidered robes.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'mongolian', 'steppe', 'ger', 'yurt', 'horses', 'blue sky', 'khadag'],
+    cultures: ['buddhist', 'modern', 'other'],
+    palettes: [
+      pal('ivory', 'Steppe', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f2f6fa', heroVia: '#f2f6fa', heroTo: '#f2f6fa', heroText: '#1a2440', accent: '#2a4a8a', primary: '#2a4a8a', heading: '#1a2440', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#c8d4ec', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'kente', name: 'Kente', tagline: 'A ring in kente cloth, with gifts', occasion: 'engagement',
+    description: 'The couple sit on a carved sofa in matching kente cloth as he slips on the ring, gift boxes and baskets around them and both families in kente cheering.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'ghanaian', 'african', 'kente', 'colourful', 'gifts', 'knocking', 'festive'],
+    cultures: ['christian', 'modern', 'other'],
+    palettes: [
+      pal('ivory', 'Kente', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fdf6e8', heroVia: '#fdf6e8', heroTo: '#fdf6e8', heroText: '#3a2410', accent: '#b07a1a', primary: '#b07a1a', heading: '#3a2410', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f0d8a8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'midsummer', name: 'Midsummer', tagline: 'A ring under a wildflower arch', occasion: 'engagement',
+    description: 'The couple exchange rings in folk dress under an arch of daisies and cornflowers among birch trees, a red cottage behind, friends raising glasses.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'swedish', 'scandinavian', 'midsummer', 'birch', 'wildflowers', 'folk', 'red cottage', 'green'],
+    cultures: ['christian', 'modern'],
+    palettes: [
+      pal('ivory', 'Midsummer', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f4f8f6', heroVia: '#f4f8f6', heroTo: '#f4f8f6', heroText: '#1a2a3a', accent: '#2a4a8a', primary: '#2a4a8a', heading: '#1a2a3a', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#c8dce8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'aodai', name: 'Ao Dai', tagline: 'A ring in red and gold ao dai', occasion: 'engagement',
+    description: 'The couple in red ao dai with gold phoenix and dragon exchange a ring before the family altar, red lacquered gift boxes, tea and fruit on the table, both families clapping.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'vietnamese', 'ao dai', 'red', 'gold', 'dragon', 'phoenix', 'altar', 'dam ngo'],
+    cultures: ['buddhist', 'modern', 'other'],
+    palettes: [
+      pal('ivory', 'Ao Dai', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fcf0ea', heroVia: '#fcf0ea', heroTo: '#fcf0ea', heroText: '#4a1410', accent: '#b0242a', primary: '#b0242a', heading: '#4a1410', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f0c0b0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'korowai', name: 'Korowai', tagline: 'Foreheads together in feather cloaks', occasion: 'engagement',
+    description: 'The couple touch foreheads in feather korowai cloaks before a carved meeting house, greenstone pendants at their throats, the elders standing by.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'maori', 'new zealand', 'korowai', 'feather cloak', 'carved', 'greenstone', 'calm'],
+    cultures: ['modern', 'christian', 'other'],
+    palettes: [
+      pal('ivory', 'Korowai', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f8f4ee', heroVia: '#f8f4ee', heroTo: '#f8f4ee', heroText: '#2a2420', accent: '#8a3a2a', primary: '#8a3a2a', heading: '#2a2420', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#e6ccc0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'yuino', name: 'Yuino', tagline: 'Gifts on lacquer trays, kneeling on tatami', occasion: 'engagement',
+    description: 'The couple kneel on tatami in kimono and hakama, gifts tied with red and white cord on lacquered trays before them, a garden beyond the open shoji, the parents beside.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'japanese', 'kimono', 'tatami', 'shoji', 'garden', 'yuino', 'pastel', 'calm'],
+    cultures: ['buddhist', 'modern', 'other'],
+    palettes: [
+      pal('ivory', 'Yuino', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fcf4f2', heroVia: '#fcf4f2', heroTo: '#fcf4f2', heroText: '#2a2020', accent: '#b0405a', primary: '#b0405a', heading: '#2a2020', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f0ccd4', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'gele', name: 'Gele', tagline: 'A ring in royal blue aso oke', occasion: 'engagement',
+    description: 'The couple sit on a gilded sofa in royal blue aso oke and gele as he slips on the ring, coral beads at her throat, woven gift boxes at their feet, the family dancing and clapping.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'nigerian', 'yoruba', 'gele', 'aso oke', 'blue', 'coral beads', 'festive'],
+    cultures: ['christian', 'muslim', 'modern'],
+    palettes: [
+      pal('ivory', 'Gele', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f2f4fb', heroVia: '#f2f4fb', heroTo: '#f2f4fb', heroText: '#1a2040', accent: '#2a3a9a', primary: '#2a3a9a', heading: '#1a2040', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#c8d0ee', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'tartan', name: 'Tartan', tagline: 'Hands fasted by a Highland loch', occasion: 'engagement',
+    description: 'The couple’s hands are bound with tartan by a minister on the heather beside a Highland loch, light breaking through the clouds, a piper and the family in kilts.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'scottish', 'highlands', 'loch', 'tartan', 'kilt', 'handfasting', 'heather', 'bagpipes'],
+    cultures: ['christian', 'modern'],
+    palettes: [
+      pal('ivory', 'Tartan', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f4f4ee', heroVia: '#f4f4ee', heroTo: '#f4f4ee', heroText: '#1e2a22', accent: '#3a5a3a', primary: '#3a5a3a', heading: '#1e2a22', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#d0dcc8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'riad', name: 'Riad', tagline: 'A ring in a riad, by the fountain', occasion: 'engagement',
+    description: 'The couple sit on a carved sofa in a tiled riad as he slips a ring on her finger, she in an emerald kaftan, mint tea and cookies on brass tables, orange trees and a fountain behind.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Engagements, painted',
+    words: ['engagement', 'ring ceremony', 'sagai', 'roka', 'couple', 'illustrated', 'cartoon', 'anime', 'video', 'painted', 'world', 'moroccan', 'riad', 'kaftan', 'emerald', 'mint tea', 'tiles', 'fountain', 'arches'],
+    cultures: ['muslim', 'nikah', 'modern'],
+    palettes: [
+      pal('ivory', 'Riad', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f2f8f4', heroVia: '#f2f8f4', heroTo: '#f2f8f4', heroText: '#1a2a20', accent: '#2a6a4a', primary: '#2a6a4a', heading: '#1a2a20', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#c8e0d0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
     id: 'savedate', name: 'Save the Date', tagline: 'Your photo melting into the page, with big script', occasion: 'engagement',
     description: 'Your photo across the top, melting softly into the page, then the words in big black script and fine serif type, your names joined by a heart. With no photo yet, a garden in soft light and white roses.',
     category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Engagements and save the dates, with a photo',
@@ -1368,11 +1558,11 @@ export const getStyle = (id: string) => STYLE_BY_ID.get(id as StyleLayout);
 /**
  * Looks no longer offered: hidden from every list, search and picker, but still
  * drawn for invites already made with them. (The godh bharai keeps only its
- * painted designs; Saath, Ishq and Saat Phere left the weddings, Wisteria the engagements.)
+ * painted designs; Saath, Ishq, Saat Phere and Mandap Darshan left the weddings, Wisteria the engagements.)
  */
 /** Godh bharai looks with a frame for the family's photo: one card per colour in lists, not one per tradition too. */
 export const PHOTO_FRAME_LOOKS: ReadonlySet<string> = new Set(['kangan', 'chanda', 'kumbh', 'rangoli', 'jhulna', 'paalna', 'mor', 'kamal', 'thali', 'kolam', 'mehndi', 'gubbara', 'padchinh', 'ghantika', 'jharokha', 'phoolmala', 'peepal', 'sonera', 'chhatri', 'gulabi']);
-export const RETIRED_LOOKS: ReadonlySet<string> = new Set(['seemant', 'mamta', 'hamsafar', 'choodi', 'jhoola', 'lori', 'saath', 'ishq', 'phere', 'wisteria']);
+export const RETIRED_LOOKS: ReadonlySet<string> = new Set(['seemant', 'mamta', 'hamsafar', 'choodi', 'jhoola', 'lori', 'saath', 'ishq', 'phere', 'wisteria', 'darshan']);
 /** Wedding looks not offered for engagements (they show a wedding ceremony). */
 export const NOT_FOR_ENGAGEMENT: ReadonlySet<string> = new Set(['darshan', 'saath', 'ishq', 'phere']);
 
@@ -1402,7 +1592,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   sweethome: { ornament: 'leaves', frame: 'single' }, genda: { ornament: 'marigold', frame: 'single' }, vandana: { ornament: 'marigold', frame: 'single' }, katha: { ornament: 'kalash', frame: 'arch' },
   seemant: { ornament: 'leaves', frame: 'single' }, mamta: { ornament: 'leaves', frame: 'single' }, hamsafar: { ornament: 'hearts', frame: 'single' }, tiranga: { ornament: 'sun', frame: 'single' },
   dulaar: { ornament: 'marigold', frame: 'single' }, roop: { ornament: 'leaves', frame: 'single' }, hariyali: { ornament: 'leaves', frame: 'single' }, chandni: { ornament: 'leaves', frame: 'single' }, komal: { ornament: 'hearts', frame: 'single' }, neelam: { ornament: 'leaves', frame: 'single' }, kanchi: { ornament: 'lamp', frame: 'single' },
-  jodi: { ornament: 'hearts', frame: 'single' }, ghanti: { ornament: 'lamp', frame: 'single' }, gulaab: { ornament: 'leaves', frame: 'single' }, utsav: { ornament: 'marigold', frame: 'single' }, kaanch: { ornament: 'hearts', frame: 'single' }, sahil: { ornament: 'hearts', frame: 'single' }, saanjh: { ornament: 'hearts', frame: 'single' }, mehrab: { ornament: 'hearts', frame: 'single' }, noor: { ornament: 'hearts', frame: 'single' }, mallige: { ornament: 'marigold', frame: 'single' }, jashan: { ornament: 'hearts', frame: 'single' }, sitara: { ornament: 'hearts', frame: 'single' }, kutumb: { ornament: 'marigold', frame: 'single' }, parivaar: { ornament: 'hearts', frame: 'single' },
+  jodi: { ornament: 'hearts', frame: 'single' }, ghanti: { ornament: 'lamp', frame: 'single' }, gulaab: { ornament: 'leaves', frame: 'single' }, utsav: { ornament: 'marigold', frame: 'single' }, kaanch: { ornament: 'hearts', frame: 'single' }, sahil: { ornament: 'hearts', frame: 'single' }, saanjh: { ornament: 'hearts', frame: 'single' }, mehrab: { ornament: 'hearts', frame: 'single' }, noor: { ornament: 'hearts', frame: 'single' }, mallige: { ornament: 'marigold', frame: 'single' }, jashan: { ornament: 'hearts', frame: 'single' }, sitara: { ornament: 'hearts', frame: 'single' }, kutumb: { ornament: 'marigold', frame: 'single' }, parivaar: { ornament: 'hearts', frame: 'single' }, lantern: { ornament: 'hearts', frame: 'single' }, picado: { ornament: 'hearts', frame: 'single' }, hanok: { ornament: 'hearts', frame: 'single' }, habesha: { ornament: 'hearts', frame: 'single' }, bosphorus: { ornament: 'hearts', frame: 'single' }, andes: { ornament: 'hearts', frame: 'single' }, kebaya: { ornament: 'hearts', frame: 'single' }, santorini: { ornament: 'hearts', frame: 'single' }, majlis: { ornament: 'hearts', frame: 'single' }, orchard: { ornament: 'hearts', frame: 'single' }, steppe: { ornament: 'hearts', frame: 'single' }, kente: { ornament: 'hearts', frame: 'single' }, midsummer: { ornament: 'hearts', frame: 'single' }, aodai: { ornament: 'hearts', frame: 'single' }, korowai: { ornament: 'hearts', frame: 'single' }, yuino: { ornament: 'hearts', frame: 'single' }, gele: { ornament: 'hearts', frame: 'single' }, tartan: { ornament: 'hearts', frame: 'single' }, riad: { ornament: 'hearts', frame: 'single' },
   kangan: { ornament: 'hearts', frame: 'single' }, chanda: { ornament: 'hearts', frame: 'single' }, kumbh: { ornament: 'marigold', frame: 'single' }, rangoli: { ornament: 'marigold', frame: 'single' }, jhulna: { ornament: 'marigold', frame: 'single' }, paalna: { ornament: 'hearts', frame: 'single' }, mor: { ornament: 'hearts', frame: 'single' }, kamal: { ornament: 'hearts', frame: 'single' }, thali: { ornament: 'marigold', frame: 'single' }, kolam: { ornament: 'marigold', frame: 'single' }, mehndi: { ornament: 'hearts', frame: 'single' }, gubbara: { ornament: 'hearts', frame: 'single' }, padchinh: { ornament: 'hearts', frame: 'single' }, ghantika: { ornament: 'marigold', frame: 'single' }, jharokha: { ornament: 'hearts', frame: 'single' }, phoolmala: { ornament: 'hearts', frame: 'single' }, peepal: { ornament: 'hearts', frame: 'single' }, sonera: { ornament: 'hearts', frame: 'single' }, chhatri: { ornament: 'hearts', frame: 'single' }, gulabi: { ornament: 'hearts', frame: 'single' },
   choodi: { ornament: 'mandala', frame: 'single' }, jhoola: { ornament: 'marigold', frame: 'single' }, lori: { ornament: 'sun', frame: 'single' },
   palna: { ornament: 'sun', frame: 'single' }, kadam: { ornament: 'lotus', frame: 'single' }, katori: { ornament: 'marigold', frame: 'single' },
