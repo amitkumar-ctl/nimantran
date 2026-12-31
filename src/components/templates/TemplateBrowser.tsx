@@ -28,7 +28,7 @@ const lookFor = (layout: string, occasion: Occasion) => !(occasion === 'engageme
 
 const SUGGESTIONS = ['envelope', 'bollywood', 'palace', 'tamil', 'bengali', 'nikah', 'punjabi', 'art deco', 'watercolour', 'red', 'pastel', 'haldi'];
 
-/** Search + filter the whole catalogue (thousands of designs) instantly, in the browser. */
+/** Search + filter the whole catalogue (every design in every language and colour) instantly, in the browser. */
 export function TemplateBrowser(props: Props) {
   const picking = props.mode === 'pick';
   const pageSize = props.pageSize ?? (picking ? 12 : 24);

@@ -24,10 +24,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = getCollection((await params).collection);
   if (!c) return {};
-  const n = searchTemplates(c.query ?? '', c.filters).length;
   return {
-    title: `${c.title} (${n}+ designs with guest replies)`,
-    description: `${c.intro} ${n} digital invitation designs with guest replies (RSVP), venue maps, countdown and UPI shagun. Free to start.`,
+    title: c.title,
+    description: `${c.intro} Digital invitation designs with guest replies (RSVP), venue maps, countdown and UPI shagun. Free to start.`,
     alternates: { canonical: `/templates/c/${c.slug}` },
   };
 }
@@ -37,6 +36,8 @@ export default async function CollectionPage({ params }: Props) {
   if (!c) notFound();
   const results = searchTemplates(c.query ?? '', c.filters);
   const related = relatedCollections(c);
+  // A design is a look; its languages and traditions don't make it another design.
+  const looks = new Set(results.map((t) => t.layout)).size, colours = new Set(results.map((t) => `${t.layout}:${t.id.split('-').pop()}`)).size;
   const seeAll = c.query ? `/templates?q=${encodeURIComponent(c.query)}` : '/templates';
 
   return (
@@ -59,14 +60,14 @@ export default async function CollectionPage({ params }: Props) {
       </nav>
       <h1 className="font-display text-4xl font-semibold text-maroon-900 sm:text-5xl">{c.h1}</h1>
       <p className="mt-3 max-w-2xl text-lg text-ink/80">{c.intro}</p>
-      <p className="mt-2 text-sm text-muted">{results.length.toLocaleString('en-IN')} designs · every one includes guest replies, maps, countdown and UPI shagun.</p>
+      <p className="mt-2 text-sm text-muted">{looks} design{looks === 1 ? '' : 's'}{colours > looks && <>, {colours} colour options</>} · every one includes guest replies, maps, countdown and UPI shagun.</p>
 
       <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
         {results.slice(0, SHOWN).map((t) => <li key={t.id}><BrowseCard t={cardInfo(t)} /></li>)}
       </ul>
       {results.length > SHOWN && (
         <div className="mt-8 text-center">
-          <Link href={seeAll} className="btn btn-outline">Search all {results.length.toLocaleString('en-IN')} designs</Link>
+          <Link href={seeAll} className="btn btn-outline">See them all</Link>
         </div>
       )}
 

@@ -17,8 +17,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/wedding-invitation-wording/[lang]'>): Promise<Metadata> {
   const w = wordingBySlug((await params).lang);
   if (!w) return {};
-  const title = `${w.name} Wedding Invitation Wording (${w.cardName}): Copy-Paste Samples`;
-  const description = `Ready-to-use ${w.name} wedding invitation wording in ${getLanguage(w.lang).native}: a formal card from the parents, a short warm version, a WhatsApp message, reply lines and function names, each with its meaning in English.`;
+  const title = `${w.name} Wedding Invitation Wording: Samples`;
+  const description = `Ready-to-use ${w.name} wedding invitation wording (${w.cardName}) in ${getLanguage(w.lang).native}: a formal card from the parents, a short warm version, a WhatsApp message, reply lines and function names, each with its meaning in English.`;
   return { title, description, alternates: { canonical: `/wedding-invitation-wording/${w.slug}` }, openGraph: { type: 'article', title, description, images: [ogImage] } };
 }
 

@@ -6,7 +6,7 @@ import { WORDING } from '@/lib/wording';
 import { getLanguage, scriptProps } from '@/lib/templates/languages';
 
 export const metadata: Metadata = {
-  title: 'Wedding Invitation Wording in Hindi, English & 12 Indian Languages',
+  title: 'Wedding Invitation Wording in 14 Languages',
   description:
     'Ready-to-use wedding invitation wording in Hindi and English, plus Marathi, Gujarati, Punjabi, Bengali, Tamil, Telugu, Kannada, Malayalam, Urdu, Bhojpuri, Odia and Assamese: traditional cards, WhatsApp messages, function wording and reply lines.',
   alternates: { canonical: '/wedding-invitation-wording' },

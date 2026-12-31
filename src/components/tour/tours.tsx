@@ -12,7 +12,7 @@ export const DASHBOARD_TOUR: TourStep[] = [
   { target: 'create-choices', title: 'Your tradition and language', body: <>The designs below are from your community, and your invite will start with its functions and top line. Guests will read buttons and dates in the language you chose. Change any of it here, or later in the editor.</> },
   { target: 'create-names', title: 'Start with your names', body: <>They appear on the invite in elegant lettering, and in the WhatsApp preview card when you share the link.</> },
   { target: 'create-date', title: 'Pick the date', body: <>Choose today or any day after. It powers the live countdown, and we pre-fill the functions around it. You can change them all later.</> },
-  { target: 'create-design', title: 'Choose from thousands of designs', body: <>Search by colour (“red”, “pastel”, “lal”), tradition (“nikah”, “south indian”) or motif (“lotus”, “peacock”). The previews show <b>your</b> names. You can switch designs anytime, even after sharing.</> },
+  { target: 'create-design', title: 'Choose from over 100 designs', body: <>Search by colour (“red”, “pastel”, “lal”), tradition (“nikah”, “south indian”) or motif (“lotus”, “peacock”). The previews show <b>your</b> names. You can switch designs anytime, even after sharing.</> },
   { target: 'create-submit', title: 'Create your invite', body: <>This opens the editor, where you add venues, maps, guest replies and UPI shagun. Designing is free, and nothing is public until you publish. You can change everything anytime.</> },
   { target: 'tour-replay', title: 'Need a refresher?', body: <>Replay this tour anytime from here. Happy planning! 💐</> },
 ];
@@ -37,7 +37,7 @@ export const EDITOR_TOUR: TourStep[] = [
   { target: 'nav-share', title: 'Share it from here', body: <>Your link for WhatsApp, and a <b>QR code</b> for printed cards.</> },
   { target: 'nav-cards', title: 'A card for every family', body: <>Add the families you’re inviting. Each gets a card with their name and a personal link that greets them by name, ready to send on WhatsApp.</> },
   { target: 'nav-guests', title: 'Who’s coming', body: <>Every reply, the headcount for each function, and food preferences.</> },
-  { target: 'nav-shagun', title: 'Shagun register', body: <>UPI shagun guests report, cash envelopes and gifts, all in one place. Family helpers can add envelopes at the wedding.</> },
+  { target: 'nav-shagun', title: 'Shagun register', body: <>UPI shagun guests report, cash envelopes and gifts, all in one place. Family helpers can add envelopes on the day.</> },
   { target: 'nav-blessings', title: 'Blessings', body: <>Voice and video blessings from your guests, with their names. Private to you unless you show one on the invite.</> },
   { target: 'ed-delete', tab: 'edit', title: 'Delete if you need to', body: <>Created this invite by mistake? Delete it here. It asks you to confirm first, and removes the invite and its guest replies for good.</> },
   { target: 'tour-replay', title: 'That’s it! 🎊', body: <>Replay this tour anytime from here. Now make it yours!</> },

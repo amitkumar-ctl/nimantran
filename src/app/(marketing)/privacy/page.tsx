@@ -5,7 +5,7 @@ import { H2, LegalPage } from '@/components/marketing/LegalPage';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: `How ${site.name} collects, uses and protects information about couples and their wedding guests.`,
+  description: `How ${site.name} collects, uses and protects information about hosts and their guests, for invitations to weddings, birthdays, griha pravesh, godh bharai and every other occasion.`,
   alternates: { canonical: '/privacy' },
 };
 

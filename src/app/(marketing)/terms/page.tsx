@@ -5,7 +5,7 @@ import { H2, LegalPage } from '@/components/marketing/LegalPage';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: `The rules for using ${site.name} to create wedding invitation websites, collect guest replies and share shagun details.`,
+  description: `The rules for using ${site.name} to create invitations and video invites for any occasion, collect guest replies and share shagun details.`,
   alternates: { canonical: '/terms' },
 };
 

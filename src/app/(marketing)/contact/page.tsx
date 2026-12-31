@@ -6,7 +6,7 @@ import { ContactForm } from '@/components/marketing/ContactForm';
 
 export const metadata: Metadata = {
   title: 'Help & contact',
-  description: `Get help with your ${site.name} wedding invitation: editing, sharing, guest replies, shagun and privacy. Send us a message and we reply within one working day.`,
+  description: `Get help with your ${site.name} invitation or video invite: editing, sharing, guest replies, shagun and privacy. Send us a message and we reply within one working day.`,
   alternates: { canonical: '/contact' },
 };
 

@@ -20,9 +20,9 @@ type Feature = {
 export const FEATURES: Record<FeatureSlug, Feature> = {
   'video-invitation': {
     name: 'Video invitation',
-    title: 'Wedding Video Invitation for WhatsApp, in Minutes',
-    description: 'Make a wedding video invitation for WhatsApp from your own invite design: your photos and song, every function with its date and venue, in 14 Indian languages. Ready in about a minute.',
-    h1: 'Wedding video invitation for WhatsApp',
+    title: 'Video Invitation for WhatsApp, Any Occasion',
+    description: 'Make a video invitation for WhatsApp from your own invite design, for a wedding, birthday, griha pravesh, godh bharai or any occasion: your photos and song, every function with its date and venue, in 14 Indian languages. Ready in about a minute.',
+    h1: 'Video invitation for WhatsApp',
     lede: 'A short film made from your own invite design: a diya lights, your names write themselves in gold, your photos arrive, and every function gets its own moment, with its date, time and venue. Ready to send in about a minute.',
     cta: 'Make your video invite',
     steps: [
@@ -50,13 +50,13 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
   },
   'animated-wedding-invitation': {
     name: 'Animated invitation',
-    title: 'Animated Wedding Invitation That Opens Like an Envelope',
-    description: 'An animated wedding invitation website: guests open a sealed envelope with their family’s name, the wax seal cracks and your names write themselves. 5,900+ designs, 14 languages, RSVP and maps.',
+    title: 'Animated Wedding Invitation in an Envelope',
+    description: 'An animated wedding invitation website: guests open a sealed envelope with their family’s name, the wax seal cracks and your names write themselves. 14 languages, RSVP and maps.',
     h1: 'An animated wedding invitation that opens like an envelope',
     lede: 'Each family gets a sealed envelope with their own name on it. When they tap the wax seal, it cracks, the card rises, your names write themselves in gold and petals fall as your invite appears.',
     cta: 'Make your animated invite',
     steps: [
-      { title: 'Choose a design', text: 'Pick from thousands of designs. Many move on their own: mirror work that glints, chinar leaves that drift, brocade that weaves itself.' },
+      { title: 'Choose a design', text: 'Pick from over 100 designs. Many move on their own: mirror work that glints, chinar leaves that drift, brocade that weaves itself.' },
       { title: 'Add your family list', text: 'Make a card for each family. Their name goes on the envelope and on their personal link.' },
       { title: 'Share on WhatsApp', text: 'Guests open the envelope in their phone’s browser, no app needed, and can reply right away.' },
     ],
@@ -79,10 +79,10 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
   },
   'shagun-register': {
     name: 'Shagun register',
-    title: 'Shagun Register: UPI Shagun, Envelopes and Gifts in One Place',
-    description: 'Keep track of wedding shagun: UPI shagun guests send, cash envelopes and gifts, in one register with each family’s name. Family helpers can add envelopes at the gift table. Print it or download it for Excel.',
+    title: 'Shagun & Gift Register for Every Occasion',
+    description: 'Keep track of shagun and gifts for a wedding, birthday, griha pravesh, godh bharai or any occasion: UPI shagun guests send, cash envelopes and gifts, in one register with each family’s name. Print it or download it for Excel.',
     h1: 'Shagun register: every shagun and gift in one place',
-    lede: 'UPI shagun guests send from your invite, the envelopes handed over at the wedding and every gift, all in one register with each family’s name, so you know exactly who to thank.',
+    lede: 'UPI shagun guests send from your invite, the envelopes handed over on the day and every gift, all in one register with each family’s name, so you know exactly who to thank. For a wedding, a first birthday, a griha pravesh, a godh bharai or any family occasion.',
     cta: 'Start your shagun register',
     steps: [
       { title: 'Add your UPI ID', text: 'Guests see it on your invite. They can copy it or scan its QR code and send shagun straight to your account.' },
@@ -101,17 +101,18 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
     faq: [
       { q: 'Does Nimantran handle the money?', a: 'No. Guests pay straight to your own UPI ID. We never see or hold the money; the register only records what was given.' },
       { q: 'How do I know a UPI shagun really arrived?', a: 'Each report shows “to check” until you confirm it against your bank app and mark it received.' },
-      { q: 'Can family help at the wedding?', a: 'Yes. Share a helper link with someone at the gift table. They can add envelopes and gifts from their phone without logging in, and you can turn the link off anytime.' },
+      { q: 'Can family help on the day?', a: 'Yes. Share a helper link with someone at the gift table. They can add envelopes and gifts from their phone without logging in, and you can turn the link off anytime.' },
       { q: 'Who can see the register?', a: 'Only you, and anyone you give a helper link to. Guests never see who gave what.' },
+      { q: 'Is it only for weddings?', a: 'No. It works for every occasion: an engagement, a birthday, a griha pravesh, a godh bharai, a naamkaran or an anniversary. A shradhanjali invite doesn’t ask for shagun, so it has no register.' },
     ],
     closing: 'Know who gave what, and thank everyone properly.',
   },
   'wedding-blessings': {
-    name: 'Wedding blessings',
-    title: 'Wedding Blessings: Voice and Video Wishes from Every Guest',
-    description: 'Collect voice and video blessings from your wedding guests, right from your invite. Each comes with their name, stays private to you, and is kept in your blessings book to play and save.',
+    name: 'Guest blessings',
+    title: 'Voice & Video Blessings from Your Guests',
+    description: 'Collect voice and video blessings from your guests, right from your invite, for a wedding, birthday, griha pravesh, godh bharai or any occasion. Each comes with their name, stays private to you, and is kept in your blessings book to play and save.',
     h1: 'Voice and video blessings from every guest',
-    lede: 'Your guests record a blessing right from your invite, by voice or on video, up to a minute each. They come to you with their names and stay in your blessings book, to play together and keep.',
+    lede: 'Your guests record a blessing right from your invite, by voice or on video, up to a minute each: for the couple, the birthday child, the new home or the mother-to-be. They come to you with their names and stay in your blessings book, to play together and keep.',
     cta: 'Collect your blessings',
     steps: [
       { title: 'Share your invite', text: 'Blessings are on by default: guests find a button on your invite to send one.' },
@@ -124,20 +125,21 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
       'Private to you unless you choose to show one on your invite',
       'Play them all, one after another, like a film of wishes',
       'Save any blessing to your phone to keep',
-      'Perfect for grandparents and relatives who can’t travel',
+      'Perfect for grandparents and relatives who can’t come',
       'No app for guests: they record in their phone’s browser',
     ],
     faq: [
       { q: 'Who can see the blessings?', a: 'Only you. A blessing appears on your invite only if you choose to show it there.' },
       { q: 'How long can a blessing be?', a: 'Up to about a minute, by voice or on video.' },
-      { q: 'Can I keep them after the wedding?', a: 'Yes. Save any blessing to your phone from your blessings book.' },
+      { q: 'Can I keep them after the day?', a: 'Yes. Save any blessing to your phone from your blessings book.' },
       { q: 'Can I switch blessings off?', a: 'Yes. Turn them off in the editor and the button disappears from your invite.' },
+      { q: 'Is it only for weddings?', a: 'No. Guests can send blessings for every occasion: an engagement, a birthday, a griha pravesh, a godh bharai, a naamkaran or an anniversary. For a shradhanjali, they send messages of condolence instead.' },
     ],
     closing: 'Keep every wish, in the voices you love.',
   },
   'engagement-invitation': {
     name: 'Engagement invitation',
-    title: 'Engagement, Roka & Sagai Invitation Online, in 14 Languages',
+    title: 'Engagement, Roka & Sagai Invitation Online',
     description: 'Make an online engagement invitation for your Roka, Sagai, Mangni, Nischayathartham or Sakharpuda, in 14 Indian languages. A sealed envelope with rings, a video for WhatsApp, RSVP and maps. Later it becomes your wedding invite.',
     h1: 'Engagement, Roka and Sagai invitations',
     lede: 'An invitation for your engagement, called what your family calls it: Roka, Sagai, Mangni, Sakharpuda, Nischayathartham, Ashirbad or Ring ceremony. Each family gets a sealed envelope pressed with a pair of rings, and after the engagement the same invite, with the same link, becomes your wedding invite.',
@@ -166,7 +168,7 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
   },
   'griha-pravesh-invitation': {
     name: 'Griha Pravesh invitation',
-    title: 'Griha Pravesh Invitation Online, in 14 Indian Languages',
+    title: 'Griha Pravesh Invitation Online, 14 Languages',
     description: 'Make a griha pravesh (housewarming) invitation online: designs made for a new home, wording in 14 Indian languages, the puja and lunch times, a map to your new address, replies and a video for WhatsApp.',
     h1: 'Griha Pravesh invitations',
     lede: 'An invitation for your new home, called what your family calls it: Griha Pravesh, Vastu Shanti, Gruhapravesh, Pudhumanai Puguvizha, Gruhapravesam or Paalukaachal. Designs drawn for a housewarming, with a map so guests find the new address.',
@@ -195,7 +197,7 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
   },
   'birthday-invitation': {
     name: 'Birthday invitation',
-    title: 'Birthday Invitation Online: 1st Birthday to 75th, in 14 Languages',
+    title: 'Birthday Invitation Online, 1st to 75th',
     description: 'Make a birthday invitation online: balloons for a first birthday, a cake for any age, or gold for a 60th Shashtipoorthi or 75th Amrit Mahotsav. Wording in 14 Indian languages, replies, a map and a video for WhatsApp.',
     h1: 'Birthday invitations',
     lede: 'An invitation for a birthday at any age: a first birthday with balloons, a cake with flickering candles, or the age in gold for a 60th Shashtipoorthi, a 75th Amrit Mahotsav or an 80th. In the language your family reads, with replies and a map.',
@@ -224,7 +226,7 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
   },
   'godh-bharai-invitation': {
     name: 'Godh Bharai invitation',
-    title: 'Godh Bharai & Baby Shower Invitation Online, in 14 Languages',
+    title: 'Godh Bharai & Baby Shower Invitation Online',
     description: 'Make a godh bharai or baby shower invitation online: Seemantham, Valaikaapu, Dohale Jevan, Simant or Sadh, in 14 Indian languages. Painted designs of the parents-to-be, with replies, a map and a video for WhatsApp.',
     h1: 'Godh Bharai and baby shower invitations',
     lede: 'An invitation to bless the mother-to-be, called what your family calls it: Godh Bharai, Seemantham, Valaikaapu, Dohale Jevan, Simant, Sadh or Baby Shower. Designs drawn for the day, in the language your family reads.',
@@ -253,7 +255,7 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
   },
   'naamkaran-invitation': {
     name: 'Naamkaran invitation',
-    title: 'Naamkaran, Annaprashan & Mundan Invitation Online, in 14 Languages',
+    title: 'Naamkaran, Mundan & Annaprashan Invitation',
     description: 'Make a naamkaran (naming ceremony), annaprashan or mundan invitation online: Barasala, Barse, Mukhe Bhaat, Noolukettu, Choroonu or Aqiqah, in 14 Indian languages. Designs with a cradle, tiny footprints or a silver bowl of kheer.',
     h1: 'Naamkaran, Annaprashan and Mundan invitations',
     lede: 'An invitation to bless your little one, called what your family calls it: Naamkaran, Barasala, Barse, Peyar Soottu Vizha, Noolukettu, Annaprashan, Mukhe Bhaat, Choroonu, Mundan or Aqiqah. Designs drawn for a baby, in the language your family reads.',
@@ -282,7 +284,7 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
   },
   'anniversary-invitation': {
     name: 'Anniversary invitation',
-    title: 'Wedding Anniversary Invitation Online: Silver & Golden Jubilee, in 14 Languages',
+    title: 'Anniversary Invitation Online: Silver & Golden',
     description: 'Make a wedding anniversary invitation online: a 25th silver jubilee, 40th ruby, 50th golden jubilee or any year. Designs with lovebirds, the years in silver or gold, or framed portraits, in 14 Indian languages, with replies, a map and a video.',
     h1: 'Wedding anniversary invitations',
     lede: 'An invitation to celebrate the years together: a 25th silver jubilee, a 40th ruby, a 50th golden jubilee, a 60th diamond or any year in between. Made by the couple or their children, in the language your family reads.',
@@ -311,7 +313,7 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
   },
   'shradhanjali-invitation': {
     name: 'Shradhanjali invitation',
-    title: 'Shradhanjali & Prayer Meeting Invitation Online, in 14 Languages',
+    title: 'Shradhanjali & Prayer Meeting Invitation',
     description: 'Make a calm, respectful shradhanjali or prayer meeting invitation online: Chautha, Uthamna, Terahvin, Besnu, Antim Ardas, Shraddha, Ninaivanjali or Dua-e-Maghfirat, in 14 Indian languages. No music or animation, with the time, place and a map.',
     h1: 'Shradhanjali and prayer meeting invitations',
     lede: 'A calm, respectful invitation for a prayer meeting in memory of a loved one, called what your family calls it: Shradhanjali Sabha, Chautha, Uthamna, Terahvin, Besnu, Antim Ardas, Shraddha, Ninaivanjali, Memorial Service or Dua-e-Maghfirat. Quiet designs, with no music, petals or animation.',

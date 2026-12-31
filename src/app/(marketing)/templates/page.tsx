@@ -12,9 +12,9 @@ import { TemplateSearch } from './TemplateSearch';
 const count = templateCount().toLocaleString('en-IN');
 
 export const metadata: Metadata = {
-  title: `Wedding Invitation Templates: ${count}+ Indian Designs with Guest Replies (RSVP)`,
+  title: 'Invitation Templates for Every Occasion',
   description:
-    `Search ${count}+ digital wedding invitation templates by colour, tradition and motif: royal maroon, haldi, mehndi, sangeet, South Indian kasavu, nikah, pastel and beach designs. All include guest replies (RSVP), maps, countdown, UPI shagun, 14 Indian languages and a matching video invite.`,
+    `Search ${count} invitation designs for weddings, engagements, birthdays, griha pravesh, godh bharai, naamkaran and more, by colour, tradition and motif. All include guest replies (RSVP), maps, countdown, UPI shagun, 14 Indian languages and a matching video invite.`,
   alternates: { canonical: '/templates' },
 };
 
@@ -37,7 +37,7 @@ export default function TemplatesPage() {
         }}
       />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted"><Link href="/" className="hover:underline">Home</Link> › Templates</nav>
-      <h1 className="font-display text-4xl font-semibold text-maroon-900 sm:text-5xl">Wedding invitation templates</h1>
+      <h1 className="font-display text-4xl font-semibold text-maroon-900 sm:text-5xl">Invitation templates</h1>
       <p className="mt-3 max-w-2xl text-lg text-ink/80">
         {count} designs, each a full invitation website, not just a card: all your functions, venue maps, a live countdown,
         RSVP and UPI shagun. Search by language, look, colour or tradition, and switch anytime, even after sharing.

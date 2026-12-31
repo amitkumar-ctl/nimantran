@@ -13,10 +13,10 @@ import { RevealOnScroll } from '@/components/marketing/RevealOnScroll';
 import { JsonLd } from '@/components/marketing/JsonLd';
 
 export const metadata: Metadata = {
-  title: { absolute: `Online Invitations & Video Invites for Every Occasion | ${site.name}` },
+  title: { absolute: `${site.name}: Online & Video Invitations for Every Occasion` },
   description: site.description,
   alternates: { canonical: '/' },
-  openGraph: { title: `Online Invitations & Video Invites for Every Occasion | ${site.name}`, description: site.description, url: '/', images: [ogImage] },
+  openGraph: { title: `${site.name}: Online & Video Invitations for Every Occasion`, description: site.description, url: '/', images: [ogImage] },
 };
 
 const FEATURES = [
