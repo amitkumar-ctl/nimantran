@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { AuthForm } from '@/components/ui/AuthForm';
 
 export const metadata: Metadata = {
-  title: 'Create your wedding invitation',
-  description: 'Sign up free and design a wedding invitation website where guests reply online, in minutes.',
+  title: 'Create your invitation',
+  description: 'Sign up free and make an invitation for a wedding, birthday, griha pravesh or any occasion, with online guest replies and a video invite, in minutes.',
   alternates: { canonical: '/signup' },
 };
 

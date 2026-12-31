@@ -84,7 +84,8 @@ export function allTemplates(): TemplateInfo[] {
   }
   return all;
 }
-export const templateCount = () => allTemplates().length;
+/** How many designs there are: each look counts once, not once per language, tradition and colour it comes in. */
+export const templateCount = () => new Set(allTemplates().map((t) => t.layout)).size;
 
 /* ----------------------------- search ----------------------------- */
 
