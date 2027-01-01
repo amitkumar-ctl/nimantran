@@ -14,6 +14,7 @@ import { useVideoInput } from './useVideoInput';
 import type { InviteData } from '@/lib/types';
 
 export function VideoFeatureCard({ inv, from }: { inv: InviteData; from: 'invite' | 'share' }) {
+  // The teaser never carries the SAMPLE mark; the video page explains that.
   const { input, probes } = useVideoInput(inv, false, 360);
   const shareable = useCanShare(inv);
   const photos = [inv.photos.groom, inv.photos.bride].filter(Boolean).length;
@@ -44,7 +45,7 @@ export function VideoFeatureCard({ inv, from }: { inv: InviteData; from: 'invite
           <PageLink href={href} className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-gold-200 to-gold px-5 py-2.5 font-semibold text-maroon-900 shadow-lg transition hover:brightness-105">
             <Clapperboard className="h-4 w-4" /> {started ? 'Open your video invite' : 'Make your video invite'}
           </PageLink>
-          {shareable === false && <p className="mt-2 text-xs text-cream/60">Watch it free; every package lets you make the video to send.</p>}
+          {shareable === false && <p className="mt-2 text-xs text-cream/60">Until you choose a package you get a sample with a watermark; every package includes the full video.</p>}
         </div>
       </div>
       {probes}

@@ -19,13 +19,13 @@ const FREE = [
   `All ${templateCount().toLocaleString('en-IN')} designs, in 14 languages`,
   'Every function, with venues, maps and timings',
   'Live preview: see your invite exactly as guests will',
-  'A preview of the video invite',
-  `${FREE_FAMILY_CARDS === 1 ? 'A preview of one family card' : `Previews of ${FREE_FAMILY_CARDS} family cards`}`,
+  'A sample of the video invite',
+  `${FREE_FAMILY_CARDS === 1 ? 'One sample family card' : `${FREE_FAMILY_CARDS} sample family cards`}`,
 ];
 
 const QA = [
   { q: 'Is it a subscription?', a: 'No. You pay once for one invite. Nothing renews and there is nothing to cancel.' },
-  { q: 'Do I have to pay before I see anything?', a: 'No. Sign up, pick a design and fill in everything. You see the finished invite, and watch its video, before you pay. You pay only when you want to share the invite or make the video file.' },
+  { q: 'Do I have to pay before I see anything?', a: 'No. Sign up, pick a design and fill in everything. You see the finished invite, and a sample of its video, before you pay. You pay only when you want to share it or download the video.' },
   { q: 'Is the video invite extra?', a: 'No. Every package includes the invite and its video invite. With Basic the video carries a small getnimantran.com mark; Plus and Complete remove it.' },
   { q: 'Can I upgrade later?', a: 'Yes, anytime from your invite. You pay only the difference: a wedding on Basic pays ₹500 more for Plus, or ₹800 more for Complete.' },
   { q: 'Is there a discount for a second invite?', a: `Yes. Once you have paid for one invite, every invite after it is ${REPEAT_DISCOUNT}% off, upgrades included.` },
@@ -50,7 +50,7 @@ async function Pricing() {
       <h1 className="max-w-2xl font-display text-4xl font-semibold text-maroon-900 sm:text-5xl">{offer ? `Everything free till ${until}.` : 'Design it free. Pay once when you share it.'}</h1>
       <p className="mt-3 max-w-2xl text-lg text-ink/80">{offer
         ? `Our launch offer: design, publish and share your invite with every feature, free. Invites you make before ${until} keep it all free. After it, new invites pick one of the packages below.`
-        : 'Build your whole invite and watch its video without paying. When it’s ready, pick a package for that invite. Every package includes the invite and its video invite.'}</p>
+        : 'Build your whole invite and watch a sample of its video without paying. When it’s ready, pick a package for that invite. Every package includes the invite and its video invite.'}</p>
       {!onSale && !offer && <p className="mt-4 inline-block rounded-xl bg-cream px-4 py-2.5 text-sm text-ink">Packages are launching soon. Until then, every invite can be published free, with no limits.</p>}
 
       <section aria-labelledby="free-title" className="card mt-10 max-w-5xl p-6 sm:p-7">
