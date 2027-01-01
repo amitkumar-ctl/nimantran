@@ -32,28 +32,33 @@ export type Features = {
   cards: boolean;
 };
 
-export const PACKAGES: Record<Tier, { name: string; tagline: string; adds: { key: keyof Features | 'video' | 'rsvp'; title: string }[] }> = {
+export type PackageItem = { key: string; title: string; /** What it does, in a line. */ detail: string };
+
+export const PACKAGES: Record<Tier, { name: string; tagline: string; adds: PackageItem[] }> = {
   1: {
-    name: 'Basic', tagline: 'Share your invite and video invite',
+    name: 'Basic', tagline: 'Share your invite and its video with everyone',
     adds: [
-      { key: 'publish', title: 'Publish and share: one link for WhatsApp and a QR code' },
-      { key: 'video', title: 'Video invite for WhatsApp' },
-      { key: 'rsvp', title: 'Guest replies, maps and every language' },
+      { key: 'publish', title: 'Your invite, live', detail: 'One link and a QR code for WhatsApp. Guests open it on any phone, no app needed.' },
+      { key: 'video', title: 'Video invite', detail: 'Your invite as a short film with your song and every function, ready for WhatsApp Status. Carries a small getnimantran.com mark.' },
+      { key: 'rsvp', title: 'Guest replies', detail: 'Guests tell you who’s coming and to which functions. See the list as it fills and download it for Excel.' },
+      { key: 'functions', title: 'Every function, with maps', detail: 'Date, time and venue for each function, with a button that opens the map.' },
+      { key: 'langs', title: '14 languages', detail: 'Hindi, Marathi, Tamil, Urdu, English and more, with wording that follows your tradition.' },
+      { key: 'card', title: 'One family card', detail: 'A card with one family’s name and their own link, to send on WhatsApp.' },
     ],
   },
   2: {
-    name: 'Plus', tagline: 'Without our name, with the shagun register',
+    name: 'Plus', tagline: 'Your own link, no Nimantran name, and a shagun register',
     adds: [
-      { key: 'noBrand', title: 'No Nimantran name on the invite or the video' },
-      { key: 'customLink', title: 'Your own short link' },
-      { key: 'shagun', title: 'Shagun register: UPI shagun, envelopes and gifts' },
+      { key: 'noBrand', title: 'No Nimantran name', detail: 'No Nimantran footer at the end of the invite and no getnimantran.com mark on the video.' },
+      { key: 'customLink', title: 'Your own short link', detail: 'Like getnimantran.com/amit-nikita, easy to say on a call and to remember.' },
+      { key: 'shagun', title: 'Shagun register', detail: 'Guests send shagun by UPI from the invite. Family at the gift table add envelopes and gifts from their phones. All in one list you can print or download.' },
     ],
   },
   3: {
-    name: 'Complete', tagline: 'Everything, for the whole family',
+    name: 'Complete', tagline: 'Plus blessings from guests and a card for every family',
     adds: [
-      { key: 'blessings', title: 'Voice and video blessings from guests' },
-      { key: 'cards', title: 'A family card for every family you invite' },
+      { key: 'blessings', title: 'Voice and video blessings', detail: 'Guests record a blessing from the invite. Keep and save every one, and choose which play on the invite. Record Dadi ji’s yourself too.' },
+      { key: 'cards', title: 'A card for every family', detail: 'Each family gets a card with their name and a link that greets them by name, in the language they read. Send each on WhatsApp and tick off who’s been sent.' },
     ],
   },
 };

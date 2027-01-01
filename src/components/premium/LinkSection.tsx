@@ -73,8 +73,8 @@ function CustomLinkForm({ invite }: { invite: InviteData }) {
   return (
     <div className="mt-1">
       <p className="text-sm text-muted">{invite.customSlug
-        ? 'Your invite can be shared, with no footer, unlimited family cards and the guest list download. Share your short link below.'
-        : 'Thank you! Your invite can now be shared, with no footer, unlimited family cards and the guest list download. Now choose your short link.'}</p>
+        ? 'Your invite can be shared without our name, on your own short link. Share it below.'
+        : 'Thank you! Your invite can now be shared without our name. Now choose your short link.'}</p>
       <form onSubmit={save} className="mt-4">
         <label htmlFor="customSlug" className="label">Your link</label>
         <div className="flex flex-wrap gap-2">

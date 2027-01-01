@@ -34,7 +34,7 @@ export function PackageCards({ detailed = false }: { detailed?: boolean }) {
           <p className="mt-1 text-xs text-muted">Once, per invite. Invite and video invite included.</p>
           <p className="mt-4 text-sm font-semibold text-ink">{t === 1 ? 'Includes' : `Everything in ${PACKAGES[(t - 1) as Tier].name}, plus`}</p>
           <ul className="mt-2 space-y-2">
-            {PACKAGES[t].adds.map((a) => <li key={a.key} className="flex gap-2.5 text-sm"><Check className="mt-0.5 h-4 w-4 flex-none text-green-700" />{a.title}</li>)}
+            {PACKAGES[t].adds.map((a) => <li key={a.key} className="flex gap-2.5 text-sm"><Check className="mt-0.5 h-4 w-4 flex-none text-green-700" /><span><span className="font-semibold text-ink">{a.title}</span><span className="mt-0.5 block text-xs leading-snug text-muted">{a.detail}</span></span></li>)}
           </ul>
           {detailed && t === 1 && <p className="mt-3 text-xs text-muted">Your invite ends with a small “Made with Nimantran” line, and the video carries getnimantran.com.</p>}
         </section>
