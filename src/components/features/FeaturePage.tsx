@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import { absoluteUrl, site } from '@/config/site';
 import { JsonLd } from '@/components/marketing/JsonLd';
 import { FEATURES, type FeatureSlug } from '@/lib/features';
+import { launchFreeUntil, offerEndLabel } from '@/lib/payments/config';
 
 /**
  * One feature's own page (/video-invitation, /shagun-register…): what it is,
@@ -12,7 +13,8 @@ import { FEATURES, type FeatureSlug } from '@/lib/features';
  */
 export function FeaturePage({ slug, demo }: { slug: FeatureSlug; demo: ReactNode }) {
   const f = FEATURES[slug];
-  const offer = 'Free to design · pay when you share';
+  // Built ahead of time, so the offer line names its end date rather than checking the clock.
+  const offer = launchFreeUntil() ? `Free during our launch offer, till ${offerEndLabel()}` : 'Free to design';
   const others = (Object.keys(FEATURES) as FeatureSlug[]).filter((s) => s !== slug);
   return (
     <main>

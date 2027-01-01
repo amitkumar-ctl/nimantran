@@ -5,8 +5,8 @@ import { sharePath } from '@/lib/links';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarHeart, Crown, ExternalLink, Loader2, Pencil, Plus, Users } from 'lucide-react';
-import { PriceLine, startingPrice, UpgradeButton, usePlan } from '@/components/premium/Upgrade';
-import { canShareWith, levelOf, PACKAGES, rupees, type Tier } from '@/lib/payments/plan';
+import { PriceLine, UpgradeButton, usePlan } from '@/components/premium/Upgrade';
+import { canShareWith, rupees } from '@/lib/payments/plan';
 import { api, queryKeys } from '@/lib/api-client';
 import { forOccasion, getTemplate, isTheme, type Theme } from '@/lib/themes';
 import { aOccasion, isOccasion, namesOf, OCCASION_INFO, ONE_PER_ACCOUNT, onePerAccount, type Occasion } from '@/lib/occasions';
@@ -37,7 +37,7 @@ export function DashboardHome() {
   const plan = usePlan();
   const unpaid = plan?.enabled ? invites?.find((inv) => !canShareWith(inv, plan)) : undefined;
 
-  // Occasions limited to one invite per account (ONE_PER_ACCOUNT: none now, so any number of each).
+  // One wedding and one engagement invite per account; other occasions (each birthday, each puja…) can be many.
   const ofKind = (o: Occasion) => invites?.filter((i) => i.occasion === o) ?? [];
   // The one-per-account occasions this account already has, and the invite for each.
   const made: Partial<Record<Occasion, string>> = Object.fromEntries(ONE_PER_ACCOUNT.flatMap((o) => (ofKind(o)[0] ? [[o, ofKind(o)[0].id]] : [])));
@@ -93,16 +93,16 @@ export function DashboardHome() {
         <PageLink href="/dashboard?new=1" className="btn btn-primary"><Plus className="h-4 w-4" /> New invite</PageLink>
       </div>
 
-      {/* Unpaid invite: say plainly that guests can't see it yet, and what the packages add. */}
+      {/* Unpaid invite: say plainly that guests can't see it yet, and what Premium adds. */}
       {unpaid && (
         <section aria-labelledby="premium-banner" className="mb-6 grid gap-5 rounded-2xl border-2 border-gold bg-gradient-to-br from-[#fff8e8] to-white p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
           <div>
             <h2 id="premium-banner" className="flex items-center gap-2 font-display text-2xl font-semibold text-maroon-900"><Crown className="h-5 w-5 text-gold" /> Your invite is a private preview</h2>
-            <p className="mt-1 max-w-2xl text-ink/80">Design it as much as you like, free. When it’s ready, choose a package to share it with guests: one link for WhatsApp, a QR code, guest replies and the video invite. Plus and Complete add the shagun register, blessings, family cards and no Nimantran name.</p>
-            <PriceLine occasion={unpaid.occasion} className="mt-3" />
+            <p className="mt-1 max-w-2xl text-ink/80">Design it as much as you like, free. When it’s ready, publish it with Premium to share it with guests: one link for WhatsApp, a QR code, guest replies, family cards for everyone, your own short link and no footer.</p>
+            <PriceLine className="mt-3" />
           </div>
           <div className="flex flex-col items-start gap-2 md:items-end">
-            <UpgradeButton inviteId={unpaid.id} className="btn btn-primary px-6 py-3">Choose a package</UpgradeButton>
+            <UpgradeButton inviteId={unpaid.id} className="btn btn-primary px-6 py-3" />
             <a href="/pricing" target="_blank" className="text-sm text-muted underline underline-offset-2 hover:text-ink">What’s included · refunds</a>
           </div>
         </section>
@@ -118,7 +118,7 @@ export function DashboardHome() {
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <p className="flex items-center gap-1.5 text-sm text-muted"><CalendarHeart className="h-4 w-4" />{OCCASION_INFO[inv.occasion].title} · {formatLongDate(inv.weddingDate)}</p>
                   <span className="flex flex-none gap-1.5">
-                    {inv.premium && <span className="rounded-full bg-[#fff3d1] px-2 py-0.5 text-[11px] font-semibold text-[#7a5410]">{PACKAGES[levelOf(inv) as Tier]?.name ?? 'Paid'}</span>}
+                    {inv.premium && <span className="rounded-full bg-[#fff3d1] px-2 py-0.5 text-[11px] font-semibold text-[#7a5410]">Premium</span>}
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${inv.published ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
                       {inv.published ? 'Live' : 'Draft'}
                     </span>
@@ -135,7 +135,7 @@ export function DashboardHome() {
                     <a href={sharePath(inv)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm"><ExternalLink className="h-3.5 w-3.5" /> View</a>
                   )}
                   {plan?.enabled && !canShareWith(inv, plan) && (
-                    <UpgradeButton inviteId={inv.id} className="btn btn-sm border border-gold bg-[#fff3d1] text-[#5c3d06] hover:bg-[#ffe9ad]">Publish · from {rupees(startingPrice(plan, inv.occasion))}</UpgradeButton>
+                    <UpgradeButton inviteId={inv.id} className="btn btn-sm border border-gold bg-[#fff3d1] text-[#5c3d06] hover:bg-[#ffe9ad]">Publish · {rupees(plan.price)}</UpgradeButton>
                   )}
                   <DeleteInvite id={inv.id} published={inv.published} rsvpCount={inv.rsvpCount} tour={i === 0 ? 'invite-delete' : undefined} />
                 </div>

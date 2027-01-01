@@ -5,7 +5,7 @@ import { calmOccasion, namesOf, occasionOf } from '@/lib/occasions';
  * Video invite: the couple adds their photos, picks music, watches the
  * preview, and makes an MP4 to send on WhatsApp or post as their Status.
  * The video is made in their browser (lib/video/export.ts); free invites get
- * a watermarked sample; any package, the full video (Plus and Complete without our mark).
+ * a watermarked sample, Premium the full video.
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -26,7 +26,7 @@ import { MAX_CLIP_SECONDS } from '@/lib/video/song';
 import { drawVideoFrame, paintedReady, VIDEO_H, VIDEO_SECONDS, VIDEO_W, videoCoverAt, videoSeconds, type VideoInput } from '@/lib/video/scene';
 import { shrinkPhoto } from '@/lib/video/photo';
 import { loadVideo, saveVideo, videoKey } from '@/lib/video/saved';
-import { startingPrice, UpgradeButton, useCanShare, useFeatures, usePlan } from '@/components/premium/Upgrade';
+import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
 import { rupees } from '@/lib/payments/plan';
 import { useEditorStore } from '@/stores/editor-store';
 import type { InviteData, PhotoCrop } from '@/lib/types';
@@ -43,8 +43,7 @@ export function VideoStudio({ id }: { id: string }) {
   // A painted design is the video's scene itself, so there are no photos to add.
   const painted = !!inv && !!paintingOf(getTemplate(inv.theme).layout);
 
-  const has = useFeatures(inv);
-  const { input, probes } = useVideoInput(inv, sample, 720, !!has?.noBrand);
+  const { input, probes } = useVideoInput(inv, sample);
   // Back to where the couple came from.
   const from = useSearchParams().get('from');
   const back = from === 'share' ? { href: `/dashboard/invites/${id}/share`, label: 'Back to Share' }
@@ -74,8 +73,8 @@ export function VideoStudio({ id }: { id: string }) {
       </header>
       {sample && plan && (
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-gold bg-[#fff8e8] p-4">
-          <p className="min-w-0 flex-1 text-sm text-ink/85">Until you choose a package, you get a <b>sample</b> with a watermark. Every package includes the full video invite; Plus and Complete also remove the getnimantran.com mark.</p>
-          <UpgradeButton inviteId={id} className="btn btn-primary btn-sm">Publish · from {rupees(startingPrice(plan, inv.occasion))}</UpgradeButton>
+          <p className="min-w-0 flex-1 text-sm text-ink/85">Free invites get a <b>sample</b> with a watermark. Publish with Premium for the full video, without the watermark.</p>
+          <UpgradeButton inviteId={id} className="btn btn-primary btn-sm">Publish · {rupees(plan.price)}</UpgradeButton>
         </div>
       )}
 

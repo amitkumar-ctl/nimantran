@@ -4,7 +4,7 @@
  * register"…), and kept to what the feature really does.
  */
 
-export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'wedding-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation' | 'godh-bharai-invitation' | 'naamkaran-invitation' | 'anniversary-invitation' | 'shradhanjali-invitation';
+export type FeatureSlug = 'video-invitation' | 'animated-wedding-invitation' | 'shagun-register' | 'guests-blessings' | 'engagement-invitation' | 'griha-pravesh-invitation' | 'birthday-invitation' | 'godh-bharai-invitation' | 'naamkaran-invitation' | 'anniversary-invitation' | 'shradhanjali-invitation';
 
 type Feature = {
   /** Short name, for links and breadcrumbs. */
@@ -107,7 +107,7 @@ export const FEATURES: Record<FeatureSlug, Feature> = {
     ],
     closing: 'Know who gave what, and thank everyone properly.',
   },
-  'wedding-blessings': {
+  'guests-blessings': {
     name: 'Guest blessings',
     title: 'Voice & Video Blessings from Your Guests',
     description: 'Collect voice and video blessings from your guests, right from your invite, for a wedding, birthday, griha pravesh, godh bharai or any occasion. Each comes with their name, stays private to you, and is kept in your blessings book to play and save.',

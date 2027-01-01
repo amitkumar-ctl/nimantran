@@ -236,7 +236,7 @@ export const en = {
 
   // ── Footer on free invites ──
   madeWithLove: (site: string) => `Made with love on ${site}`,
-  footerPitch: 'Planning a wedding? Design an invitation website like this one in about 5 minutes.',
+  footerPitch: 'Planning a wedding? Design an invitation website like this one, free, in about 5 minutes.',
   createYourOwn: 'Create your own invite',
   footerFeatures: (designs: string) => `Guest replies · Venue maps · Countdown · UPI gifts · ${designs}+ designs`,
 

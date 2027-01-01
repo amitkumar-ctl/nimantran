@@ -192,7 +192,7 @@ export const bho: GuestDict = {
   kindlyReply: 'किरपा करके जवाब दीं',
 
   madeWithLove: (site) => `${site} पर प्यार से बनावल`,
-  footerPitch: 'बियाह के तइयारी बा? अइसने नेवता, लगभग 5 मिनट में बनाईं।',
+  footerPitch: 'बियाह के तइयारी बा? अइसने नेवता, मुफत में, लगभग 5 मिनट में बनाईं।',
   createYourOwn: 'आपन नेवता बनाईं',
   footerFeatures: (designs) => `मेहमान के जवाब · जगह के नक्सा · उलटी गिनती · UPI सगुन · ${designs}+ डिजाइन`,
 

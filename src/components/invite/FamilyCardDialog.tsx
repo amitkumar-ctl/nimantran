@@ -104,8 +104,8 @@ export function FamilyCardDialog({ invite, family, link, lang, onClose, onSent, 
         </div>
         {sample ? (
           <div className="mt-3">
-            <p className="mb-3 text-center text-sm text-muted">This is how {family}’s card will look. Cards like this, without the stamp, for every family come with the Complete package.</p>
-            <UpgradeButton inviteId={invite.id} minTier={3} className="btn btn-primary w-full">See packages</UpgradeButton>
+            <p className="mb-3 text-center text-sm text-muted">This is how {family}’s card will look. Publish your invite with Premium to send cards like this, without the stamp, to every family.</p>
+            <UpgradeButton inviteId={invite.id} className="btn btn-primary w-full">Publish with Premium · {plan ? rupees(plan.price) : ''}</UpgradeButton>
           </div>
         ) : (
           <>

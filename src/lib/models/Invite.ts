@@ -58,9 +58,7 @@ const inviteSchema = new Schema(
     // Premium (paid once per invite, see lib/payments). The custom link is the
     // short name chosen after paying; `slug` never changes, so links already
     // shared keep working.
-    premium: { type: Boolean, default: false }, // any package paid for (or the old single Premium)
-    gifted: { type: Boolean, default: false }, // Complete given free through FREE_EMAILS (see lib/payments/free-list)
-    tier: { type: Number, default: 0 }, // the package paid for: 1 Basic, 2 Plus, 3 Complete; 0 with premium = the old Premium
+    premium: { type: Boolean, default: false },
     premiumAt: { type: Date, default: null },
     customSlug: { type: String, unique: true, sparse: true },
     // Wedding Gifts Diary: secret part of the link family members use to add gifts

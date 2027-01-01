@@ -192,7 +192,7 @@ export const hi: GuestDict = {
   kindlyReply: 'कृपया उत्तर दें',
 
   madeWithLove: (site) => `${site} पर प्यार से बनाया गया`,
-  footerPitch: 'शादी की तैयारी है? ऐसा ही निमंत्रण, लगभग 5 मिनट में बनाएँ।',
+  footerPitch: 'शादी की तैयारी है? ऐसा ही निमंत्रण, मुफ़्त में, लगभग 5 मिनट में बनाएँ।',
   createYourOwn: 'अपना निमंत्रण बनाएँ',
   footerFeatures: (designs) => `मेहमानों के उत्तर · स्थान के नक्शे · उलटी गिनती · UPI शगुन · ${designs}+ डिज़ाइन`,
 

@@ -57,7 +57,7 @@ export function AlreadyHaveInvite({ invites, occasion, onStartNew, onOtherOccasi
     inv.published && 'The link you shared stops working for guests.',
     inv.rsvpCount > 0 && `${inv.rsvpCount} guest ${inv.rsvpCount === 1 ? 'reply is' : 'replies are'} deleted.`,
     'Shagun records, blessings and family cards for it are deleted.',
-    inv.premium && 'A package was paid for this invite. It does not move to a new invite.',
+    inv.premium && 'Premium was paid for this invite. It does not move to a new invite.',
     inv.customSlug && `Your short link (/${inv.customSlug}) is released.`,
   ].filter(Boolean) as string[];
 

@@ -9,7 +9,6 @@ import { removeBlessing } from '@/lib/blessings';
 import { removeFile } from '@/lib/stored-file';
 import { occasionOf, singleName } from '@/lib/occasions';
 import { error, json, parseBody, requireUser, sentKeysOnly, validId } from '@/lib/api-helpers';
-import { syncFreeList } from '@/lib/payments/free-list';
 import { inviteTag, toInviteData } from '@/lib/invites';
 import { updateInviteSchema } from '@/lib/validation';
 import { canShare } from '@/lib/payments/config';
@@ -24,7 +23,6 @@ async function findOwned(id: string, userId: string) {
 export async function GET(_req: Request, ctx: Ctx) {
   const auth = await requireUser();
   if ('response' in auth) return auth.response;
-  await syncFreeList(auth.userId); // chosen people (FREE_EMAILS) get Complete free
   const invite = await findOwned((await ctx.params).id, auth.userId);
   if (!invite) return error('Invite not found', 404);
   return json({ invite: toInviteData(invite.toObject()) });
@@ -47,7 +45,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
   if ('partner2' in changes && !changes.partner2 && !singleName(occasionOf(invite))) return error('Please fix the highlighted fields', 422, { partner2: 'Name is required' });
   // While payments are on, publishing (making the link work for guests) needs Premium.
   if (changes.published === true && !canShare(invite)) {
-    return error('Choose a package to publish your invite and share it with guests.', 402);
+    return error('Publishing your invite comes with Premium. Upgrade to share it with guests.', 402);
   }
   invite.set(changes);
   await invite.save();

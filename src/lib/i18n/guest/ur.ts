@@ -192,7 +192,7 @@ export const ur: GuestDict = {
   kindlyReply: 'براہ کرم جواب دیں',
 
   madeWithLove: (site) => `${site} پر محبت سے بنایا گیا`,
-  footerPitch: 'شادی کی تیاری ہے؟ ایسا ہی دعوت نامہ تقریباً 5 منٹ میں بنائیں۔',
+  footerPitch: 'شادی کی تیاری ہے؟ ایسا ہی دعوت نامہ مفت، تقریباً 5 منٹ میں بنائیں۔',
   createYourOwn: 'اپنا دعوت نامہ بنائیں',
   footerFeatures: (designs) => `مہمانوں کے جواب · جگہوں کے نقشے · کاؤنٹ ڈاؤن · UPI تحفہ · ${designs}+ ڈیزائن`,
 

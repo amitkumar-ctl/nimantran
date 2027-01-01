@@ -2,7 +2,6 @@ import { namesOf } from '@/lib/occasions';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPublicInvite } from '@/lib/invites';
-import { inviteFeatures } from '@/lib/payments/config';
 import { getTemplate } from '@/lib/themes';
 import { guestTextFor } from '@/lib/i18n/guest';
 import type { LangCode } from '@/lib/templates/languages';
@@ -50,17 +49,15 @@ export async function InvitePageBody({ slug, lang }: { slug: string; lang?: Lang
   // returns a real 404 status. getPublicInvite is cached, so this is fast.
   const invite = await load(slug, lang);
   const couple = namesOf(invite.partner1, invite.partner2);
-  // What its package includes (read per request: the cached invite carries what was paid for).
-  const has = inviteFeatures(invite);
   return (
     <>
       <InviteView
         invite={invite}
         rsvpSlot={<RsvpForm slug={invite.slug} events={invite.events.map((e) => e.name)} />}
-        shagunSlot={has.shagun ? <Shagun upiId={invite.upiId} upiName={invite.upiName} couple={couple} slug={invite.slug} /> : null}
-        blessingsSlot={has.blessings ? <BlessingsOnInvite slug={invite.slug} couple={couple} /> : null}
+        shagunSlot={<Shagun upiId={invite.upiId} upiName={invite.upiName} couple={couple} slug={invite.slug} />}
+        blessingsSlot={<BlessingsOnInvite slug={invite.slug} couple={couple} />}
       />
-      {!has.noBrand && <MadeWith t={guestTextFor(invite, getTemplate(invite.theme))} />}
+      {!invite.premium && <MadeWith t={guestTextFor(invite, getTemplate(invite.theme))} />}
     </>
   );
 }

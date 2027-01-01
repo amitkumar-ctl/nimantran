@@ -7,39 +7,41 @@ import { api, ApiError, queryKeys } from '@/lib/api-client';
 import { CUSTOM_SLUG_RULE, customSlugProblem, sharePath, suggestSlug, tidySlug } from '@/lib/links';
 import type { InviteData } from '@/lib/types';
 import { useEditorStore } from '@/stores/editor-store';
-import { PremiumOffer, useCanShare, useFeatures, usePlan } from './Upgrade';
+import { PremiumOffer, useCanShare, usePlan } from './Upgrade';
 import { PageLink } from '@/components/ui/PageLink';
 
 const noSubscribe = () => () => {};
 const useHost = () => useSyncExternalStore(noSubscribe, () => window.location.host, () => 'getnimantran.com');
 
-/** Editor and Share section: the invite's link, the packages, and (with Plus or Complete) choosing a short link. */
+/** Editor section: the invite's link, the Premium offer, and (once Premium) choosing a short link. */
 export function LinkSection({ invite }: { invite: InviteData }) {
   const plan = usePlan();
   const live = useCanShare(invite); // older free invites are already live
-  const has = useFeatures(invite);
-  if (!has) return null;
-  // The short link comes with this invite's package (or it was made during the launch offer).
-  if (has.customLink) {
+  // Every feature without paying (made during the launch offer): just the short link.
+  if (!invite.premium && invite.perks) {
     return (
       <section data-tour="ed-premium" className="card p-5 sm:p-6">
         <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-maroon-900"><Crown className="h-5 w-5 text-gold" /> Your own link</h2>
-        {!invite.premium && invite.perks && <p className="mt-1 text-sm text-muted">Included free: your invite was made during our launch offer.</p>}
+        <p className="mt-1 text-sm text-muted">{plan?.freeUntil ? 'Free with our launch offer. Invites made before the offer ends keep it free.' : 'Included free: your invite was made during our launch offer.'}</p>
         <CustomLinkForm invite={invite} />
       </section>
     );
   }
-  if (!plan?.enabled) return null; // payments off: nothing to show
+  if (!invite.premium && !plan?.enabled) return null; // payments off: nothing to show
   return (
-    <section data-tour="ed-premium" className="rounded-2xl border-2 border-gold bg-white p-5 shadow-[0_10px_30px_rgba(201,162,75,0.15)] sm:p-6">
+    <section data-tour="ed-premium" className={`p-5 sm:p-6 ${invite.premium ? 'card' : 'rounded-2xl border-2 border-gold bg-white shadow-[0_10px_30px_rgba(201,162,75,0.15)]'}`}>
       <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-maroon-900">
-        <Crown className="h-5 w-5 text-gold" /> {live ? 'Your own short link' : 'Publish your invite'}
+        <Crown className="h-5 w-5 text-gold" /> {invite.premium ? 'Premium' : live ? 'Make it Premium' : 'Publish your invite with Premium'}
       </h2>
-      <p className="mb-4 mt-1 text-sm text-muted">{live
-        ? 'Your invite is live. The Plus and Complete packages add your own short link, remove the Nimantran name and add the shagun register. You pay only the difference.'
-        : 'Right now your invite is a private preview that only you can see. Choose a package to publish it for your guests, with its video invite.'}</p>
-      <PremiumOffer inviteId={invite.id} minTier={live ? 2 : 1} />
-      {!live && <p className="mt-3 text-sm text-muted">Want to see a family card first? <PageLink href={`/dashboard/invites/${invite.id}/cards`} className="font-semibold text-maroon underline underline-offset-2">Make a free sample card</PageLink></p>}
+      {invite.premium ? <CustomLinkForm invite={invite} /> : (
+        <>
+          <p className="mb-4 text-sm text-muted">{live
+            ? 'Your invite is already live. Premium adds your own short link and removes the footer. One payment for your wedding.'
+            : 'Right now your invite is a private preview that only you can see. One payment publishes it for your guests and adds everything below.'}</p>
+          <PremiumOffer inviteId={invite.id} />
+          {!live && <p className="mt-3 text-sm text-muted">Want to see a family card first? <PageLink href={`/dashboard/invites/${invite.id}/cards`} className="font-semibold text-maroon underline underline-offset-2">Make a free sample card</PageLink></p>}
+        </>
+      )}
     </section>
   );
 }

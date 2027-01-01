@@ -10,7 +10,7 @@ import { api, queryKeys } from '@/lib/api-client';
 import { PageLink } from '@/components/ui/PageLink';
 import { QrCodeButton } from '@/components/invite/QrCodeButton';
 import { LinkSection } from '@/components/premium/LinkSection';
-import { startingPrice, UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
+import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
 import { getTemplate } from '@/lib/themes';
 import { langSharePath } from '@/lib/links';
 import { guestLangOf, guestText } from '@/lib/i18n/guest';
@@ -66,7 +66,7 @@ export function ShareHub({ id }: { id: string }) {
           <p className="mt-1 text-ink/80">Your invite is a draft that only you can see. Publish it to get your link, the WhatsApp button and a QR code for printed cards.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {shareable === false ? (
-              <UpgradeButton inviteId={id} className="btn btn-primary">Publish · from {rupees(startingPrice(plan, inv.occasion))}</UpgradeButton>
+              <UpgradeButton inviteId={id} className="btn btn-primary">Publish · {plan ? rupees(plan.price) : ''}</UpgradeButton>
             ) : (
               <button type="button" className="btn btn-primary" disabled={publish.isPending || shareable === undefined} onClick={() => publish.mutate()}>
                 {publish.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />} Publish

@@ -1,7 +1,7 @@
 import type { BlessingData } from './blessings-shared';
 import type { InviteData, InviteSummary, PersonalInviteData, RsvpData, SessionUser, ShagunData, PhotoCrop } from './types';
 import type { InviteContent, PersonalEntry, Theme } from './validation';
-import type { PlanInfo, UpgradeQuote } from './payments/plan';
+import type { PlanInfo } from './payments/plan';
 
 /** Razorpay order details for Checkout (from POST /api/invites/:id/upgrade). */
 export type UpgradeOrder = { keyId: string; orderId: string; amount: number; currency: string; name: string; description: string; prefill: { name: string; email: string } };
@@ -103,8 +103,7 @@ export const api = {
     request<{ family: PersonalInviteData }>(`/api/invites/${id}/personal/${pid}`, { method: 'PATCH', body: JSON.stringify(data) }).then((r) => r.family),
   deletePersonal: (id: string, pid: string) => request<{ ok: true }>(`/api/invites/${id}/personal/${pid}`, { method: 'DELETE' }),
   plan: () => request<PlanInfo>('/api/payments/plan'),
-  upgradeQuote: (id: string) => request<UpgradeQuote>(`/api/invites/${id}/upgrade`),
-  upgrade: (id: string, tier: 1 | 2 | 3) => request<UpgradeOrder>(`/api/invites/${id}/upgrade`, { method: 'POST', body: JSON.stringify({ tier }) }),
+  upgrade: (id: string) => request<UpgradeOrder>(`/api/invites/${id}/upgrade`, { method: 'POST' }),
   verifyPayment: (data: CheckoutSuccess) =>
     request<{ invite: InviteData | null }>('/api/payments/verify', { method: 'POST', body: JSON.stringify(data) }).then((r) => r.invite),
   toWedding: (id: string, weddingDate: string) =>

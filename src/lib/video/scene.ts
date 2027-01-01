@@ -67,8 +67,6 @@ export type VideoInput = {
   page?: VideoPage;
   /** Unpaid: SAMPLE across every frame. */
   sample: boolean;
-  /** No getnimantran.com mark (the Plus and Complete packages). */
-  unbranded?: boolean;
   /** A Shradhanjali: no petals or fireworks, just a quiet diya. */
   calm?: boolean;
   /** A painted design: its picture is the scene, and the words come on a panel beneath it. */
@@ -1077,7 +1075,7 @@ function watermark(g: Ctx, f: VideoFonts) {
   g.save();
   g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, VIDEO_H - 110, VIDEO_W, 110);
   g.font = `600 24px ${f.body}`; g.fillStyle = '#fff'; g.textAlign = 'center';
-  g.fillText('Sample · choose a package for the full video', VIDEO_W / 2, VIDEO_H - 50);
+  g.fillText('Sample · publish with Premium for the full video', VIDEO_W / 2, VIDEO_H - 50);
   g.restore();
 }
 
@@ -1179,7 +1177,7 @@ export function drawVideoFrame(g: Ctx, input: VideoInput, t: number) {
   const total = videoSeconds(input);
   const out = prog(t, total - 0.8, 0.8);
   if (out > 0) { g.fillStyle = withAlpha(input.colors.heroTo, out); g.fillRect(0, 0, VIDEO_W, VIDEO_H); }
-  if (!input.unbranded) brand(g, input.fonts, input.sample);
+  brand(g, input.fonts, input.sample);
   if (input.sample) watermark(g, input.fonts);
   g.restore();
 }

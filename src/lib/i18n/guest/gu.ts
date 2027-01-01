@@ -192,7 +192,7 @@ export const gu: GuestDict = {
   kindlyReply: 'કૃપા કરીને જવાબ આપો',
 
   madeWithLove: (site) => `${site} પર પ્રેમથી બનાવેલું`,
-  footerPitch: 'લગ્નની તૈયારી છે? આવું જ આમંત્રણ, લગભગ 5 મિનિટમાં બનાવો.',
+  footerPitch: 'લગ્નની તૈયારી છે? આવું જ આમંત્રણ, મફત, લગભગ 5 મિનિટમાં બનાવો.',
   createYourOwn: 'આપનું આમંત્રણ બનાવો',
   footerFeatures: (designs) => `મહેમાનોના જવાબ · સ્થળના નકશા · કાઉન્ટડાઉન · UPI ચાંદલો · ${designs}+ ડિઝાઇન`,
 

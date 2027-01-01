@@ -16,12 +16,8 @@ export type LookOccasion = Exclude<Occasion, 'wedding'>;
 /** Occasions about a newly-wed couple (the shagun and blessing lines speak of "the couple" or "the bride and groom"); the rest speak of "the family". */
 export const coupleOccasion = (o: string) => o === 'wedding' || o === 'engagement';
 /** Occasions celebrating one person, so there is one name, not two. */
-/**
- * Occasions an account may have only one invite for. None now: every invite buys its own package,
- * so an account can have as many weddings, engagements, birthdays… as it pays for.
- * (Put an occasion back here to bring the one-per-account rule back for it.)
- */
-export const ONE_PER_ACCOUNT: readonly Occasion[] = [];
+/** Occasions an account has one invite for (change its names, dates and design instead of making another). Every other occasion can have many: each birthday, each puja… */
+export const ONE_PER_ACCOUNT: readonly Occasion[] = ['wedding', 'engagement'];
 export const onePerAccount = (o: Occasion) => ONE_PER_ACCOUNT.includes(o);
 /** "a wedding" / "an engagement", for messages. */
 export const aOccasion = (o: Occasion) => `${/^[aeiou]/.test(OCCASION_INFO[o].noun) ? 'an' : 'a'} ${OCCASION_INFO[o].noun}`;

@@ -4,7 +4,7 @@ import type { Types } from 'mongoose';
 import { Blessing, type BlessingDoc } from './models/Blessing';
 import { Invite } from './models/Invite';
 import { connectDB } from './db';
-import { canShare, inviteFeatures } from './payments/config';
+import { canShare } from './payments/config';
 import { hashKey } from './guest-keys';
 import { BLESSING_MAX_BYTES, BLESSING_TYPES, baseType, blessingPath, type BlessingData, type BlessingKind } from './blessings-shared';
 import { blessingFormSchema } from './validation';
@@ -29,8 +29,8 @@ export const toBlessingData = (b: BlessingDoc & { _id: Types.ObjectId; createdAt
 /** A live invite that accepts guests' blessings, by its public link name. */
 export async function inviteOpenForBlessings(slug: string) {
   await connectDB();
-  const inv = await Invite.findOne({ $or: [{ slug }, { customSlug: slug }], published: true }, { _id: 1, premium: 1, tier: 1, occasion: 1, createdAt: 1, blessingsEnabled: 1 }).lean();
-  return inv && canShare(inv) && inviteFeatures(inv).blessings && inv.blessingsEnabled !== false ? inv : null;
+  const inv = await Invite.findOne({ $or: [{ slug }, { customSlug: slug }], published: true }, { _id: 1, premium: 1, createdAt: 1, blessingsEnabled: 1 }).lean();
+  return inv && canShare(inv) && inv.blessingsEnabled !== false ? inv : null;
 }
 
 /**

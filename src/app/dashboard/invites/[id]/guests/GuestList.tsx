@@ -84,7 +84,7 @@ export function GuestList({ id }: { id: string }) {
       </div>
       {locked && offer && (
         <div className="mb-6 max-w-xl">
-          <PremiumOffer inviteId={id} reason="Publish your invite to download the guest list as a spreadsheet. Everyone’s replies stay visible here." />
+          <PremiumOffer inviteId={id} reason="Downloading the guest list as a spreadsheet comes with Premium. Everyone’s replies stay visible here for free." />
         </div>
       )}
 

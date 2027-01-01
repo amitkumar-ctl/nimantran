@@ -19,6 +19,6 @@ export async function shortLinkTarget(segment: string): Promise<string | null> {
   }
   if (customSlugProblem(name)) return null;
   await connectDB();
-  const hit = await Invite.findOne({ customSlug: name, published: true }, { premium: 1, tier: 1, occasion: 1, createdAt: 1 }).lean();
+  const hit = await Invite.findOne({ customSlug: name, published: true }, { premium: 1, createdAt: 1 }).lean();
   return hit && canShare(hit) ? `/i/${name}` : null;
 }

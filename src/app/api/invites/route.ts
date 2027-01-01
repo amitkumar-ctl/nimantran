@@ -4,7 +4,6 @@ import { Types } from 'mongoose';
 import { Invite } from '@/lib/models/Invite';
 import { Rsvp } from '@/lib/models/Rsvp';
 import { error, json, parseBody, requireUser } from '@/lib/api-helpers';
-import { syncFreeList } from '@/lib/payments/free-list';
 import { makeSlug, toInviteData } from '@/lib/invites';
 import { createInviteSchema } from '@/lib/validation';
 import { aOccasion, occasionEvents, occasionLang, occasionMessage, occasionOf, onePerAccount, singleName } from '@/lib/occasions';
@@ -18,7 +17,6 @@ export async function GET() {
   const auth = await requireUser();
   if ('response' in auth) return auth.response;
 
-  await syncFreeList(auth.userId); // chosen people (FREE_EMAILS) get Complete free
   const invites = await Invite.find({ owner: auth.userId }).sort({ updatedAt: -1 }).lean();
   const ids = invites.map((i) => i._id);
   const counts = new Map<string, number>();
@@ -33,7 +31,6 @@ export async function GET() {
     rsvpCount: counts.get(i._id.toString()) ?? 0,
     rsvpEnabled: i.rsvpEnabled !== false,
     premium: i.premium === true,
-    tier: typeof i.tier === 'number' ? i.tier : 0,
     customSlug: i.customSlug ?? '',
     createdAt: ((i.createdAt as Date | undefined) ?? new Date(0)).toISOString(),
     occasion: occasionOf(i),
@@ -48,8 +45,8 @@ export async function POST(req: Request) {
   const body = await parseBody(req, createInviteSchema);
   if ('response' in body) return body.response;
 
-  // As many invites as you like, of any occasion: each buys its own package to be shared.
-  // (ONE_PER_ACCOUNT can bring back a one-per-account rule; it's empty now.)
+  // One wedding and one engagement invite per account (you change names, dates and design on it);
+  // other occasions (each birthday, each puja…) can have as many as needed.
   // Invites from before occasions existed have none saved: they are weddings.
   const occasion = body.data.occasion;
   if (onePerAccount(occasion)) {
@@ -58,9 +55,8 @@ export async function POST(req: Request) {
       return error(`Your account already has ${aOccasion(occasion)} invite. You can change its names, dates and design anytime. To start a new one, delete that invite first.`, 403);
     }
   }
-  // Drafts (no package yet) are capped, to stop runaway use; invites with a package don't count.
-  if ((await Invite.countDocuments({ owner: auth.userId, premium: { $ne: true }, published: { $ne: true } })) >= MAX_INVITES) {
-    return error(`You have ${MAX_INVITES} invites without a package. Choose a package for one, or delete one you no longer need, to make another.`, 403);
+  if ((await Invite.countDocuments({ owner: auth.userId })) >= MAX_INVITES) {
+    return error(`Your account has ${MAX_INVITES} invites, the most it can hold. Delete one you no longer need to make another.`, 403);
   }
   const { partner1, partner2, weddingDate } = body.data;
   // A design made for another occasion (or a wedding design for a griha pravesh) is swapped for the occasion's first design in that language.
@@ -108,7 +104,5 @@ export async function POST(req: Request) {
       ? occasionEvents(occasion, lang, body.data.eventName || named.event, weddingDate)
       : sample.events.map((e) => ({ ...e, date: shift(e.date), venue: '', note: '' })),
   });
-  await syncFreeList(auth.userId);
-  const fresh = await Invite.findById(invite._id).lean();
-  return json({ invite: toInviteData(fresh ?? invite.toObject()) }, 201);
+  return json({ invite: toInviteData(invite.toObject()) }, 201);
 }

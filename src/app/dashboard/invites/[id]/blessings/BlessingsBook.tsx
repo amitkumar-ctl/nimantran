@@ -3,7 +3,6 @@ import { calmOccasion, namesOf } from '@/lib/occasions';
 
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PremiumOffer, useFeatures } from '@/components/premium/Upgrade';
 import { Compass, Download, Eye, EyeOff, HeartHandshake, Mic, Play, Plus, Star, Trash2, Video, X } from 'lucide-react';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
 import { BLESSINGS_TOUR } from '@/components/tour/tours';
@@ -24,7 +23,6 @@ const fileName = (b: BlessingData) => `${b.name.replace(/[^\p{L}\p{N}]+/gu, '-')
 export function BlessingsBook({ id }: { id: string }) {
   const qc = useQueryClient();
   const invite = useQuery({ queryKey: queryKeys.invite(id), queryFn: () => api.getInvite(id) });
-  const has = useFeatures(invite.data);
   const list = useQuery({ queryKey: queryKeys.blessings(id), queryFn: () => api.listBlessings(id), refetchInterval: 60_000 });
   const [filter, setFilter] = useState<'all' | 'fav'>('all');
   const [recording, setRecording] = useState(false);
@@ -63,11 +61,6 @@ export function BlessingsBook({ id }: { id: string }) {
         </div>
       </div>
 
-      {has && !has.blessings && (
-        <div className="mt-4 max-w-2xl">
-          <PremiumOffer inviteId={id} minTier={3} reason="Guests can record voice and video blessings from your invite with the Complete package." />
-        </div>
-      )}
       {invite.data?.blessingsEnabled === false && (
         <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Guests can’t send {calm ? 'messages' : 'blessings'} right now. Turn on <b>{calm ? 'Let guests send messages of condolence' : 'Let guests send blessings'}</b> in the editor.</p>
       )}
