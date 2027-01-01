@@ -11,8 +11,8 @@ import { useSyncExternalStore } from 'react';
 const noSubscribe = () => () => {};
 
 export function LaunchBanner({ until, label }: { until: string; label: string }) {
-  // On the server (and the first paint) assume it's on; the browser checks the real time.
-  const on = useSyncExternalStore(noSubscribe, () => Date.now() <= new Date(until).getTime(), () => true);
+  // The browser checks the real time (the page is built ahead); nothing shows until it has.
+  const on = useSyncExternalStore(noSubscribe, () => Date.now() <= new Date(until).getTime(), () => false);
   if (!on) return null;
   return (
     <div className="bg-maroon-900 px-4 py-2 text-center text-sm text-cream">

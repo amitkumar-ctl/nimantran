@@ -12,7 +12,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, Compass, Loader2 } from 'lucide-react';
-import { usePlan } from '@/components/premium/Upgrade';
+import { startingPrice, usePlan } from '@/components/premium/Upgrade';
+import { rupees } from '@/lib/payments/plan';
 import { api, ApiError, queryKeys } from '@/lib/api-client';
 import { createInviteSchema, fieldErrors } from '@/lib/validation';
 import { DEFAULT_THEME, getTemplate, searchTemplates, type Theme } from '@/lib/themes';
@@ -434,7 +435,9 @@ function CreateInviteCard({ template, answers, prefill = {} }: { template: Theme
   return (
     <form onSubmit={onSubmit} className="card p-5 sm:p-8" noValidate>
       <h2 className="font-display text-3xl font-semibold text-maroon-900">{calmOccasion(answers.occasion ?? 'wedding') ? 'Name and date' : singleName(answers.occasion ?? 'wedding') ? 'Name and date ✨' : 'Your names and date ✨'}</h2>
-      <p className="mb-6 text-sm text-muted">{calmOccasion(answers.occasion ?? 'wedding') ? 'You can add the venue, the time and a map next.' : 'You can add every function, venue and your UPI shagun next.'}{plan?.enabled ? ' Designing and previewing is free; you pay only when you publish it for guests.' : ''}</p>
+      <p className="mb-6 text-sm text-muted">{calmOccasion(answers.occasion ?? 'wedding') ? 'You can add the venue, the time and a map next.' : 'You can add every function, venue and your UPI shagun next.'}{plan?.enabled ? (calmOccasion(answers.occasion ?? 'wedding')
+        ? ' A prayer meeting invite is free to publish.'
+        : ` Designing and previewing is free. To share it with guests you pick a package, from ${rupees(startingPrice(plan, answers.occasion ?? 'wedding'))} once, video invite included.`) : ''}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         {(singleName(answers.occasion ?? 'wedding') ? ['partner1'] as const : ['partner1', 'partner2'] as const).map((k, i) => (
           <div key={k} data-tour={i === 0 ? 'create-names' : undefined}>

@@ -8,9 +8,11 @@ export type InviteData = InviteContent & {
   published: boolean;
   updatedAt: string;
   createdAt: string;
-  /** Paid for Premium (custom link, no footer, unlimited family cards, guest list download). */
+  /** Paid for a package (or the old single Premium): it can be published. */
   premium: boolean;
-  /** Has every Premium feature (the opening, a short link…): paid, or made during the launch offer. */
+  /** The package paid for: 1 Basic, 2 Plus, 3 Complete (0 = none, or the old Premium). See levelOf. */
+  tier?: number;
+  /** Made before payments began: every feature, free, for good. */
   perks?: boolean;
   /** Premium short name: getnimantran.com/<customSlug>. '' when not chosen. */
   customSlug: string;
@@ -24,7 +26,7 @@ export type InviteData = InviteContent & {
   song: { url: string; name: string; /** Length of the part they chose; it loops in the video. */ seconds: number } | null;
 };
 
-export type InviteSummary = Pick<InviteData, 'id' | 'slug' | 'published' | 'partner1' | 'partner2' | 'weddingDate' | 'theme' | 'updatedAt' | 'rsvpEnabled' | 'premium' | 'customSlug' | 'createdAt' | 'occasion'> & {
+export type InviteSummary = Pick<InviteData, 'id' | 'slug' | 'published' | 'partner1' | 'partner2' | 'weddingDate' | 'theme' | 'updatedAt' | 'rsvpEnabled' | 'premium' | 'tier' | 'customSlug' | 'createdAt' | 'occasion'> & {
   rsvpCount: number;
 };
 

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { error, json, requireUser, validId } from '@/lib/api-helpers';
 import { Invite } from '@/lib/models/Invite';
-import { hasPerks } from '@/lib/payments/config';
+import { inviteFeatures } from '@/lib/payments/config';
 
 /*
  * Helper link for the Wedding Gifts Diary: family members open /gifts/<key> on
@@ -22,7 +22,7 @@ export async function GET(_req: Request, ctx: Ctx) {
   if ('response' in auth) return auth.response;
   const invite = await owned(ctx, auth.userId);
   if (!invite) return error('Invite not found', 404);
-  return json({ key: invite.giftsHelperKey ?? null, allowed: hasPerks(invite) });
+  return json({ key: invite.giftsHelperKey ?? null, allowed: inviteFeatures(invite).shagun });
 }
 
 // POST → turn the link on, or make a new one (the old one stops working)
@@ -31,7 +31,7 @@ export async function POST(_req: Request, ctx: Ctx) {
   if ('response' in auth) return auth.response;
   const invite = await owned(ctx, auth.userId);
   if (!invite) return error('Invite not found', 404);
-  if (!hasPerks(invite)) return error('Helper links come with Premium.', 402);
+  if (!inviteFeatures(invite).shagun) return error('Helper links come with the shagun register, in the Plus and Complete packages.', 402);
   invite.giftsHelperKey = randomBytes(12).toString('base64url');
   await invite.save();
   return json({ key: invite.giftsHelperKey, allowed: true });
@@ -45,5 +45,5 @@ export async function DELETE(_req: Request, ctx: Ctx) {
   if (!invite) return error('Invite not found', 404);
   invite.set('giftsHelperKey', undefined);
   await invite.save();
-  return json({ key: null, allowed: hasPerks(invite) });
+  return json({ key: null, allowed: inviteFeatures(invite).shagun });
 }
