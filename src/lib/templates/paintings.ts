@@ -61,6 +61,23 @@ export const PAINTINGS: Partial<Record<Layout, Painting>> = {
   gele: at('gele', 864, 1152, [0.5, 0.5], 'engagement'),
   tartan: at('tartan', 864, 1152, [0.5, 0.5], 'engagement'),
   riad: at('riad', 864, 1152, [0.5, 0.5], 'engagement'),
+  // Weddings, Muslim and Hindu: wide pictures, shown around the couple.
+  qandeel: at('qandeel', 1600, 900, [0.5, 0.5], 'wedding'),
+  angoothi: at('angoothi', 1600, 900, [0.5, 0.5], 'wedding'),
+  gulshan: at('gulshan', 1600, 900, [0.52, 0.5], 'wedding'),
+  shirini: at('shirini', 1600, 900, [0.5, 0.5], 'wedding'),
+  mubarak: at('mubarak', 1600, 900, [0.5, 0.5], 'wedding'),
+  minar: at('minar', 1600, 900, [0.5, 0.5], 'wedding'),
+  izhaar: at('izhaar', 1600, 900, [0.55, 0.5], 'wedding'),
+  aarsi: at('aarsi', 1600, 900, [0.5, 0.5], 'wedding'),
+  baori: at('baori', 1600, 900, [0.5, 0.5], 'wedding'),
+  rangmahal: at('rangmahal', 1600, 900, [0.48, 0.5], 'wedding'),
+  kinara: at('kinara', 1600, 900, [0.52, 0.5], 'wedding'),
+  saptapadi: at('saptapadi', 1600, 900, [0.46, 0.5], 'wedding'),
+  sindoor: at('sindoor', 1600, 900, [0.5, 0.5], 'wedding'),
+  darbar: at('darbar', 1600, 900, [0.5, 0.5], 'wedding'),
+  dhol: at('dhol', 1600, 900, [0.5, 0.5], 'wedding'),
+  chadar: at('chadar', 1600, 900, [0.5, 0.5], 'wedding'),
 };
 
 export const paintingOf = (layout: Layout): Painting | undefined => PAINTINGS[layout];

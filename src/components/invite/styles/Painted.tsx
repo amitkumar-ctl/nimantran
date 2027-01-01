@@ -5,7 +5,7 @@ import { PartyEvents } from './party';
 import { CardText } from './scenery';
 
 /*
- * Painted designs for the godh bharai and engagements: an illustrated scene, shown as it was
+ * Painted designs for the godh bharai, engagements and weddings: an illustrated scene, shown as it was
  * painted at the top of the invite, and the family's own words on a panel of
  * colour below it, in any language. The video invite uses the same picture.
  */
@@ -92,3 +92,19 @@ export const yuino = painted('yuino');
 export const gele = painted('gele');
 export const tartan = painted('tartan');
 export const riad = painted('riad');
+export const qandeel = painted('qandeel');
+export const angoothi = painted('angoothi');
+export const gulshan = painted('gulshan');
+export const shirini = painted('shirini');
+export const mubarak = painted('mubarak');
+export const minar = painted('minar');
+export const izhaar = painted('izhaar');
+export const aarsi = painted('aarsi');
+export const baori = painted('baori');
+export const rangmahal = painted('rangmahal');
+export const kinara = painted('kinara');
+export const saptapadi = painted('saptapadi');
+export const sindoor = painted('sindoor');
+export const darbar = painted('darbar');
+export const dhol = painted('dhol');
+export const chadar = painted('chadar');
