@@ -33,7 +33,7 @@ const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 
 async function loadInvite(slug: string) {
   await connectDB();
-  const invite = await Invite.findOne({ slug, published: true }, { _id: 1, owner: 1, events: 1, rsvpEnabled: 1, premium: 1, createdAt: 1 }).lean();
+  const invite = await Invite.findOne({ slug, published: true }, { _id: 1, owner: 1, events: 1, rsvpEnabled: 1, premium: 1, tier: 1, occasion: 1, createdAt: 1 }).lean();
   return invite && canShare(invite) ? invite : null; // unpaid invites aren't open to guests
 }
 

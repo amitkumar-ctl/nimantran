@@ -67,8 +67,9 @@ export function videoInput(inv: InviteData, fonts: VideoFonts, photos: Photos, s
  * are ready), and the hidden probes to render once on the page: font samples
  * and the invite itself, off screen, to take its picture. `pageWidth` is the
  * picture's width in pixels: full size for the video, smaller for previews.
+ * `unbranded`: no getnimantran.com mark (the Plus and Complete packages).
  */
-export function useVideoInput(inv: InviteData | undefined, sample: boolean, pageWidth = 720): { input: VideoInput | null; probes: ReactNode } {
+export function useVideoInput(inv: InviteData | undefined, sample: boolean, pageWidth = 720, unbranded = false): { input: VideoInput | null; probes: ReactNode } {
   // Fonts: read the families the page uses, then make sure they're loaded.
   const fontRefs = useRef<Record<keyof VideoFonts, HTMLSpanElement | null>>({ script: null, display: null, body: null, blessing: null, lang: null });
   const [fonts, setFonts] = useState<VideoFonts | null>(null);
@@ -121,7 +122,7 @@ export function useVideoInput(inv: InviteData | undefined, sample: boolean, page
   }, [picturing, inv, pageWidth]);
   // Until the current invite is pictured, keep showing the last picture (so edits don't flash).
   const ready = page !== null;
-  const input = useMemo(() => (inv && fonts && ready ? videoInput(inv, fonts, photos, sample, page.page ?? undefined) : null), [inv, fonts, photos, sample, ready, page]);
+  const input = useMemo(() => (inv && fonts && ready ? { ...videoInput(inv, fonts, photos, sample, page.page ?? undefined), unbranded } : null), [inv, fonts, photos, sample, ready, page, unbranded]);
   const blessingFont = inv ? scriptProps(inv.blessing).className || 'font-display' : 'font-display';
   const langFont = scriptProps(langNative, t?.lang).className || 'font-display';
   const probes = (

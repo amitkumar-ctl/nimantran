@@ -4,8 +4,8 @@
  * The row under the dashboard header on an invite's pages: which invite this
  * is, a menu to jump to another one (on the same tab: Guests stays Guests),
  * all invites, and a new invite. While making a new invite (the invite tabs
- * are hidden then), it says so and leads back to all invites. An account can have one wedding and one
- * engagement invite, and any number for other occasions (a birthday, a puja…).
+ * are hidden then), it says so and leads back to all invites. An account can have any number of invites,
+ * of any occasion (each with its own package).
  */
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';

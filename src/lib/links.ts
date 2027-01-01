@@ -7,7 +7,7 @@ const RESERVED = new Set([
   'pricing', 'premium', 'gifts', 'diary', 'blessings', 'aashirwad', 'refund-policy', 'refunds', 'wedding-invitation-wording', 'engagement-invitation', 'griha-pravesh-invitation', 'birthday-invitation', 'godh-bharai-invitation', 'naamkaran-invitation', 'anniversary-invitation', 'shradhanjali-invitation', 'blog', 'about', 'admin', 'account',
   'settings', 'billing', 'payments', 'checkout', 'sitemap', 'robots', 'icon', 'apple-icon', 'brand', 'static', 'assets',
   'favicon', 'opengraph-image', 'nimantran', 'getnimantran', 'www', 'mail', 'app', 'invite', 'invites', 'wedding', 'weds',
-  'video-invitation', 'animated-wedding-invitation', 'shagun-register', 'wedding-blessings',
+  'video-invitation', 'animated-wedding-invitation', 'shagun-register', 'guests-blessings',
 ]);
 
 export const CUSTOM_SLUG_RULE = 'Use 3–40 small letters, numbers and single hyphens, like amit-nikita.';

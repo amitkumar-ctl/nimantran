@@ -3,7 +3,7 @@ import { ownedInviteId, toPersonal } from '@/lib/personal';
 import { PersonalInvite } from '@/lib/models/PersonalInvite';
 import { personalAddSchema } from '@/lib/validation';
 import { Invite } from '@/lib/models/Invite';
-import { hasPerks } from '@/lib/payments/config';
+import { inviteFeatures } from '@/lib/payments/config';
 import { FREE_FAMILY_CARDS } from '@/lib/payments/plan';
 
 type Ctx = RouteContext<'/api/invites/[id]/personal'>;
@@ -33,10 +33,10 @@ export async function POST(req: Request, ctx: Ctx) {
   const seen = new Set(existing.map((e) => e.name.toLowerCase()));
   const fresh = body.data.entries.filter((e) => !seen.has(e.name.toLowerCase()) && seen.add(e.name.toLowerCase()));
   // Free invites get a few family cards; Premium is unlimited.
-  if (fresh.length && existing.length + fresh.length > FREE_FAMILY_CARDS && !hasPerks((await Invite.findById(inviteId, { premium: 1, createdAt: 1 }).lean()) ?? {})) {
+  if (fresh.length && existing.length + fresh.length > FREE_FAMILY_CARDS && !inviteFeatures((await Invite.findById(inviteId, { premium: 1, tier: 1, occasion: 1, createdAt: 1 }).lean()) ?? {}).cards) {
     const left = Math.max(0, FREE_FAMILY_CARDS - existing.length);
     return error(
-      left ? `Free invites include ${FREE_FAMILY_CARDS} family cards, so you can add ${left} more. Upgrade to Premium for unlimited cards.` : `You've used all ${FREE_FAMILY_CARDS} free family cards. Upgrade to Premium for unlimited cards.`,
+      left ? `You can add ${left} more sample family card${left === 1 ? '' : 's'}. Cards for every family come with the Complete package.` : `You've used your free family card${FREE_FAMILY_CARDS === 1 ? '' : 's'}. Cards for every family come with the Complete package.`,
       402,
     );
   }

@@ -45,7 +45,7 @@ export function VideoFeatureCard({ inv, from }: { inv: InviteData; from: 'invite
           <PageLink href={href} className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-gold-200 to-gold px-5 py-2.5 font-semibold text-maroon-900 shadow-lg transition hover:brightness-105">
             <Clapperboard className="h-4 w-4" /> {started ? 'Open your video invite' : 'Make your video invite'}
           </PageLink>
-          {shareable === false && <p className="mt-2 text-xs text-cream/60">Free invites get a sample with a watermark; Premium gets the full video.</p>}
+          {shareable === false && <p className="mt-2 text-xs text-cream/60">Until you choose a package you get a sample with a watermark; every package includes the full video.</p>}
         </div>
       </div>
       {probes}
