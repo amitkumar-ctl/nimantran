@@ -192,7 +192,7 @@ export const mr: GuestDict = {
   kindlyReply: 'कृपया कळवा',
 
   madeWithLove: (site) => `${site} वर प्रेमाने बनवलेले`,
-  footerPitch: 'लग्नाची तयारी सुरू आहे? असेच निमंत्रण, विनामूल्य, साधारण 5 मिनिटांत बनवा.',
+  footerPitch: 'लग्नाची तयारी सुरू आहे? असेच निमंत्रण, साधारण 5 मिनिटांत बनवा.',
   createYourOwn: 'आपले निमंत्रण बनवा',
   footerFeatures: (designs) => `पाहुण्यांची उत्तरे · ठिकाणांचे नकाशे · काउंटडाउन · UPI आहेर · ${designs}+ डिझाइन`,
 

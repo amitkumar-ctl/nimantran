@@ -34,7 +34,7 @@ export function HelperLinkPanel({ inviteId, couple }: { inviteId: string; couple
           <button type="button" className="btn btn-primary btn-sm max-sm:w-full" disabled={make.isPending} onClick={() => make.mutate()}>{make.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Create helper link</button>
         ) : null}
       </div>
-      {!data.allowed && open && <div className="mt-3"><PremiumOffer inviteId={inviteId} compact reason="Helper links come with Premium." /></div>}
+      {!data.allowed && open && <div className="mt-3"><PremiumOffer inviteId={inviteId} compact minTier={2} reason="Helper links come with the shagun register." /></div>}
       {data.key && (
         <div className="mt-3 rounded-xl bg-cream p-3">
           <p className="truncate text-sm font-semibold">{link}</p>

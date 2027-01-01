@@ -4,6 +4,7 @@ import { calmOccasion, namesOf, OCCASION_INFO } from '@/lib/occasions';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { PremiumOffer, useFeatures } from '@/components/premium/Upgrade';
 import Link from 'next/link';
 import { BookHeart, Check, ChevronDown, Compass, Download, Loader2, Pencil, Plus, Printer, Search, Trash2, X } from 'lucide-react';
 import { GuidedTour, TourButton } from '@/components/tour/GuidedTour';
@@ -43,6 +44,7 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'nume
 export function ShagunBook({ id }: { id: string }) {
   const params = useSearchParams();
   const invite = useQuery({ queryKey: queryKeys.invite(id), queryFn: () => api.getInvite(id) });
+  const has = useFeatures(invite.data);
   const shagun = useQuery({ queryKey: queryKeys.shagun(id), queryFn: () => api.listShagun(id), refetchInterval: 60_000 });
   const rsvps = useQuery({ queryKey: queryKeys.rsvps(id), queryFn: () => api.listRsvps(id) });
   const [q, setQ] = useState('');
@@ -92,6 +94,11 @@ export function ShagunBook({ id }: { id: string }) {
             <button type="button" data-tour="sr-add" className="btn btn-primary btn-sm" onClick={() => setForm({})}><Plus className="h-4 w-4" /> Add shagun</button>
           </div>
         </div>
+        {has && !has.shagun && (
+          <div className="mt-4 max-w-2xl">
+            <PremiumOffer inviteId={id} minTier={2} reason="Guests can send shagun from your invite, and helpers can add envelopes, with the Plus and Complete packages." />
+          </div>
+        )}
 
         {form && (
           <EntryForm key={form.entry?.id ?? `new-${form.name ?? ''}`} inviteId={id} entry={form.entry} initialName={form.name} initialRsvp={form.rsvpId ?? null}

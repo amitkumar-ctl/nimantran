@@ -28,7 +28,7 @@ import { LinkSection } from '@/components/premium/LinkSection';
 import { calmOccasion, OCCASION_INFO, occasionLang, occasionOf, OCCASIONS, singleName, namesOf } from '@/lib/occasions';
 import type { LangCode } from '@/lib/templates/languages';
 import { BlessingsOnInvite } from '@/components/blessings/BlessingsOnInvite';
-import { UpgradeButton, useCanShare, usePlan } from '@/components/premium/Upgrade';
+import { startingPrice, UpgradeButton, useCanShare, useFeatures, usePlan } from '@/components/premium/Upgrade';
 import { rupees } from '@/lib/payments/plan';
 
 /** Just the editable fields (drops id, slug, published, updatedAt). */
@@ -177,10 +177,10 @@ function EditorTopBar({ draft, dirty, saving, onSave, onDone, saveError, toVideo
             {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save
           </button>
           {!draft.published && shareable === false ? (
-            // Unpaid: publishing is what Premium buys. Pays, then saves and publishes.
+            // Unpaid: publishing is what a package buys. Pays, then saves and publishes.
             <span data-tour="ed-publish" className="inline-flex">
               <UpgradeButton inviteId={draft.id} className="btn btn-primary btn-sm" onPaid={() => onSave({ published: true })}>
-                Publish · {plan ? rupees(plan.price) : ''}
+                Publish · from {rupees(startingPrice(plan, draft.occasion))}
               </UpgradeButton>
             </span>
           ) : !draft.published ? (
@@ -250,7 +250,7 @@ function AnimationFields() {
         <input type="checkbox" className="mt-0.5 h-5 w-5 flex-none accent-maroon" checked={draft.animated !== false} onChange={(e) => update({ animated: e.target.checked })} />
         <span>
           <span className="block font-semibold text-ink">Animated opening</span>
-          <span className="block text-sm text-muted">{draft.premium ? 'Guests see it when they open your link.' : 'Guests see it once your invite is published with Premium.'} Open your live invite to watch it.</span>
+          <span className="block text-sm text-muted">{draft.premium ? 'Guests see it when they open your link.' : 'Guests see it once your invite is published.'} Open your live invite to watch it.</span>
         </span>
       </label>
       <div>
@@ -298,8 +298,8 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
 
   return (
     <div className="space-y-5">
-      {/* Unpaid: the "publish with Premium" offer. (Premium's short link is on the Share page.) */}
-      {!draft.premium && <LinkSection invite={draft} />}
+      {/* The packages, or (with Plus or Complete) the short link. */}
+      <LinkSection invite={draft} />
 
       <Section title={occasionOf(draft) === 'griha-pravesh' ? 'The hosts' : occasionOf(draft) === 'birthday' ? 'Whose birthday' : occasionOf(draft) === 'naamkaran' ? 'The baby' : occasionOf(draft) === 'shradhanjali' ? 'In memory of' : 'The couple'} tour="ed-couple">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -356,7 +356,7 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
 
       {/* A Shradhanjali opens calmly, with no animation or music. */}
       {!calmOccasion(occasionOf(draft)) && (
-        <Section title="Animation & music" tour="ed-animation" hint="Premium: guests open your invite with a short animation and falling petals, and your song if you add one (they can pause it). The same song plays in your video invite.">
+        <Section title="Animation & music" tour="ed-animation" hint="Once published: guests open your invite with a short animation and falling petals, and your song if you add one (they can pause it). The same song plays in your video invite.">
           <AnimationFields />
         </Section>
       )}
@@ -477,18 +477,19 @@ function EditorForm({ errors }: { errors: Record<string, string> }) {
 function PreviewFooter({ invite }: { invite: InviteData }) {
   const plan = usePlan();
   const shareable = useCanShare(invite);
-  if (!plan?.enabled || invite.premium) return null;
+  const has = useFeatures(invite);
+  if (!plan?.enabled || !has || has.noBrand) return null;
   return (
     <div className="bg-maroon-900 px-5 py-6 text-center text-cream">
       {shareable ? (
         <>
           <p className="font-display text-lg text-gold-200">“Made with love on Nimantran”</p>
-          <p className="mt-1 text-xs text-cream/75">Guests see this footer on free invites. Premium removes it.</p>
+          <p className="mt-1 text-xs text-cream/75">Guests see this footer. The Plus and Complete packages remove it.</p>
         </>
       ) : (
         <>
           <p className="font-display text-lg text-gold-200">Preview: only you can see this</p>
-          <p className="mx-auto mt-1 max-w-[260px] text-xs text-cream/75">Guests can open your invite once you publish it with Premium ({rupees(plan.price)}, once for your wedding).</p>
+          <p className="mx-auto mt-1 max-w-[260px] text-xs text-cream/75">Guests can open your invite once you choose a package (from {rupees(startingPrice(plan, invite.occasion))}, once for this invite).</p>
         </>
       )}
     </div>

@@ -51,6 +51,8 @@ export function TemplateBrowser(props: Props) {
 
   // Colourways of the same look share one card (with colour dots).
   const looks = useMemo(() => groupLooks(results), [results]);
+  // A design counts once, however many languages and traditions it comes in.
+  const [designCount, colourCount] = useMemo(() => [new Set(results.map((t) => t.layout)).size, new Set(results.map((t) => `${t.layout}:${t.id.split('-').pop()}`)).size], [results]);
 
   // "Show more" count resets whenever the search changes (no effect needed).
   const key = `${deferredQuery}|${occasion}|${JSON.stringify(filters)}`;
@@ -152,7 +154,7 @@ export function TemplateBrowser(props: Props) {
 
       <p className="mt-4 mb-3 text-sm text-muted" aria-live="polite">
         {results.length
-          ? <>{looks.length.toLocaleString('en-IN')} look{looks.length === 1 ? '' : 's'}{results.length > looks.length && <> in {results.length.toLocaleString('en-IN')} colourways</>}</>
+          ? <>{designCount} design{designCount === 1 ? '' : 's'}{colourCount > designCount && <>, {colourCount} colour options</>}</>
           : 'No designs match.'}
         {filters.culture && <> for {(props.mode === 'pick' && props.cultureLabel) || getCulture(filters.culture)?.name} {occasion === 'wedding' || occasion === 'engagement' ? 'weddings' : 'families'}</>}
         {filters.lang && <> in {LANGUAGES.find((l) => l.code === filters.lang)?.name}</>}

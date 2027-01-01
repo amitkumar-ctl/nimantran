@@ -192,7 +192,7 @@ export const pa: GuestDict = {
   kindlyReply: 'ਕਿਰਪਾ ਕਰਕੇ ਜਵਾਬ ਦਿਓ',
 
   madeWithLove: (site) => `${site} ’ਤੇ ਪਿਆਰ ਨਾਲ ਬਣਾਇਆ`,
-  footerPitch: 'ਵਿਆਹ ਦੀ ਤਿਆਰੀ ਹੈ? ਅਜਿਹਾ ਸੱਦਾ, ਮੁਫ਼ਤ, ਲਗਭਗ 5 ਮਿੰਟਾਂ ਵਿੱਚ ਬਣਾਓ।',
+  footerPitch: 'ਵਿਆਹ ਦੀ ਤਿਆਰੀ ਹੈ? ਅਜਿਹਾ ਸੱਦਾ, ਲਗਭਗ 5 ਮਿੰਟਾਂ ਵਿੱਚ ਬਣਾਓ।',
   createYourOwn: 'ਆਪਣਾ ਸੱਦਾ ਬਣਾਓ',
   footerFeatures: (designs) => `ਮਹਿਮਾਨਾਂ ਦੇ ਜਵਾਬ · ਥਾਵਾਂ ਦੇ ਨਕਸ਼ੇ · ਕਾਊਂਟਡਾਊਨ · UPI ਸ਼ਗਨ · ${designs}+ ਡਿਜ਼ਾਈਨ`,
 
