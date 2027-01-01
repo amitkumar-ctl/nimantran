@@ -18,7 +18,7 @@ export function OccasionDeck({ cards }: { cards: { label: string; card: React.Re
   }, [n]);
 
   return (
-    <div className="relative flex h-[min(400px,46dvh)] w-full items-center justify-center" aria-hidden="true">
+    <div className="relative flex h-[min(400px,40dvh)] w-full items-center justify-center" aria-hidden="true">
       {cards.map((c, i) => {
         // Where this card is relative to the one in front: -1 left, 0 front, 1 right, anything else waits behind.
         let d = (i - at + n) % n;
@@ -28,7 +28,7 @@ export function OccasionDeck({ cards }: { cards: { label: string; card: React.Re
           : d === 1 ? 'z-10 translate-x-[62%] translate-y-6 rotate-[9deg] opacity-100'
           : 'z-0 translate-y-6 scale-90 opacity-0';
         return (
-          <figure key={c.label} className={`absolute w-[min(220px,27dvh)] transition-all duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none ${place}`}>
+          <figure key={c.label} className={`absolute w-[min(220px,23dvh)] transition-all duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none ${place}`}>
             <div className="relative overflow-hidden rounded-2xl bg-cream shadow-[0_24px_50px_-12px_rgba(0,0,0,.55)] ring-1 ring-white/15">
               {c.card}
               <figcaption className="absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded-full bg-maroon-900/85 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-gold-200 backdrop-blur-sm">{c.label}</figcaption>
