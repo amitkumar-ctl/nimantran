@@ -78,6 +78,21 @@ export const PAINTINGS: Partial<Record<Layout, Painting>> = {
   darbar: at('darbar', 1600, 900, [0.5, 0.5], 'wedding'),
   dhol: at('dhol', 1600, 900, [0.5, 0.5], 'wedding'),
   chadar: at('chadar', 1600, 900, [0.5, 0.5], 'wedding'),
+  chapel: at('chapel', 1600, 900, [0.5, 0.5], 'wedding'),
+  confetti: at('confetti', 1600, 900, [0.55, 0.5], 'wedding'),
+  altar: at('altar', 1600, 900, [0.48, 0.5], 'wedding'),
+  bower: at('bower', 1600, 900, [0.52, 0.5], 'wedding'),
+  aisle: at('aisle', 1600, 900, [0.5, 0.5], 'wedding'),
+  // Griha pravesh.
+  dehleez: at('dehleez', 1536, 1024, [0.3, 0.5], 'griha-pravesh'),
+  roshni: at('roshni', 1665, 945, [0.66, 0.5], 'griha-pravesh'),
+  deepmala: at('deepmala', 1672, 941, [0.65, 0.5], 'griha-pravesh'),
+  nivas: at('nivas', 1536, 1024, [0.7, 0.5], 'griha-pravesh'),
+  // Birthdays.
+  selfie: at('selfie', 1600, 900, [0.48, 0.5], 'birthday'),
+  tortai: at('tortai', 1600, 900, [0.5, 0.5], 'birthday'),
+  pehla: at('pehla', 1600, 900, [0.5, 0.5], 'birthday'),
+  mombatti: at('mombatti', 1600, 900, [0.5, 0.5], 'birthday'),
 };
 
 export const paintingOf = (layout: Layout): Painting | undefined => PAINTINGS[layout];

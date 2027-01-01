@@ -517,6 +517,136 @@ export const STYLES: StyleInfo[] = [
     ],
   },
   {
+    id: 'chapel', name: 'Chapel', tagline: 'Vows before the altar, under stained glass',
+    description: 'The couple take their vows before the altar of a stone chapel, the priest between them, stained glass and candles behind, bridesmaids and groomsmen on either side and family in the flowered pews.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Christian weddings, painted',
+    words: ['wedding', 'couple', 'illustrated', 'cartoon', 'painted', 'video', 'church', 'chapel', 'vows', 'stained glass', 'christian', 'white gown', 'tuxedo', 'catholic'],
+    cultures: ['christian', 'kerala-christian', 'goan', 'modern'],
+    palettes: [
+      pal('ivory', 'Chapel', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f8f4ee', heroVia: '#f8f4ee', heroTo: '#f8f4ee', heroText: '#2a2420', accent: '#7a5a3a', primary: '#7a5a3a', heading: '#2a2420', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#e8dcc8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'confetti', name: 'Confetti', tagline: 'Just married, out through the church doors',
+    description: 'The couple burst out of the church doors hand in hand, her bouquet held high, petals and bubbles in the air, bridesmaids, groomsmen and children cheering on the steps.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Christian weddings, painted',
+    words: ['wedding', 'couple', 'illustrated', 'cartoon', 'painted', 'video', 'church', 'just married', 'confetti', 'petals', 'bouquet', 'christian', 'white gown', 'celebration'],
+    cultures: ['christian', 'kerala-christian', 'goan', 'modern'],
+    palettes: [
+      pal('ivory', 'Confetti', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fcf4f2', heroVia: '#fcf4f2', heroTo: '#fcf4f2', heroText: '#2a2030', accent: '#b0607a', primary: '#b0607a', heading: '#2a2030', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f4ccd8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'altar', name: 'Altar', tagline: 'A ring slipped on at the altar',
+    description: 'He slips the ring on her finger at the altar, she in a lace gown and tiara, he in a wine velvet jacket, the priest smiling behind and the family clapping by the pews.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Christian weddings, painted',
+    words: ['wedding', 'couple', 'illustrated', 'cartoon', 'painted', 'video', 'church', 'ring', 'altar', 'christian', 'wine', 'velvet', 'tiara', 'lace'],
+    cultures: ['christian', 'kerala-christian', 'goan', 'modern'],
+    palettes: [
+      pal('ivory', 'Altar', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fbf2f2', heroVia: '#fbf2f2', heroTo: '#fbf2f2', heroText: '#3a1420', accent: '#8a1a3a', primary: '#8a1a3a', heading: '#3a1420', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f0c8d0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'bower', name: 'Bower', tagline: 'Hand in hand under a rose arch in church',
+    description: 'The couple hold hands beneath a great arch of roses and wisteria inside a stone church, garlands round every pillar, the priest, bridesmaids in lilac and the family in the pews.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Christian weddings, painted',
+    words: ['wedding', 'couple', 'illustrated', 'cartoon', 'painted', 'video', 'church', 'rose arch', 'wisteria', 'flowers', 'christian', 'green velvet', 'lilac', 'pastel'],
+    cultures: ['christian', 'kerala-christian', 'goan', 'modern'],
+    palettes: [
+      pal('ivory', 'Bower', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f6f4f8', heroVia: '#f6f4f8', heroTo: '#f6f4f8', heroText: '#2a2438', accent: '#5a4a8a', primary: '#5a4a8a', heading: '#2a2438', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#dcd4ec', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'aisle', name: 'The Aisle', tagline: 'A kiss on the petal-strewn aisle',
+    description: 'The couple share a kiss on a petal-strewn aisle under an arch of pink roses, lanterns along the pews, a photographer kneeling and every guest filming the moment.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Christian weddings, painted',
+    words: ['wedding', 'couple', 'illustrated', 'cartoon', 'painted', 'video', 'church', 'kiss', 'aisle', 'roses', 'christian', 'navy velvet', 'pink', 'photographer'],
+    cultures: ['christian', 'kerala-christian', 'goan', 'modern'],
+    palettes: [
+      pal('ivory', 'The Aisle', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fcf2f4', heroVia: '#fcf2f4', heroTo: '#fcf2f4', heroText: '#2a1e30', accent: '#2a3a8a', primary: '#2a3a8a', heading: '#2a1e30', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f0ccd8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'dehleez', name: 'Dehleez', tagline: 'The family steps in over the threshold', occasion: 'griha-pravesh',
+    description: 'The family walk in through a doorway hung with marigolds and mango leaves, a brass kalash with coconut, diyas and a kumkum thali in front and a Griha Pravesh sign beside the door.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Griha pravesh, painted',
+    words: ['griha pravesh', 'housewarming', 'new home', 'illustrated', 'painted', 'video', 'threshold', 'family', 'kalash', 'marigold', 'toran', 'diya', 'new home', 'housewarming'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('ivory', 'Dehleez', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fdf4ea', heroVia: '#fdf4ea', heroTo: '#fdf4ea', heroText: '#4a1a10', accent: '#a8321e', primary: '#a8321e', heading: '#4a1a10', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f6d0b0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'roshni', name: 'Roshni', tagline: 'A new home lit up for the evening', occasion: 'griha-pravesh',
+    description: 'A new house glowing with fairy lights and marigold strings at dusk, a Welcome to our new home sign, a brass kalash on a flower rangoli and lanterns along the drive.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Griha pravesh, painted',
+    words: ['griha pravesh', 'housewarming', 'new home', 'illustrated', 'painted', 'video', 'house', 'lights', 'evening', 'marigold', 'kalash', 'rangoli', 'welcome', 'housewarming', 'modern'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('ivory', 'Roshni', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fdf3e6', heroVia: '#fdf3e6', heroTo: '#fdf3e6', heroText: '#3a1e10', accent: '#b0602a', primary: '#b0602a', heading: '#3a1e10', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f6d0b0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'deepmala', name: 'Deepmala', tagline: 'Diyas and a red carpet to the door', occasion: 'griha-pravesh',
+    description: 'A lit new home at night, marigold strings on every pillar, a red carpet to the door, a kalash with coconut beside a brass lamp and a ring of diyas on the rangoli.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Griha pravesh, painted',
+    words: ['griha pravesh', 'housewarming', 'new home', 'illustrated', 'painted', 'video', 'house', 'night', 'diyas', 'red carpet', 'kalash', 'marigold', 'lamp', 'housewarming'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('ivory', 'Deepmala', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fdf1e8', heroVia: '#fdf1e8', heroTo: '#fdf1e8', heroText: '#4a1410', accent: '#a8321e', primary: '#a8321e', heading: '#4a1410', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f6ccb0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'nivas', name: 'Nivas', tagline: 'Diyas up the steps of a new home', occasion: 'griha-pravesh',
+    description: 'A modern new home at dusk, fairy lights down the walls, diyas on every step, a flower rangoli with a diya at the door and a glowing Om panel by the gate.',
+    category: 'Traditional', nameStyle: 'script', bestFor: 'Griha pravesh, painted',
+    words: ['griha pravesh', 'housewarming', 'new home', 'illustrated', 'painted', 'video', 'house', 'dusk', 'diyas', 'steps', 'rangoli', 'om', 'modern', 'housewarming'],
+    cultures: ['hindu', 'bhojpuri', 'rajasthani', 'gujarati', 'marathi', 'bengali', 'assamese', 'odia', 'tamil', 'telugu', 'kannada', 'malayali', 'southern', 'jain', 'modern'],
+    palettes: [
+      pal('ivory', 'Nivas', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fdf4e6', heroVia: '#fdf4e6', heroTo: '#fdf4e6', heroText: '#3a2010', accent: '#b07a1a', primary: '#b07a1a', heading: '#3a2010', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f6dca8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'selfie', name: 'Selfie', tagline: 'A family selfie with the birthday cake', occasion: 'birthday',
+    description: 'The whole family squeezes in for a selfie on a carved sofa under a glowing Happy Birthday sign, a slice of cake on the way, balloons and flowers all round and the guests clapping.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Birthdays, painted',
+    words: ['birthday', 'janamdin', 'illustrated', 'cartoon', 'painted', 'video', 'selfie', 'family', 'cake', 'balloons', 'adult', 'grown up', 'pink', 'gold'],
+    cultures: '*',
+    palettes: [
+      pal('ivory', 'Selfie', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fcf3ee', heroVia: '#fcf3ee', heroTo: '#fcf3ee', heroText: '#3a1a20', accent: '#b0506a', primary: '#b0506a', heading: '#3a1a20', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f4ccd8', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'tortai', name: 'Cake Cutting', tagline: 'Cutting a tall cake with the whole family', occasion: 'birthday',
+    description: 'The birthday boy cuts a three-tier cake under a golden Happy Birthday sign, his wife, parents and children clapping round him, balloons, roses and brass lamps on every side.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Birthdays, painted',
+    words: ['birthday', 'janamdin', 'illustrated', 'cartoon', 'painted', 'video', 'cake cutting', 'family', 'cake', 'balloons', 'adult', '30th', '40th', '50th', 'gold'],
+    cultures: '*',
+    palettes: [
+      pal('ivory', 'Cake Cutting', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fcf4ea', heroVia: '#fcf4ea', heroTo: '#fcf4ea', heroText: '#3a2014', accent: '#a8603a', primary: '#a8603a', heading: '#3a2014', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f6d4bc', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'pehla', name: 'Pehla Janamdin', tagline: 'For a first birthday: a baby with the cake', occasion: 'birthday',
+    description: 'Made for a first birthday: the baby in a little crown cuts the cake with mummy and papa under a Happy 1st Birthday sign, with teddy bears, clouds, stars and a glowing 1.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'First birthdays, painted',
+    words: ['birthday', 'janamdin', 'illustrated', 'cartoon', 'painted', 'video', 'first birthday', '1st birthday', 'pehla janamdin', 'baby', 'teddy', 'cake', 'blue', 'pastel'],
+    cultures: '*',
+    palettes: [
+      pal('ivory', 'Pehla Janamdin', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#f2f6fb', heroVia: '#f2f6fb', heroTo: '#f2f6fb', heroText: '#1e2a40', accent: '#3a5a9a', primary: '#3a5a9a', heading: '#1e2a40', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#cfdcf0', deep: '#1a0e0a' }),
+    ],
+  },
+  {
+    id: 'mombatti', name: 'Mombatti', tagline: 'Blowing out the candles, the family around', occasion: 'birthday',
+    description: 'The birthday child blows out the candles on a rainbow cake in a party hat, mummy, papa, grandparents and cousins cheering round the table under a Happy Birthday sign and balloons.',
+    category: 'Pastel & modern', nameStyle: 'script', bestFor: 'Birthdays, painted',
+    words: ['birthday', 'janamdin', 'illustrated', 'cartoon', 'painted', 'video', 'candles', 'kids', 'child', 'cake', 'party hat', 'balloons', 'colourful', 'family'],
+    cultures: '*',
+    palettes: [
+      pal('ivory', 'Mombatti', 'Ivory & gold', false, ['light', 'painted'], { heroFrom: '#fcf3ea', heroVia: '#fcf3ea', heroTo: '#fcf3ea', heroText: '#3a1e14', accent: '#c0503a', primary: '#c0503a', heading: '#3a1e14', surface: '#fffcf8', chip: 'rgba(42,26,20,.06)', alt: '#f6d0bc', deep: '#1a0e0a' }),
+    ],
+  },
+  {
     id: 'banarasi', name: 'Banarasi', tagline: 'Gold brocade woven on silk',
     description: 'Silk from a Banaras loom. A soft sheen moves across it and gold brocade weaves itself row by row, between woven zari borders. Your names shine in gold like zari thread, and each function sits on a panel with zari edges.',
     category: 'Traditional', nameStyle: 'script', bestFor: 'Banaras, North Indian and traditional weddings, and sari lovers',
@@ -1723,8 +1853,8 @@ export const getStyle = (id: string) => STYLE_BY_ID.get(id as StyleLayout);
 /** Godh bharai looks with a frame for the family's photo: one card per colour in lists, not one per tradition too. */
 export const PHOTO_FRAME_LOOKS: ReadonlySet<string> = new Set(['kangan', 'chanda', 'kumbh', 'rangoli', 'jhulna', 'paalna', 'mor', 'kamal', 'thali', 'kolam', 'mehndi', 'gubbara', 'padchinh', 'ghantika', 'jharokha', 'phoolmala', 'peepal', 'sonera', 'chhatri', 'gulabi']);
 export const RETIRED_LOOKS: ReadonlySet<string> = new Set(['seemant', 'mamta', 'hamsafar', 'choodi', 'jhoola', 'lori', 'saath', 'ishq', 'phere', 'wisteria', 'darshan']);
-/** Wedding looks not offered for engagements (they show a wedding ceremony: pheras, sindoor, nikah). */
-export const NOT_FOR_ENGAGEMENT: ReadonlySet<string> = new Set(['darshan', 'saath', 'ishq', 'phere', 'mubarak', 'minar', 'aarsi', 'saptapadi', 'sindoor']);
+/** Wedding looks not offered for engagements (they show a wedding ceremony: pheras, sindoor, nikah, church vows). */
+export const NOT_FOR_ENGAGEMENT: ReadonlySet<string> = new Set(['darshan', 'saath', 'ishq', 'phere', 'mubarak', 'minar', 'aarsi', 'saptapadi', 'sindoor', 'chapel', 'confetti', 'altar', 'bower', 'aisle']);
 
 export const LAYOUTS: { id: Layout; name: string }[] = [
   { id: 'classic', name: 'Classic crest' },
@@ -1752,7 +1882,7 @@ const PLACEHOLDER: Record<StyleLayout, { ornament: Ornament; frame: Frame }> = {
   sweethome: { ornament: 'leaves', frame: 'single' }, genda: { ornament: 'marigold', frame: 'single' }, vandana: { ornament: 'marigold', frame: 'single' }, katha: { ornament: 'kalash', frame: 'arch' },
   seemant: { ornament: 'leaves', frame: 'single' }, mamta: { ornament: 'leaves', frame: 'single' }, hamsafar: { ornament: 'hearts', frame: 'single' }, tiranga: { ornament: 'sun', frame: 'single' },
   dulaar: { ornament: 'marigold', frame: 'single' }, roop: { ornament: 'leaves', frame: 'single' }, hariyali: { ornament: 'leaves', frame: 'single' }, chandni: { ornament: 'leaves', frame: 'single' }, komal: { ornament: 'hearts', frame: 'single' }, neelam: { ornament: 'leaves', frame: 'single' }, kanchi: { ornament: 'lamp', frame: 'single' },
-  jodi: { ornament: 'hearts', frame: 'single' }, ghanti: { ornament: 'lamp', frame: 'single' }, gulaab: { ornament: 'leaves', frame: 'single' }, utsav: { ornament: 'marigold', frame: 'single' }, kaanch: { ornament: 'hearts', frame: 'single' }, sahil: { ornament: 'hearts', frame: 'single' }, saanjh: { ornament: 'hearts', frame: 'single' }, mehrab: { ornament: 'hearts', frame: 'single' }, noor: { ornament: 'hearts', frame: 'single' }, mallige: { ornament: 'marigold', frame: 'single' }, jashan: { ornament: 'hearts', frame: 'single' }, sitara: { ornament: 'hearts', frame: 'single' }, kutumb: { ornament: 'marigold', frame: 'single' }, parivaar: { ornament: 'hearts', frame: 'single' }, lantern: { ornament: 'hearts', frame: 'single' }, picado: { ornament: 'hearts', frame: 'single' }, hanok: { ornament: 'hearts', frame: 'single' }, habesha: { ornament: 'hearts', frame: 'single' }, bosphorus: { ornament: 'hearts', frame: 'single' }, andes: { ornament: 'hearts', frame: 'single' }, kebaya: { ornament: 'hearts', frame: 'single' }, santorini: { ornament: 'hearts', frame: 'single' }, majlis: { ornament: 'hearts', frame: 'single' }, orchard: { ornament: 'hearts', frame: 'single' }, steppe: { ornament: 'hearts', frame: 'single' }, kente: { ornament: 'hearts', frame: 'single' }, midsummer: { ornament: 'hearts', frame: 'single' }, aodai: { ornament: 'hearts', frame: 'single' }, korowai: { ornament: 'hearts', frame: 'single' }, yuino: { ornament: 'hearts', frame: 'single' }, gele: { ornament: 'hearts', frame: 'single' }, tartan: { ornament: 'hearts', frame: 'single' }, riad: { ornament: 'hearts', frame: 'single' }, qandeel: { ornament: 'hearts', frame: 'single' }, angoothi: { ornament: 'hearts', frame: 'single' }, gulshan: { ornament: 'hearts', frame: 'single' }, shirini: { ornament: 'hearts', frame: 'single' }, mubarak: { ornament: 'hearts', frame: 'single' }, minar: { ornament: 'hearts', frame: 'single' }, izhaar: { ornament: 'hearts', frame: 'single' }, aarsi: { ornament: 'hearts', frame: 'single' }, baori: { ornament: 'marigold', frame: 'single' }, rangmahal: { ornament: 'marigold', frame: 'single' }, kinara: { ornament: 'marigold', frame: 'single' }, saptapadi: { ornament: 'marigold', frame: 'single' }, sindoor: { ornament: 'marigold', frame: 'single' }, darbar: { ornament: 'marigold', frame: 'single' }, dhol: { ornament: 'marigold', frame: 'single' }, chadar: { ornament: 'marigold', frame: 'single' },
+  jodi: { ornament: 'hearts', frame: 'single' }, ghanti: { ornament: 'lamp', frame: 'single' }, gulaab: { ornament: 'leaves', frame: 'single' }, utsav: { ornament: 'marigold', frame: 'single' }, kaanch: { ornament: 'hearts', frame: 'single' }, sahil: { ornament: 'hearts', frame: 'single' }, saanjh: { ornament: 'hearts', frame: 'single' }, mehrab: { ornament: 'hearts', frame: 'single' }, noor: { ornament: 'hearts', frame: 'single' }, mallige: { ornament: 'marigold', frame: 'single' }, jashan: { ornament: 'hearts', frame: 'single' }, sitara: { ornament: 'hearts', frame: 'single' }, kutumb: { ornament: 'marigold', frame: 'single' }, parivaar: { ornament: 'hearts', frame: 'single' }, lantern: { ornament: 'hearts', frame: 'single' }, picado: { ornament: 'hearts', frame: 'single' }, hanok: { ornament: 'hearts', frame: 'single' }, habesha: { ornament: 'hearts', frame: 'single' }, bosphorus: { ornament: 'hearts', frame: 'single' }, andes: { ornament: 'hearts', frame: 'single' }, kebaya: { ornament: 'hearts', frame: 'single' }, santorini: { ornament: 'hearts', frame: 'single' }, majlis: { ornament: 'hearts', frame: 'single' }, orchard: { ornament: 'hearts', frame: 'single' }, steppe: { ornament: 'hearts', frame: 'single' }, kente: { ornament: 'hearts', frame: 'single' }, midsummer: { ornament: 'hearts', frame: 'single' }, aodai: { ornament: 'hearts', frame: 'single' }, korowai: { ornament: 'hearts', frame: 'single' }, yuino: { ornament: 'hearts', frame: 'single' }, gele: { ornament: 'hearts', frame: 'single' }, tartan: { ornament: 'hearts', frame: 'single' }, riad: { ornament: 'hearts', frame: 'single' }, qandeel: { ornament: 'hearts', frame: 'single' }, angoothi: { ornament: 'hearts', frame: 'single' }, gulshan: { ornament: 'hearts', frame: 'single' }, shirini: { ornament: 'hearts', frame: 'single' }, mubarak: { ornament: 'hearts', frame: 'single' }, minar: { ornament: 'hearts', frame: 'single' }, izhaar: { ornament: 'hearts', frame: 'single' }, aarsi: { ornament: 'hearts', frame: 'single' }, baori: { ornament: 'marigold', frame: 'single' }, rangmahal: { ornament: 'marigold', frame: 'single' }, kinara: { ornament: 'marigold', frame: 'single' }, saptapadi: { ornament: 'marigold', frame: 'single' }, sindoor: { ornament: 'marigold', frame: 'single' }, darbar: { ornament: 'marigold', frame: 'single' }, dhol: { ornament: 'marigold', frame: 'single' }, chadar: { ornament: 'marigold', frame: 'single' }, chapel: { ornament: 'hearts', frame: 'single' }, confetti: { ornament: 'hearts', frame: 'single' }, altar: { ornament: 'hearts', frame: 'single' }, bower: { ornament: 'hearts', frame: 'single' }, aisle: { ornament: 'hearts', frame: 'single' }, dehleez: { ornament: 'lamp', frame: 'single' }, roshni: { ornament: 'lamp', frame: 'single' }, deepmala: { ornament: 'lamp', frame: 'single' }, nivas: { ornament: 'lamp', frame: 'single' }, selfie: { ornament: 'hearts', frame: 'single' }, tortai: { ornament: 'hearts', frame: 'single' }, pehla: { ornament: 'hearts', frame: 'single' }, mombatti: { ornament: 'hearts', frame: 'single' },
   kangan: { ornament: 'hearts', frame: 'single' }, chanda: { ornament: 'hearts', frame: 'single' }, kumbh: { ornament: 'marigold', frame: 'single' }, rangoli: { ornament: 'marigold', frame: 'single' }, jhulna: { ornament: 'marigold', frame: 'single' }, paalna: { ornament: 'hearts', frame: 'single' }, mor: { ornament: 'hearts', frame: 'single' }, kamal: { ornament: 'hearts', frame: 'single' }, thali: { ornament: 'marigold', frame: 'single' }, kolam: { ornament: 'marigold', frame: 'single' }, mehndi: { ornament: 'hearts', frame: 'single' }, gubbara: { ornament: 'hearts', frame: 'single' }, padchinh: { ornament: 'hearts', frame: 'single' }, ghantika: { ornament: 'marigold', frame: 'single' }, jharokha: { ornament: 'hearts', frame: 'single' }, phoolmala: { ornament: 'hearts', frame: 'single' }, peepal: { ornament: 'hearts', frame: 'single' }, sonera: { ornament: 'hearts', frame: 'single' }, chhatri: { ornament: 'hearts', frame: 'single' }, gulabi: { ornament: 'hearts', frame: 'single' },
   choodi: { ornament: 'mandala', frame: 'single' }, jhoola: { ornament: 'marigold', frame: 'single' }, lori: { ornament: 'sun', frame: 'single' },
   palna: { ornament: 'sun', frame: 'single' }, kadam: { ornament: 'lotus', frame: 'single' }, katori: { ornament: 'marigold', frame: 'single' },
