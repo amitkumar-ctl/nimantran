@@ -37,7 +37,7 @@ export function FamilyCards({ id }: { id: string }) {
   const invite = useQuery({ queryKey: queryKeys.invite(id), queryFn: () => api.getInvite(id) });
   const plan = usePlan();
   const shareable = useCanShare(invite.data);
-  const sample = shareable === false; // unpaid: a preview of one family's card, nothing to send
+  const sample = shareable === false; // unpaid: one watermarked sample card, nothing to send
   const has = useFeatures(invite.data);
   const families = useQuery({ queryKey: queryKeys.personal(id), queryFn: () => api.listPersonal(id) });
   const [text, setText] = useState('');
@@ -69,7 +69,7 @@ export function FamilyCards({ id }: { id: string }) {
   const inv = invite.data;
   if (!inv) return <div className="container-page py-10"><div className="card h-96 animate-pulse" /></div>;
   const inviteLang = guestLangOf(inv, getTemplate(inv.theme));
-  // Without the Complete package: one free card preview while payments are on; with it, every family.
+  // Without the Complete package: a sample card while payments are on; with it, every family.
   const limit = has && !has.cards && plan ? plan.freeFamilyCards : Infinity;
   const left = Math.max(0, limit - list.length);
   const needsPremium = add.isError && add.error instanceof ApiError && add.error.status === 402;
@@ -95,8 +95,8 @@ export function FamilyCards({ id }: { id: string }) {
       {sample && (
         <div className="mt-6 flex max-w-3xl flex-wrap items-center gap-4 rounded-2xl border-2 border-gold bg-white p-5">
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-ink">See a card for one family</p>
-            <p className="text-sm text-muted">Add {limit === 1 ? 'one family' : `${limit} families`} to preview their card. Sending cards, and cards for every family, come with the Complete package.</p>
+            <p className="font-semibold text-ink">Try it with one family</p>
+            <p className="text-sm text-muted">Your invite isn’t published yet, so you can make {limit === 1 ? 'one sample card' : `${limit} sample cards`} to see how it looks. Cards for every family come with the Complete package.</p>
           </div>
           <UpgradeButton inviteId={id} minTier={3} className="btn btn-primary">See packages</UpgradeButton>
         </div>
@@ -125,11 +125,11 @@ export function FamilyCards({ id }: { id: string }) {
             {add.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add {entries.length > 1 ? `${entries.length} families` : 'family'}
           </button>
           {limit !== Infinity && (
-            <p className="mt-2 text-center text-xs text-muted">{list.length} of {limit} free {sample ? (limit === 1 ? 'preview' : 'previews') : (limit === 1 ? 'card' : 'cards')} used</p>
+            <p className="mt-2 text-center text-xs text-muted">{list.length} of {limit} sample {limit === 1 ? 'card' : 'cards'} used</p>
           )}
           {limit !== Infinity && (left === 0 || needsPremium) && (
             <div className="mt-4">
-              <PremiumOffer inviteId={id} compact minTier={3} reason={left === 0 ? (sample ? 'That’s your free preview.' : 'That’s your free card.') + ' Cards for every family come with the Complete package.' : 'Cards for every family come with the Complete package.'} />
+              <PremiumOffer inviteId={id} compact minTier={3} reason={left === 0 ? 'That’s your free card. Cards for every family come with the Complete package.' : 'Cards for every family come with the Complete package.'} />
             </div>
           )}
         </section>
@@ -185,7 +185,7 @@ export function FamilyCards({ id }: { id: string }) {
                   )}
                   {editing?.id !== f.id && (
                     <div className="flex w-full flex-wrap gap-1.5 sm:w-auto sm:flex-none">
-                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setCard(f)}><ImageIcon className="h-4 w-4" /> {sample ? 'Preview card' : 'Card'}</button>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setCard(f)}><ImageIcon className="h-4 w-4" /> {sample ? 'Sample card' : 'Card'}</button>
                       {!sample && (
                         <>
                           <a href={whatsappUrl(f.phone, familyMessage(inv, f.name, linkFor(f), f.lang))} target="_blank" rel="noopener noreferrer" onClick={() => markSent(f)}

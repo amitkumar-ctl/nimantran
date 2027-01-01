@@ -39,7 +39,7 @@ export function LinkSection({ invite }: { invite: InviteData }) {
         ? 'Your invite is live. The Plus and Complete packages add your own short link, remove the Nimantran name and add the shagun register. You pay only the difference.'
         : 'Right now your invite is a private preview that only you can see. Choose a package to publish it for your guests, with its video invite.'}</p>
       <PremiumOffer inviteId={invite.id} minTier={live ? 2 : 1} />
-      {!live && <p className="mt-3 text-sm text-muted">Want to see a family card first? <PageLink href={`/dashboard/invites/${invite.id}/cards`} className="font-semibold text-maroon underline underline-offset-2">Preview one for free</PageLink></p>}
+      {!live && <p className="mt-3 text-sm text-muted">Want to see a family card first? <PageLink href={`/dashboard/invites/${invite.id}/cards`} className="font-semibold text-maroon underline underline-offset-2">Make a free sample card</PageLink></p>}
     </section>
   );
 }

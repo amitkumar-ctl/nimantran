@@ -36,7 +36,7 @@ export function FamilyCardDialog({ invite, family, link, lang, onClose, onSent, 
   invite: InviteData; family: string; link: string; onClose: () => void; onSent?: () => void;
   /** The family's language ('' = the invite's own). */
   lang?: string;
-  /** Unpaid invite: a preview to look at, with no way to send or save it. */
+  /** Unpaid invite: a watermarked preview with no way to send it. */
   sample?: boolean;
 }) {
   const fontRefs = useRef<Record<string, HTMLSpanElement | null>>({});
@@ -58,14 +58,14 @@ export function FamilyCardDialog({ invite, family, link, lang, onClose, onSent, 
       family, partner1: invite.partner1, partner2: invite.partner2, blessing: invite.blessing,
       salutation: language.salutation, invited: language.invited, english: language.code === 'en', toThe: `to the ${OCCASION_INFO[occasionOf(invite)].noun} of`,
       dateLabel: t.longDate(invite.weddingDate), place: invite.venue || invite.city, link, scanLine: t.scanToSee(invite.rsvpEnabled !== false),
-      colors: design.colors, nameStyle: design.nameStyle,
+      colors: design.colors, nameStyle: design.nameStyle, sample,
       fonts: { script: font('script', 'cursive'), display: font('display', 'serif'), body: font('body', 'sans-serif'), blessing: font('blessing', 'serif'), lang: font('lang', 'serif') },
     })
       .then((canvas) => new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Could not make the card'))), 'image/jpeg', 0.92)))
       .then((blob) => { if (alive) { made = URL.createObjectURL(blob); setPng({ url: made, blob }); } })
       .catch((e) => alive && setError((e as Error).message));
     return () => { alive = false; if (made) URL.revokeObjectURL(made); };
-  }, [family, invite, link, design.colors, design.nameStyle, language, t]);
+  }, [family, invite, link, design.colors, design.nameStyle, language, t, sample]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -99,13 +99,12 @@ export function FamilyCardDialog({ invite, family, link, lang, onClose, onSent, 
         <div className="grid aspect-[4/5] w-full place-items-center overflow-hidden rounded-xl bg-cream">
           {png
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={png.url} alt={`Invitation card for ${family}`} draggable={!sample} onContextMenu={sample ? (e) => e.preventDefault() : undefined}
-              className={`h-full w-full object-contain ${sample ? 'pointer-events-none select-none' : ''}`} />
+            ? <img src={png.url} alt={`Invitation card for ${family}`} className="h-full w-full object-contain" />
             : error ? <p className="p-4 text-sm text-red-700">{error}</p> : <Loader2 className="h-6 w-6 animate-spin text-muted" />}
         </div>
         {sample ? (
           <div className="mt-3">
-            <p className="mb-3 text-center text-sm text-muted">This is how {family}’s card will look. To send it, and make cards for every family, choose the Complete package.</p>
+            <p className="mb-3 text-center text-sm text-muted">This is how {family}’s card will look. Cards like this, without the stamp, for every family come with the Complete package.</p>
             <UpgradeButton inviteId={invite.id} minTier={3} className="btn btn-primary w-full">See packages</UpgradeButton>
           </div>
         ) : (
