@@ -1,6 +1,6 @@
 // What the packages cost and include. Shared by server and browser (no secrets here).
 
-/** Free (unpaid) invites, and packages without family cards, can try this many, as a watermarked sample. */
+/** Free (unpaid) invites can preview this many family cards; packages without family cards can send this many. */
 export const FREE_FAMILY_CARDS = 1;
 /** Invites without a package an account can keep at once (drafts to try designs on). Invites with a package don't count: as many as you buy. */
 export const MAX_INVITES = 25;

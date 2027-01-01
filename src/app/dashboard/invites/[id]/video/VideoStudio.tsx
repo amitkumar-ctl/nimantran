@@ -4,8 +4,9 @@ import { calmOccasion, namesOf, occasionOf } from '@/lib/occasions';
 /*
  * Video invite: the couple adds their photos, picks music, watches the
  * preview, and makes an MP4 to send on WhatsApp or post as their Status.
- * The video is made in their browser (lib/video/export.ts); free invites get
- * a watermarked sample; any package, the full video (Plus and Complete without our mark).
+ * The video is made in their browser (lib/video/export.ts). Without a package
+ * they watch the preview here; any package lets them make the MP4 (Plus and
+ * Complete without our mark).
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,7 +45,8 @@ export function VideoStudio({ id }: { id: string }) {
   const painted = !!inv && !!paintingOf(getTemplate(inv.theme).layout);
 
   const has = useFeatures(inv);
-  const { input, probes } = useVideoInput(inv, sample, 720, !!has?.noBrand);
+  // The preview is never stamped; without a package there's just no MP4 to make.
+  const { input, probes } = useVideoInput(inv, false, 720, !!has?.noBrand);
   // Back to where the couple came from.
   const from = useSearchParams().get('from');
   const back = from === 'share' ? { href: `/dashboard/invites/${id}/share`, label: 'Back to Share' }
@@ -74,7 +76,7 @@ export function VideoStudio({ id }: { id: string }) {
       </header>
       {sample && plan && (
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-gold bg-[#fff8e8] p-4">
-          <p className="min-w-0 flex-1 text-sm text-ink/85">Until you choose a package, you get a <b>sample</b> with a watermark. Every package includes the full video invite; Plus and Complete also remove the getnimantran.com mark.</p>
+          <p className="min-w-0 flex-1 text-sm text-ink/85">Watch your video right here. To make the video file to send on WhatsApp, choose a package: every package includes it, and Plus and Complete also remove the getnimantran.com mark.</p>
           <UpgradeButton inviteId={id} className="btn btn-primary btn-sm">Publish · from {rupees(startingPrice(plan, inv.occasion))}</UpgradeButton>
         </div>
       )}
@@ -315,12 +317,13 @@ function ExportStep({ inv, input, music, sample, n }: { inv: InviteData; input: 
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => { if (made) URL.revokeObjectURL(made.url); }, [made]);
   // The last video made on this device, back after a refresh.
-  const key = videoKey(inv, sample);
+  const key = videoKey(inv, false);
   useEffect(() => {
+    if (sample) return;
     let alive = true;
     loadVideo(inv.id).then((v) => { if (alive && v) setMade((cur) => cur ?? { ...v, url: URL.createObjectURL(v.blob) }); });
     return () => { alive = false; };
-  }, [inv.id]);
+  }, [inv.id, sample]);
   const outdated = !!made && made.key !== key;
   const fileName = `${`${inv.partner1}-${inv.partner2}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'our'}-wedding-invite.mp4`;
 
@@ -353,7 +356,12 @@ function ExportStep({ inv, input, music, sample, n }: { inv: InviteData; input: 
 
   return (
     <Step n={n} tour={3} title="Make your video" hint="It’s made on this device in about half a minute. Keep this page open while it’s being made.">
-      {progress !== null ? (
+      {sample ? (
+        <div className="rounded-xl border border-gold/60 bg-[#fff8e8] p-4">
+          <p className="text-sm text-ink/85">The preview shows your whole video. Choose a package for this invite to make the video file and send it.</p>
+          <UpgradeButton inviteId={inv.id} className="btn btn-primary mt-3">Choose a package to make your video</UpgradeButton>
+        </div>
+      ) : progress !== null ? (
         <div role="status" aria-live="polite">
           <div className="flex items-center justify-between text-sm"><span className="font-semibold">Making your video…</span><span className="tabular-nums text-muted">{Math.round(progress * 100)}%</span></div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-cream"><div className="h-full rounded-full bg-maroon transition-[width]" style={{ width: `${Math.max(3, progress * 100)}%` }} /></div>
@@ -363,7 +371,7 @@ function ExportStep({ inv, input, music, sample, n }: { inv: InviteData; input: 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-start">
           <video src={made.url} controls playsInline className="mx-auto w-full max-w-[220px] rounded-xl border border-line bg-ink sm:max-w-none" style={{ aspectRatio: `${VIDEO_W} / ${VIDEO_H}` }} />
           <div className="flex min-w-0 flex-col gap-2">
-            <p className="font-semibold text-green-800"><Check className="mr-1 inline h-4 w-4" />Your video is ready{made.key.includes('"sample":true') ? ' (sample)' : ''}.</p>
+            <p className="font-semibold text-green-800"><Check className="mr-1 inline h-4 w-4" />Your video is ready.</p>
             <p className="-mt-1 text-xs text-muted">Made {new Date(made.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}, kept on this device.</p>
             {outdated && (
               <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
@@ -406,7 +414,7 @@ function ExportStep({ inv, input, music, sample, n }: { inv: InviteData; input: 
         </div>
       ) : (
         <button type="button" className="btn btn-primary" disabled={!input} onClick={create}>
-          <Clapperboard className="h-4 w-4" /> {sample ? 'Make a sample video' : 'Make my video'}
+          <Clapperboard className="h-4 w-4" /> Make my video
         </button>
       )}
       {err && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{err}</p>}
