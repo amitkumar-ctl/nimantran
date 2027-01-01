@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 const FREE = [
-  `All ${templateCount().toLocaleString('en-IN')} designs, in 13 Indian languages`,
+  `All ${templateCount().toLocaleString('en-IN')} designs, in 14 languages`,
   'Every function, with venues, maps and timings',
   'Live preview: see your invite exactly as guests will',
   'A preview of the video invite',

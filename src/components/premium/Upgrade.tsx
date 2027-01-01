@@ -1,5 +1,6 @@
 'use client';
 
+import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Crown, Loader2, X } from 'lucide-react';
@@ -74,7 +75,8 @@ export function UpgradeButton({ inviteId, className = 'btn btn-primary', childre
       <button type="button" className={className} onClick={() => setOpen(true)}>
         <Crown className="h-4 w-4" /> {children ?? 'Choose a package'}
       </button>
-      {open && <PackageChooser inviteId={inviteId} minTier={minTier} onPaid={onPaid} onClose={() => setOpen(false)} />}
+      {/* On the page itself, so no parent (a card with a transform, a narrow box) can squeeze it. */}
+      {open && createPortal(<PackageChooser inviteId={inviteId} minTier={minTier} onPaid={onPaid} onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }
@@ -152,7 +154,7 @@ function PackageChooser({ inviteId, minTier, onPaid, onClose }: { inviteId: stri
   return (
     <div className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto bg-[rgba(30,10,6,0.6)] p-4" role="dialog" aria-modal="true" aria-labelledby="pkg-title"
       onClick={() => { if (!busy) onClose(); }}>
-      <div className="relative w-full max-w-3xl rounded-2xl bg-white p-5 shadow-2xl sm:p-7" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full max-w-4xl rounded-2xl bg-white p-5 shadow-2xl sm:p-7" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="absolute top-3 right-3 rounded-full p-2 text-muted hover:bg-cream hover:text-ink" onClick={onClose} disabled={busy} aria-label="Close">
           <X className="h-5 w-5" />
         </button>
@@ -185,8 +187,8 @@ function PackageChooser({ inviteId, minTier, onPaid, onClose }: { inviteId: stri
                       </span>
                     )}
                     <span className="mt-3 block text-xs font-semibold text-ink/70">{t === 1 ? 'Includes' : `Everything in ${PACKAGES[(t - 1) as Tier].name}, plus`}</span>
-                    <ul className="mt-1.5 space-y-1.5 text-sm">
-                      {PACKAGES[t].adds.map((a) => <li key={a.key} className="flex gap-1.5"><Check className="mt-0.5 h-4 w-4 flex-none text-green-700" />{a.title}</li>)}
+                    <ul className="mt-2 space-y-2.5 text-sm">
+                      {PACKAGES[t].adds.map((a) => <li key={a.key} className="flex gap-1.5"><Check className="mt-0.5 h-4 w-4 flex-none text-green-700" /><span><span className="font-semibold text-ink">{a.title}</span><span className="mt-0.5 block text-xs leading-snug text-muted">{a.detail}</span></span></li>)}
                     </ul>
                   </button>
                 );
@@ -200,7 +202,7 @@ function PackageChooser({ inviteId, minTier, onPaid, onClose }: { inviteId: stri
               <a href="/pricing" target="_blank" className="text-sm text-muted underline underline-offset-2 hover:text-ink">Pricing and refunds</a>
             </div>
             {err && <p className="mt-3 text-sm text-red-700" role="alert">{err}</p>}
-            <p className="mt-3 text-xs text-muted">Guest replies, maps and every language come with every package. Full refund within 7 days.</p>
+            <p className="mt-3 text-xs text-muted">Pay once for this invite; nothing renews. Full refund within 7 days.</p>
           </>
         )}
       </div>
@@ -233,7 +235,7 @@ export function PremiumOffer({ inviteId, reason, minTier = 1, compact = false }:
       <p className="text-sm text-muted">{minTier === 1 ? 'Every package publishes your invite and its video invite.' : `Comes with ${pkg.name}${minTier < 3 ? ' and Complete' : ''}.`}</p>
       {!compact && (
         <ul className="mt-3 space-y-1.5 text-sm">
-          {pkg.adds.map((a) => <li key={a.key} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 flex-none text-green-700" />{a.title}</li>)}
+          {pkg.adds.map((a) => <li key={a.key} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 flex-none text-green-700" /><span><span className="font-semibold text-ink">{a.title}</span><span className="mt-0.5 block text-xs leading-snug text-muted">{a.detail}</span></span></li>)}
         </ul>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
