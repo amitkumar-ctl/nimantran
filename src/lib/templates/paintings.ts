@@ -61,6 +61,38 @@ export const PAINTINGS: Partial<Record<Layout, Painting>> = {
   gele: at('gele', 864, 1152, [0.5, 0.5], 'engagement'),
   tartan: at('tartan', 864, 1152, [0.5, 0.5], 'engagement'),
   riad: at('riad', 864, 1152, [0.5, 0.5], 'engagement'),
+  // Weddings, Muslim and Hindu: wide pictures, shown around the couple.
+  qandeel: at('qandeel', 1600, 900, [0.5, 0.5], 'wedding'),
+  angoothi: at('angoothi', 1600, 900, [0.5, 0.5], 'wedding'),
+  gulshan: at('gulshan', 1600, 900, [0.52, 0.5], 'wedding'),
+  shirini: at('shirini', 1600, 900, [0.5, 0.5], 'wedding'),
+  mubarak: at('mubarak', 1600, 900, [0.5, 0.5], 'wedding'),
+  minar: at('minar', 1600, 900, [0.5, 0.5], 'wedding'),
+  izhaar: at('izhaar', 1600, 900, [0.55, 0.5], 'wedding'),
+  aarsi: at('aarsi', 1600, 900, [0.5, 0.5], 'wedding'),
+  baori: at('baori', 1600, 900, [0.5, 0.5], 'wedding'),
+  rangmahal: at('rangmahal', 1600, 900, [0.48, 0.5], 'wedding'),
+  kinara: at('kinara', 1600, 900, [0.52, 0.5], 'wedding'),
+  saptapadi: at('saptapadi', 1600, 900, [0.46, 0.5], 'wedding'),
+  sindoor: at('sindoor', 1600, 900, [0.5, 0.5], 'wedding'),
+  darbar: at('darbar', 1600, 900, [0.5, 0.5], 'wedding'),
+  dhol: at('dhol', 1600, 900, [0.5, 0.5], 'wedding'),
+  chadar: at('chadar', 1600, 900, [0.5, 0.5], 'wedding'),
+  chapel: at('chapel', 1600, 900, [0.5, 0.5], 'wedding'),
+  confetti: at('confetti', 1600, 900, [0.55, 0.5], 'wedding'),
+  altar: at('altar', 1600, 900, [0.48, 0.5], 'wedding'),
+  bower: at('bower', 1600, 900, [0.52, 0.5], 'wedding'),
+  aisle: at('aisle', 1600, 900, [0.5, 0.5], 'wedding'),
+  // Griha pravesh.
+  dehleez: at('dehleez', 1536, 1024, [0.3, 0.5], 'griha-pravesh'),
+  roshni: at('roshni', 1665, 945, [0.66, 0.5], 'griha-pravesh'),
+  deepmala: at('deepmala', 1672, 941, [0.65, 0.5], 'griha-pravesh'),
+  nivas: at('nivas', 1536, 1024, [0.7, 0.5], 'griha-pravesh'),
+  // Birthdays.
+  selfie: at('selfie', 1600, 900, [0.48, 0.5], 'birthday'),
+  tortai: at('tortai', 1600, 900, [0.5, 0.5], 'birthday'),
+  pehla: at('pehla', 1600, 900, [0.5, 0.5], 'birthday'),
+  mombatti: at('mombatti', 1600, 900, [0.5, 0.5], 'birthday'),
 };
 
 export const paintingOf = (layout: Layout): Painting | undefined => PAINTINGS[layout];

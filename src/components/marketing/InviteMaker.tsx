@@ -48,10 +48,11 @@ type LookChoice = { look: string; palette: string };
 const WEDDING_LOOKS: LookChoice[] = [
   { look: 'sheesh', palette: 'teal' }, { look: 'banarasi', palette: 'purple' }, { look: 'chinar', palette: 'autumn' },
   { look: 'haveli', palette: 'sandstone' }, { look: 'rajwada', palette: 'maroon' }, { look: 'bagh', palette: 'blush' },
+  { look: 'rangmahal', palette: 'ivory' }, { look: 'qandeel', palette: 'ivory' }, { look: 'baori', palette: 'ivory' }, { look: 'gulshan', palette: 'ivory' }, { look: 'bower', palette: 'ivory' },
 ];
 const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
   wedding: WEDDING_LOOKS,
-  engagement: [{ look: 'savedate', palette: 'safed' }, { look: 'santorini', palette: 'ivory' }, { look: 'riad', palette: 'ivory' }, { look: 'hanok', palette: 'ivory' }, { look: 'kente', palette: 'ivory' }, { look: 'midsummer', palette: 'ivory' }, ...WEDDING_LOOKS],
+  engagement: [{ look: 'savedate', palette: 'safed' }, { look: 'santorini', palette: 'ivory' }, { look: 'riad', palette: 'ivory' }, { look: 'hanok', palette: 'ivory' }, { look: 'kente', palette: 'ivory' }, { look: 'midsummer', palette: 'ivory' }, { look: 'izhaar', palette: 'ivory' }, { look: 'angoothi', palette: 'ivory' }, ...WEDDING_LOOKS],
   shradhanjali: [{ look: 'jyoti', palette: 'raat' }, { look: 'tiranga', palette: 'ivory' }, { look: 'pushpanjali', palette: 'shwet' }, { look: 'smriti', palette: 'ivory' }, { look: 'jyoti', palette: 'neela' }, { look: 'pushpanjali', palette: 'grey' }, { look: 'smriti', palette: 'sage' }],
   anniversary: [{ look: 'tota', palette: 'aam' }, { look: 'jubilee', palette: 'sona' }, { look: 'yaadein', palette: 'chandan' }, { look: 'tota', palette: 'gulabi' }, { look: 'jubilee', palette: 'chandi' }, { look: 'yaadein', palette: 'gulabi' }],
   naamkaran: [{ look: 'palna', palette: 'aasmaan' }, { look: 'kadam', palette: 'kumkum' }, { look: 'katori', palette: 'neela' }, { look: 'palna', palette: 'gulabi' }, { look: 'kadam', palette: 'hara' }, { look: 'katori', palette: 'lal' }],
@@ -60,8 +61,8 @@ const LOOKS_FOR: Record<Occasion, LookChoice[]> = {
     { look: 'kaanch', palette: 'ivory' }, { look: 'kutumb', palette: 'maroon' }, { look: 'parivaar', palette: 'ivory' }, { look: 'sitara', palette: 'ivory' }, { look: 'jodi', palette: 'plum' }, { look: 'mehrab', palette: 'ivory' }, { look: 'hariyali', palette: 'hara' },
     { look: 'sahil', palette: 'ivory' }, { look: 'ghanti', palette: 'rani' }, { look: 'neelam', palette: 'navy' }, { look: 'gulaab', palette: 'ivory' },
     { look: 'chandni', palette: 'ivory' }, { look: 'utsav', palette: 'maroon' }],
-  birthday: [{ look: 'ank', palette: 'sona' }, { look: 'dino', palette: 'hara' }, { look: 'gubbare', palette: 'mela' }, { look: 'jungle', palette: 'jungle' }, { look: 'akshar', palette: 'gulabi' }, { look: 'mithaas', palette: 'vanilla' }, { look: 'khilone', palette: 'gulabi' }, { look: 'pari', palette: 'gulabi' }, { look: 'dost', palette: 'jungle' }, { look: 'swarna', palette: 'maroon' }, { look: 'polaroid', palette: 'safed' }, { look: 'shaam', palette: 'ivory' }],
-  'griha-pravesh': [{ look: 'genda', palette: 'genda' }, { look: 'sweethome', palette: 'pastel' }, { look: 'katha', palette: 'ivory' }, { look: 'vandana', palette: 'sona' }, { look: 'dwaar', palette: 'haldi' }, { look: 'mangal', palette: 'kesar' }, { look: 'aangan', palette: 'terracotta' }, { look: 'dwaar', palette: 'neel' }, { look: 'mangal', palette: 'gulabi' }, { look: 'aangan', palette: 'neela' }],
+  birthday: [{ look: 'mombatti', palette: 'ivory' }, { look: 'tortai', palette: 'ivory' }, { look: 'ank', palette: 'sona' }, { look: 'dino', palette: 'hara' }, { look: 'gubbare', palette: 'mela' }, { look: 'jungle', palette: 'jungle' }, { look: 'akshar', palette: 'gulabi' }, { look: 'mithaas', palette: 'vanilla' }, { look: 'khilone', palette: 'gulabi' }, { look: 'pari', palette: 'gulabi' }, { look: 'dost', palette: 'jungle' }, { look: 'swarna', palette: 'maroon' }, { look: 'polaroid', palette: 'safed' }, { look: 'shaam', palette: 'ivory' }],
+  'griha-pravesh': [{ look: 'dehleez', palette: 'ivory' }, { look: 'deepmala', palette: 'ivory' }, { look: 'genda', palette: 'genda' }, { look: 'sweethome', palette: 'pastel' }, { look: 'katha', palette: 'ivory' }, { look: 'vandana', palette: 'sona' }, { look: 'dwaar', palette: 'haldi' }, { look: 'mangal', palette: 'kesar' }, { look: 'aangan', palette: 'terracotta' }, { look: 'dwaar', palette: 'neel' }, { look: 'mangal', palette: 'gulabi' }, { look: 'aangan', palette: 'neela' }],
 };
 const QUICK_LANGS: LangCode[] = ['hi', 'en', 'ta', 'bn', 'gu', 'pa', 'mr', 'te'];
 const EVERY_MS = 3600;
