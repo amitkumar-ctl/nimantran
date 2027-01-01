@@ -65,7 +65,7 @@ export type VideoInput = {
   fonts: VideoFonts;
   /** The invite itself; without it the video uses its own drawn style. */
   page?: VideoPage;
-  /** Unpaid: SAMPLE across every frame. */
+  /** Kept for saved-video keys; frames are never stamped. */
   sample: boolean;
   /** No getnimantran.com mark (the Plus and Complete packages). */
   unbranded?: boolean;
@@ -1054,12 +1054,11 @@ function drawFromPage(g: Ctx, input: VideoInput, p: VideoPage, t: number) {
 
 /** Our mark, small, on every frame (not a link: it's for anyone who wants an invite like it). */
 const BRAND = 'getnimantran.com';
-function brand(g: Ctx, f: VideoFonts, sample: boolean) {
+function brand(g: Ctx, f: VideoFonts) {
   g.save();
   g.font = `600 22px ${f.body}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   const w = g.measureText(BRAND).width + 36, h = 40;
-  // Above the sample bar on samples; near the bottom edge otherwise.
-  const y = sample ? VIDEO_H - 150 : VIDEO_H - 62;
+  const y = VIDEO_H - 62;
   g.fillStyle = 'rgba(0,0,0,0.38)';
   g.beginPath(); g.roundRect(VIDEO_W / 2 - w / 2, y - h / 2, w, h, h / 2); g.fill();
   g.fillStyle = 'rgba(255,255,255,0.92)';
@@ -1067,19 +1066,6 @@ function brand(g: Ctx, f: VideoFonts, sample: boolean) {
   g.restore();
 }
 
-function watermark(g: Ctx, f: VideoFonts) {
-  g.save();
-  g.translate(VIDEO_W / 2, VIDEO_H / 2); g.rotate(-Math.PI / 6);
-  g.font = `700 150px ${f.body}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,0.4)'; g.fillStyle = 'rgba(160,20,30,0.32)';
-  for (const y of [-380, 0, 380]) { g.strokeText('SAMPLE', 0, y); g.fillText('SAMPLE', 0, y); }
-  g.restore();
-  g.save();
-  g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, VIDEO_H - 110, VIDEO_W, 110);
-  g.font = `600 24px ${f.body}`; g.fillStyle = '#fff'; g.textAlign = 'center';
-  g.fillText('Sample · choose a package for the full video', VIDEO_W / 2, VIDEO_H - 50);
-  g.restore();
-}
 
 /** Draw the frame at time `t` (seconds). */
 // ---------------------------------------------------------------- painted designs
@@ -1179,7 +1165,6 @@ export function drawVideoFrame(g: Ctx, input: VideoInput, t: number) {
   const total = videoSeconds(input);
   const out = prog(t, total - 0.8, 0.8);
   if (out > 0) { g.fillStyle = withAlpha(input.colors.heroTo, out); g.fillRect(0, 0, VIDEO_W, VIDEO_H); }
-  if (!input.unbranded) brand(g, input.fonts, input.sample);
-  if (input.sample) watermark(g, input.fonts);
+  if (!input.unbranded) brand(g, input.fonts);
   g.restore();
 }
